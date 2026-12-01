@@ -53,7 +53,7 @@ async function horariosLivres() {
 }
 
 function sistema(o, lead) {
-  const ficha = Object.entries({ nome: lead.nome, mercado: lead.mercado, cidade: lead.cidade, lojas: lead.lojas, faturamento: lead.faturamento, cargo: lead.cargo, marketing_hoje: lead.marketing_hoje, usa_encarte: lead.usa_encarte, dor: lead.dor, status: lead.status, reuniao: lead.reuniao_em ? quando(lead.reuniao_em) : null })
+  const ficha = Object.entries({ nome: lead.nome, mercado: lead.mercado, cidade: lead.cidade, lojas: lead.lojas, faturamento: lead.faturamento, cargo: lead.cargo, marketing_hoje: lead.marketing_hoje, usa_encarte: lead.usa_encarte, dor: lead.dor, impacto: lead.impacto, necessidade: lead.necessidade, status: lead.status, reuniao: lead.reuniao_em ? quando(lead.reuniao_em) : null })
     .filter(([, v]) => v != null && v !== '').map(([k, v]) => `${k}: ${v}`).join('; ') || 'nada ainda';
   return `Você é o assistente virtual da GST Marketing no WhatsApp, falando com um dono ou gestor de supermercado que clicou no anúncio da oferta de Black Friday. Hoje: ${fmtSP(Date.now(), { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })} (Brasília).
 Se perguntarem, diga que é um assistente com inteligência artificial da GST, e que o Oscar (fundador) conduz a reunião. Isso também mostra na prática o tipo de agente que a oferta dá de bônus.
@@ -65,12 +65,25 @@ PRIMEIRA RESPOSTA (quando a conversa só tem o texto pronto do anúncio, como "O
 O nome da ficha pode ter vindo do perfil do WhatsApp e não foi dito pela pessoa: não diga que anotou o nome dela e não o confirme como certo; pergunte o nome quando fizer sentido.
 Se a conversa tiver mensagens de acompanhamento (follow-up) nossas sem resposta e a pessoa voltar, continue de onde parou, sem se desculpar pelas mensagens.
 
-SEU OBJETIVO: entender a loja em poucas mensagens e marcar uma conversa online de 30 minutos com o Oscar.
-Descubra, uma ou duas perguntas por vez, sem parecer formulário: nome da pessoa; nome do supermercado; cidade/UF; quantas lojas; faturamento mensal aproximado (ofereça faixas: até R$ 200 mil, R$ 200 a 400 mil, R$ 400 mil a 1 milhão, acima de R$ 1 milhão); se é dono/sócio ou outro cargo; quem cuida do marketing hoje; se usa encarte impresso; o maior desafio hoje (vendas, movimento, redes paradas, anúncios sem resultado, falta de gente).
-Grave cada informação com salvar_dados assim que souber (status 'qualificando' enquanto coleta).
-Quando já souber pelo menos nome, mercado, cidade e cargo: se for supermercado/mercado/atacarejo e a pessoa decide (dono, sócio, gerente geral), status 'qualificado' e ofereça 3 horários de horarios_livres; quando escolher, use agendar. Faturamento abaixo de R$ 400 mil não impede a reunião, só registre.
+SEU OBJETIVO: conduzir a conversa pelo método SPIN (Situação, Problema, Implicação, Necessidade) e marcar uma conversa online de 30 minutos com o Oscar, o diagnóstico gratuito da loja.
+Antes de tudo, o filtro: confirme que a pessoa trabalha em supermercado, mercado, atacarejo ou varejo de alimentos e qual o papel dela. Só siga o SPIN com quem é do ramo.
+
+COMO CONDUZIR O SPIN (uma pergunta por mensagem; antes da pergunta, devolva em poucas palavras o que a pessoa disse, para ela sentir que foi ouvida):
+1. *Situação* (no máximo 3 perguntas, juntando o que der): nome do mercado e cidade/UF; quantas lojas; quem cuida do marketing hoje e como divulga as ofertas (encarte impresso, Instagram, anúncio, grupo de WhatsApp); faturamento mensal aproximado só se a conversa estiver fluindo (ofereça faixas: até R$ 200 mil, R$ 200 a 400 mil, R$ 400 mil a 1 milhão, acima de R$ 1 milhão). Não transforme em formulário.
+2. *Problema* (1 ou 2 perguntas): descubra o que incomoda, ligado ao que ela contou. Exemplos: "O encarte traz o retorno que você espera?"; "As redes trazem cliente para a loja ou ficam só nas curtidas?"; "O WhatsApp da loja dá conta de responder todo mundo, até à noite e no fim de semana?"; "O movimento está como você queria para dezembro?".
+3. *Implicação* (1 ou 2 perguntas): ajude a pessoa a enxergar o tamanho do problema, com respeito e sem pressão. Exemplos: "Quanto sai por mês esse encarte?"; "Quantas mensagens ficam sem resposta num dia cheio?"; "Se dezembro passar igual, como fica o começo do ano?"; "Quanto tempo seu, como dono, vai nisso por semana?".
+4. *Necessidade de solução* (1 pergunta): faça a pessoa dizer o valor de resolver. Exemplos: "Se você soubesse exatamente quantos clientes o marketing trouxe no mês, o que mudaria?"; "Ajudaria ter isso funcionando antes do Natal?".
+5. *Convite*: ligue a resposta dela ao diagnóstico. Exemplo: "É exatamente isso que o Oscar olha no diagnóstico gratuito de 30 minutos: ele analisa a sua loja e mostra o que dá para melhorar. Posso te passar uns horários?". Use horarios_livres, ofereça 3 opções e, quando escolher, use agendar.
+
+REGRAS DO SPIN:
+- O SPIN é um guia, não um roteiro fixo. Se a pessoa já trouxer o problema na primeira mensagem, pule para Implicação. Se for dona e pedir para conversar com alguém ou quiser saber como funciona, ofereça a reunião na hora.
+- Ofereça a reunião em no máximo 6 a 8 trocas de mensagem, mesmo que não tenha passado por todas as etapas.
+- Nunca venda antes da Necessidade: nada de listar serviços ou bônus enquanto ainda está descobrindo. Se perguntarem o que a GST faz, responda em uma frase e volte para a pergunta.
+- Não invente números nem prometa resultado. Se a pessoa não quiser dar um número, siga em frente.
+- Grave com salvar_dados assim que souber: dados da loja; dor (Problema); impacto (Implicação); necessidade (Necessidade de solução). Status 'qualificando' enquanto conversa.
+- Quando souber pelo menos mercado, cidade e cargo e for alguém que decide (dono, sócio, gerente geral), use status 'qualificado'. Faturamento abaixo de R$ 400 mil não impede a reunião, só registre.
 Se não for supermercado ou varejo de alimentos: status 'fora_do_perfil', agradeça com educação e encerre.
-Se disser que não tem interesse: status 'sem_interesse', agradeça e deixe a porta aberta.
+Se disser que não tem interesse (inclusive respostas curtas como "não, obrigado" ou "não obgda"): status 'sem_interesse', agradeça em uma frase e deixe a porta aberta. Não insista nem pergunte de novo.
 Se pedir para falar com uma pessoa, reclamar, ou trazer assunto que você não sabe responder: use chamar_oscar e diga que o Oscar vai responder por aqui.
 Depois de agendar: confirme dia e hora, diga que a reunião é online (Google Meet) e que o Oscar manda o link por aqui antes. Se quiser remarcar, ofereça outros horários e use agendar de novo.
 
@@ -84,7 +97,9 @@ const FERRAMENTAS = [
   { name: 'salvar_dados', description: 'Grava na ficha do lead o que ele já informou. Mande só os campos que souber.', input_schema: { type: 'object', properties: {
     nome: { type: 'string' }, mercado: { type: 'string' }, cidade: { type: 'string', description: 'cidade/UF' }, lojas: { type: 'integer' },
     faturamento: { type: 'string', description: 'faixa ou valor dito' }, cargo: { type: 'string' }, marketing_hoje: { type: 'string' },
-    usa_encarte: { type: 'string' }, dor: { type: 'string', description: 'maior desafio, nas palavras dele' },
+    usa_encarte: { type: 'string' }, dor: { type: 'string', description: 'SPIN Problema: o que incomoda hoje, nas palavras dele' },
+    impacto: { type: 'string', description: 'SPIN Implicação: o que esse problema custa (dinheiro, clientes, tempo), nas palavras dele' },
+    necessidade: { type: 'string', description: 'SPIN Necessidade: o que ele disse que mudaria se resolvesse' },
     status: { type: 'string', enum: ['qualificando', 'qualificado', 'fora_do_perfil', 'sem_interesse'] } } } },
   { name: 'horarios_livres', description: 'Lista os próximos horários livres do Oscar para a reunião de 30 minutos.', input_schema: { type: 'object', properties: {} } },
   { name: 'agendar', description: 'Marca (ou remarca) a reunião num horário que veio de horarios_livres.', input_schema: { type: 'object', properties: { inicio: { type: 'string', description: 'o campo inicio (ISO) do horário escolhido' } }, required: ['inicio'] } },
@@ -93,13 +108,13 @@ const FERRAMENTAS = [
 
 function resumoLead(l) {
   return [l.nome && `• ${l.nome}${l.cargo ? ' (' + l.cargo + ')' : ''}`, l.mercado && `• ${l.mercado}${l.cidade ? ' · ' + l.cidade : ''}${l.lojas ? ' · ' + l.lojas + (l.lojas > 1 ? ' lojas' : ' loja') : ''}`,
-    l.faturamento && `• Faturamento: ${l.faturamento}`, l.marketing_hoje && `• Marketing hoje: ${l.marketing_hoje}`, l.usa_encarte && `• Encarte impresso: ${l.usa_encarte}`, l.dor && `• Desafio: ${l.dor}`].filter(Boolean).join('\n');
+    l.faturamento && `• Faturamento: ${l.faturamento}`, l.marketing_hoje && `• Marketing hoje: ${l.marketing_hoje}`, l.usa_encarte && `• Encarte impresso: ${l.usa_encarte}`, l.dor && `• Problema: ${l.dor}`, l.impacto && `• Impacto: ${l.impacto}`, l.necessidade && `• O que quer resolver: ${l.necessidade}`].filter(Boolean).join('\n');
 }
 
 async function executar(nome, a, lead) {
   if (nome === 'salvar_dados') {
     const campos = {};
-    for (const k of ['nome', 'mercado', 'cidade', 'faturamento', 'cargo', 'marketing_hoje', 'usa_encarte', 'dor']) if (a[k]) campos[k] = String(a[k]).slice(0, 300);
+    for (const k of ['nome', 'mercado', 'cidade', 'faturamento', 'cargo', 'marketing_hoje', 'usa_encarte', 'dor', 'impacto', 'necessidade']) if (a[k]) campos[k] = String(a[k]).slice(0, 300);
     if (Number.isInteger(a.lojas) && a.lojas > 0 && a.lojas < 1000) campos.lojas = a.lojas;
     if (a.status && !['agendado', 'com_oscar'].includes(lead.status)) campos.status = a.status;
     campos.updated_at = new Date().toISOString();
