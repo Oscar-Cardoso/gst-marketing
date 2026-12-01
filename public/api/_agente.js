@@ -574,6 +574,22 @@ async function montarRondaOfertas(B, pessoaId) {
     'Terminou um encarte? "@Fiscal encarte do Aly feito" e eu dou baixa.', '', '_Fiscal · GST_'].join('\n');
 }
 
+// Lembrete no privado para quem só recebe tarefas (ex.: Sara, que atende só um cliente): só sai se houver tarefa aberta.
+async function montarTarefasPessoa(B, pessoaId) {
+  const ts = await sb('tarefas?select=titulo,cliente_id,prazo,status,bloqueio&responsavel_id=eq.' + encodeURIComponent(pessoaId) + '&status=not.in.(concluida,cancelada,triagem)&order=prazo.asc.nullslast&limit=50');
+  if (!ts.length) return null;
+  const agora = new Date();
+  const dia = (p) => new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit' }).format(new Date(p));
+  const nome = ((B.equipe.find((e) => e.id === pessoaId) || {}).nome || '').split(' ')[0];
+  const linhas = ts.map((t) => {
+    const c = (B.clientes.find((x) => x.id === t.cliente_id) || {}).nome || '';
+    const atrasada = t.prazo && new Date(t.prazo) < agora && t.status !== 'aguardando_cliente';
+    const estado = t.status === 'aguardando_cliente' ? ' (aguardando cliente)' : t.bloqueio ? ' (travada: ' + t.bloqueio + ')' : t.status === 'em_andamento' ? ' (em andamento)' : '';
+    return `${atrasada ? '⚠️' : '•'} ${t.titulo}${c ? ' · ' + c : ''} · ${t.prazo ? dia(t.prazo) : 'sem prazo'}${estado}`;
+  });
+  return `📋 *Suas tarefas em aberto*\n${nome}, ${ts.length === 1 ? 'tem 1 tarefa' : 'tem ' + ts.length + ' tarefas'} com você:\n\n${linhas.join('\n')}\n\nTerminou? Marque como concluída no escritório (agenciagst.com.br/escritorio) ou me avise aqui.\n\n_Fiscal · GST_`;
+}
+
 // Relatório diário do comercial (19h, no privado da Lanna): por cliente, o que depende do cliente e o que está na nossa mão
 async function montarComercial(B, pessoaId) {
   const ts = await sb('tarefas?select=id,titulo,cliente_id,prazo,status,bloqueio&area=eq.comercial&responsavel_id=eq.' + pessoaId + '&status=not.in.(concluida,cancelada)&order=prazo.asc.nullslast&limit=200');
@@ -677,6 +693,10 @@ async function despacharFila() {
       if (m.tipo === 'relatorio_anuncios') { const B = await base(); const c = B.clientes.find((x) => x.id === m.texto); texto = c ? await montarRelatorioAnuncios(c) : 'cliente não encontrado'; }
       if (m.tipo === 'leads_dia') texto = await require('./_leads.js').montarLeadsDia();
       if (m.tipo === 'comercial') texto = await montarComercial(await base(), m.equipe_id);
+      if (m.tipo === 'tarefas_pessoa') {
+        texto = await montarTarefasPessoa(await base(), m.equipe_id);
+        if (!texto) { await sb('whatsapp_fila?id=eq.' + m.id, { method: 'PATCH', body: { status: 'enviado', erro: 'sem tarefa aberta: não enviado', enviado_em: new Date().toISOString() } }); out.push({ id: m.id, ok: true }); continue; }
+      }
       if (m.tipo === 'ronda_ofertas') {
         texto = await montarRondaOfertas(await base(), m.destino === 'equipe' ? m.equipe_id : null);
         if (!texto) { await sb('whatsapp_fila?id=eq.' + m.id, { method: 'PATCH', body: { status: 'enviado', erro: 'sem clientes desta pessoa: não enviado', enviado_em: new Date().toISOString() } }); out.push({ id: m.id, ok: true }); continue; }
