@@ -185,7 +185,12 @@ async function atenderProspect(msg, numero, bruto) {
     if (!texto) { await enviar(numero, 'Não consegui ouvir seu áudio aqui. Pode me mandar por escrito? 🙏'); return; }
   }
   if (!texto) return;
-  const hist = await sbGet(`whatsapp_mensagens?select=de_mim,texto,recebida_em&chat_id=eq.${encodeURIComponent(msg.chat_id)}&recebida_em=gte.${new Date(Date.now() - 7 * 864e5).toISOString()}&id=neq.${msg.id}&order=recebida_em.desc&limit=30`);
+  // mensagem antiga (chegou atrasada, reprocessamento): não responde
+  if (msg.recebida_em && Date.now() - new Date(msg.recebida_em).getTime() > 10 * 60e3) return;
+  const hist = await sbGet(`whatsapp_mensagens?select=de_mim,texto,recebida_em,tipo&chat_id=eq.${encodeURIComponent(msg.chat_id)}&recebida_em=gte.${new Date(Date.now() - 7 * 864e5).toISOString()}&id=neq.${msg.id}&order=recebida_em.desc&limit=30`);
+  // alguém da equipe respondeu à mão (pelo celular do Fiscal) nas últimas 12 h: o assistente não fala por cima
+  const AUTO = ['resposta_agente', 'followup_lead', 'envio_agente'];
+  if (hist.some((h) => h.de_mim && !AUTO.includes(h.tipo) && Date.now() - new Date(h.recebida_em).getTime() < 12 * 3600e3)) return;
   // mensagem vinda de anúncio de clique para WhatsApp: o texto pronto da Meta ("Olá! Posso ter mais informações sobre isso?") não traz o gatilho
   const m = (bruto && bruto.message) || {};
   const ctx = (m.content && m.content.contextInfo) || m.contextInfo || {};

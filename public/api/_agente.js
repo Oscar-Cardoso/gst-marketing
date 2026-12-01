@@ -68,6 +68,9 @@ const FERRAMENTAS = [
   { name: 'atualizar_tarefa', description: 'Muda uma tarefa aberta: status, responsável, prazo, prioridade ou bloqueio ("" tira o bloqueio). Identifique pelo código interno [xxxxxxxx] que aparece nos resultados das ferramentas, ou por parte do título (+ cliente).', input_schema: { type: 'object', properties: { codigo: { type: 'string' }, titulo: { type: 'string' }, cliente: { type: 'string' }, status: { type: 'string', enum: STATUS }, responsavel: { type: 'string' }, prazo: { type: 'string' }, prioridade: { type: 'string', enum: ['baixa', 'normal', 'alta', 'urgente'] }, bloqueio: { type: 'string' } } } },
   { name: 'registrar_oferta', description: 'Registra que chegou oferta de um cliente: cria o encarte para o designer e deixa social e tráfego esperando a aprovação.', input_schema: { type: 'object', properties: { cliente: { type: 'string' }, detalhes: { type: 'string' } }, required: ['cliente'] } },
   { name: 'trocar_responsavel_cliente', description: 'Define quem cuida de uma área de um cliente (design, social_media, trafego, automacao, video, gestao). Substitui quem estava.', input_schema: { type: 'object', properties: { cliente: { type: 'string' }, area: { type: 'string', enum: AREAS }, pessoa: { type: 'string' } }, required: ['cliente', 'area', 'pessoa'] } },
+  { name: 'saldo_anuncios', description: 'Saldo estimado das contas de anúncio pagas por Pix (o Meta não informa o saldo pré-pago): último saldo informado + recargas − gasto desde então, média de gasto por dia e para quantos dias dá. Só aparecem clientes que já tiveram um saldo informado.', input_schema: { type: 'object', properties: { cliente: { type: 'string', description: 'opcional: um cliente' } } } },
+  { name: 'registrar_saldo', description: 'Registra o saldo conferido na conta de anúncios de um cliente (tipo saldo, o que aparece em Fundos disponíveis) ou uma recarga feita (tipo recarga). Use quando alguém da equipe disser "o saldo do X está em R$ Y" ou "caiu recarga de R$ Y no X".', input_schema: { type: 'object', properties: { cliente: { type: 'string' }, tipo: { type: 'string', enum: ['saldo', 'recarga'] }, valor: { type: 'number', description: 'em reais' }, quando: { type: 'string', description: 'opcional, ISO; padrão: agora' } }, required: ['cliente', 'tipo', 'valor'] } },
+  { name: 'iniciar_onboarding', description: 'Começa o onboarding de um cliente novo: cria as 8 tarefas padrão (grupo, acessos, estudos, auditoria, marca, calendário, primeira campanha, reunião de alinhamento) com prazo e responsável de cada área (sem responsável, a Ester). Não duplica se já existirem. Cliente novo cadastrado como implantação já começa sozinho.', input_schema: { type: 'object', properties: { cliente: { type: 'string' } }, required: ['cliente'] } },
   { name: 'anotar_diario', description: 'Grava um registro no Diário do escritório (decisão, recado, mudança, fato importante).', input_schema: { type: 'object', properties: { resumo: { type: 'string' }, cliente: { type: 'string' }, tipo: { type: 'string', enum: ['decisao', 'nota', 'cliente', 'equipe', 'financeiro'] } }, required: ['resumo'] } },
   { name: 'consultar_processo', description: 'Base de treinamento da GST: processos, modelos e checklists de cada área (ex.: gestão de Instagram, cronograma de stories, análise de perfil). Sem argumentos lista o que existe; com texto ou area traz o conteúdo completo.', input_schema: { type: 'object', properties: { texto: { type: 'string' }, area: { type: 'string', enum: [...AREAS, 'geral'] } } } },
   { name: 'mensagens_grupo', description: 'Últimas mensagens recebidas nos grupos de WhatsApp de um cliente (o que o cliente pediu, aprovou ou perguntou).', input_schema: { type: 'object', properties: { cliente: { type: 'string' }, dias: { type: 'number' } }, required: ['cliente'] } },
@@ -85,10 +88,10 @@ const FERRAMENTAS = [
   { name: 'mensagem_lead', description: 'Envia uma mensagem no WhatsApp de UM lead (ex.: link do Meet). Primeiro chame com confirmado=false e mostre o texto; só envie (confirmado=true) depois que a pessoa disser que pode.', input_schema: { type: 'object', properties: { lead: { type: 'string' }, texto: { type: 'string' }, confirmado: { type: 'boolean' } }, required: ['lead', 'texto'] } },
 ];
 
-const FERRAMENTAS_GRUPO = new Set(['ver_cliente', 'listar_tarefas', 'panorama', 'criar_tarefa', 'atualizar_tarefa', 'registrar_oferta', 'anotar_diario', 'consultar_processo', 'mensagens_grupo', 'anuncios', 'ofertas', 'buscar_diario']);
+const FERRAMENTAS_GRUPO = new Set(['saldo_anuncios', 'registrar_saldo', 'ver_cliente', 'listar_tarefas', 'panorama', 'criar_tarefa', 'atualizar_tarefa', 'registrar_oferta', 'anotar_diario', 'consultar_processo', 'mensagens_grupo', 'anuncios', 'ofertas', 'buscar_diario']);
 // No grupo de um cliente (só o Oscar chama): tudo travado no cliente daquele grupo
-const FERRAMENTAS_CLIENTE = new Set(['relatorio_anuncios', 'ver_cliente', 'listar_tarefas', 'criar_tarefa', 'atualizar_tarefa', 'registrar_oferta', 'anotar_diario', 'consultar_processo', 'mensagens_grupo', 'anuncios', 'ofertas', 'buscar_diario']);
-const FERRAMENTAS_CLIENTE_EQUIPE = new Set(['ver_cliente', 'listar_tarefas', 'criar_tarefa', 'atualizar_tarefa', 'registrar_oferta', 'consultar_processo']); // equipe no grupo do cliente: só registrar e ajustar tarefas
+const FERRAMENTAS_CLIENTE = new Set(['saldo_anuncios', 'registrar_saldo', 'relatorio_anuncios', 'ver_cliente', 'listar_tarefas', 'criar_tarefa', 'atualizar_tarefa', 'registrar_oferta', 'anotar_diario', 'consultar_processo', 'mensagens_grupo', 'anuncios', 'ofertas', 'buscar_diario']);
+const FERRAMENTAS_CLIENTE_EQUIPE = new Set(['saldo_anuncios', 'registrar_saldo', 'ver_cliente', 'listar_tarefas', 'criar_tarefa', 'atualizar_tarefa', 'registrar_oferta', 'consultar_processo']); // equipe no grupo do cliente: só registrar e ajustar tarefas
 const publico = (ctx) => ctx.modo === 'cliente' || (ctx.modo === 'grupo' && !ctx.admin); // resposta lida por equipe ou cliente: sem números da agência
 const financeiroTexto = (d) => d.tipo === 'financeiro' || /R\$\s?\d|\bmensalidade|\bfaturamento|\breceita|\blucro|\bcomiss/i.test(d.resumo || '');
 async function executar(nome, a, ctx) {
@@ -191,6 +194,29 @@ async function executar(nome, a, ctx) {
     const ant = antes.map((x) => (B.equipe.find((e) => e.id === x.equipe_id) || {}).nome).filter(Boolean).join(', ');
     await sb('diario', { method: 'POST', body: { dia: hojeSP(), cliente_id: c.id, tipo: 'equipe', resumo: `${a.area} do ${c.nome}${ant ? ' passou de ' + ant : ' ficou'} para ${p.nome}.`, quem: ctx.quem.nome, fonte: 'whatsapp' } });
     return { ok: `${a.area} do ${c.nome}: ${ant || 'ninguém'} → ${p.nome}. Tarefas já abertas continuam com quem estava.` };
+  }
+  if (nome === 'iniciar_onboarding') {
+    const c = cli(a.cliente);
+    const n = await sb('rpc/gst_iniciar_onboarding', { method: 'POST', body: { p_cliente: c.id } });
+    return n ? { criadas: n, cliente: c.nome } : { aviso: 'as tarefas de onboarding desse cliente já existiam; nada novo criado' };
+  }
+  if (nome === 'saldo_anuncios') {
+    let l = await sb('rpc/gst_saldo_anuncios', { method: 'POST', body: {} });
+    if (a.cliente) { const c = cli(a.cliente); l = l.filter((x) => x.cliente_id === c.id); }
+    if (!l.length) return { aviso: a.cliente ? 'esse cliente ainda não tem saldo informado; peça para quem conferiu dizer "o saldo do <cliente> está em R$ X"' : 'nenhum cliente com saldo informado ainda' };
+    return { contas: l.map((x) => ({ cliente: x.cliente, saldo_estimado: x.saldo_estimado, dias_restantes: x.dias_restantes, media_dia: x.media_dia, ultimo_saldo_informado: x.saldo_informado, informado_em: x.informado_em, recargas_depois: x.recargas, gasto_desde: x.gasto_desde })), obs: 'estimativa: o gasto vem das fotografias do Meta (4 por dia)' };
+  }
+  if (nome === 'registrar_saldo') {
+    const c = cli(a.cliente);
+    const valor = Number(a.valor);
+    if (!(valor >= 0) || valor > 1e6) throw new Error('valor inválido');
+    const em = a.quando ? new Date(a.quando) : new Date();
+    if (isNaN(em)) throw new Error('data inválida');
+    const tipo = a.tipo === 'recarga' ? 'recarga' : 'saldo_informado';
+    await sb('verba_movimentos', { method: 'POST', body: { cliente_id: c.id, tipo, valor, em: em.toISOString(), observacao: (tipo === 'recarga' ? 'Recarga informada por ' : 'Saldo conferido por ') + ctx.quem.nome + ' pelo WhatsApp' } });
+    await sb('diario', { method: 'POST', body: { dia: hojeSP(), cliente_id: c.id, tipo: 'cliente', resumo: (tipo === 'recarga' ? `Recarga de R$ ${valor.toFixed(2)} na conta de anúncios` : `Saldo da conta de anúncios conferido: R$ ${valor.toFixed(2)}`) + ` (informado por ${ctx.quem.nome}).`, quem: ctx.quem.nome, fonte: 'whatsapp' } });
+    const l = (await sb('rpc/gst_saldo_anuncios', { method: 'POST', body: {} })).find((x) => x.cliente_id === c.id);
+    return { registrado: true, saldo_estimado: l ? l.saldo_estimado : null, dias_restantes: l ? l.dias_restantes : null };
   }
   if (nome === 'anotar_diario') {
     const c = a.cliente ? cli(a.cliente) : null;

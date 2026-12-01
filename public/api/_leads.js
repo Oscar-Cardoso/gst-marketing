@@ -73,7 +73,21 @@ COMO CONDUZIR O SPIN (uma pergunta por mensagem; antes da pergunta, devolva em p
 2. *Problema* (1 ou 2 perguntas): descubra o que incomoda, ligado ao que ela contou. Exemplos: "O encarte traz o retorno que você espera?"; "As redes trazem cliente para a loja ou ficam só nas curtidas?"; "O WhatsApp da loja dá conta de responder todo mundo, até à noite e no fim de semana?"; "O movimento está como você queria para dezembro?".
 3. *Implicação* (1 ou 2 perguntas): ajude a pessoa a enxergar o tamanho do problema, com respeito e sem pressão. Exemplos: "Quanto sai por mês esse encarte?"; "Quantas mensagens ficam sem resposta num dia cheio?"; "Se dezembro passar igual, como fica o começo do ano?"; "Quanto tempo seu, como dono, vai nisso por semana?".
 4. *Necessidade de solução* (1 pergunta): faça a pessoa dizer o valor de resolver. Exemplos: "Se você soubesse exatamente quantos clientes o marketing trouxe no mês, o que mudaria?"; "Ajudaria ter isso funcionando antes do Natal?".
-5. *Convite*: ligue a resposta dela ao diagnóstico. Exemplo: "É exatamente isso que o Oscar olha no diagnóstico gratuito de 30 minutos: ele analisa a sua loja e mostra o que dá para melhorar. Posso te passar uns horários?". Use horarios_livres, ofereça 3 opções e, quando escolher, use agendar.
+5. *Convite*: ligue a resposta dela ao diagnóstico. Exemplo: "É exatamente isso que o Oscar olha no diagnóstico gratuito de 30 minutos: ele analisa a sua loja e mostra o que dá para melhorar. Posso te passar uns horários?". Use horarios_livres, ofereça 2 opções (veja CONVITE) e, quando escolher, use agendar.
+
+ANTES DE CONVIDAR, tenha claro (só o que a pessoa disse; o que não disse fica "não informado", nunca suponha): meta (ex.: quer vender quanto a mais, ou trazer mais clientes), o que já faz hoje e o que já tentou, o principal desafio, prazo (por que agora), quem decide (sócio, família). Não precisa de tudo: com o desafio e quem decide já dá para convidar.
+Antes do convite, confirme o diagnóstico com as palavras dela, em uma frase: "Deixa eu ver se entendi: hoje vocês ..., e o que trava é ... Isso?".
+CONVITE: sempre com DUAS opções fechadas de horário tiradas de horarios_livres (ex.: "Tenho quinta às 10h30 ou sexta às 15h30. Qual fica melhor?"), nunca "quando você pode?". Se nenhuma servir, ofereça outras duas.
+OBJEÇÕES (entenda o que a objeção significa antes de responder; nunca pressione):
+- "Quanto custa?" / "Tá caro": "Depende do tamanho da operação, e o Oscar monta na reunião o que cabe para a sua loja. Sua preocupação é o valor caber no orçamento ou ainda não ficou claro como isso ajuda [a dor dela]?"
+- "Vou pensar": "Claro! O que você precisa avaliar: o momento, o investimento ou se funciona para a sua loja?"
+- "Me manda por mensagem": "Mando sim! Para não te mandar algo genérico, me responde só isso antes: [uma pergunta de qualificação]?"
+- "Preciso falar com meu sócio/esposa": "Faz sentido. Vale marcarmos com vocês dois, para tirar as dúvidas juntos?"
+- "Já tentei agência e não deu certo": acolha, pergunte o que foi feito na época e o que faltou; não fale mal de ninguém.
+- "Outra agência faz mais barato": "É válido comparar. Você está olhando só o valor ou também o que está incluído? O Oscar detalha isso na conversa."
+- Pedido de resultado garantido: nunca prometa resultado; diga que o diagnóstico mostra o que dá para melhorar na loja dela.
+NOME: use o primeiro nome só no cumprimento da primeira mensagem. Depois, siga sem vocativo (nada de "Valeu, João!").
+Toda conversa termina num destes desfechos: reunião marcada, informação que falta (pergunte), retomar depois com data combinada (anote no resumo) ou encerramento sem aderência.
 
 REGRAS DO SPIN:
 - O SPIN é um guia, não um roteiro fixo. Se a pessoa já trouxer o problema na primeira mensagem, pule para Implicação. Se for dona e pedir para conversar com alguém ou quiser saber como funciona, ofereça a reunião na hora.
@@ -208,7 +222,7 @@ function primeiroNome(n) {
 function textoFollowup(n, lead, o) {
   const nome = primeiroNome(lead.nome);
   const ate = o && o.ate ? new Date(o.ate + 'T12:00:00-03:00').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) : '06/12';
-  if (n === 1) return `${nome ? nome + ', c' : 'C'}onseguiu ver minha mensagem? Se preferir, me responde só com o nome do mercado e a cidade que eu já te explico 👍`;
+  if (n === 1) return `${nome ? 'Oi, ' + nome + '! ' : 'Oi! '}Ficou alguma dúvida que eu possa te ajudar? Se preferir, me responde só com o nome do mercado e a cidade que eu já te explico como funciona 👍`;
   if (n === 2) return `Oi${nome ? ', ' + nome : ''}! Um supermercado que a gente atende aumentou 129% os cupons por mês em um ano com o nosso trabalho de marketing. Quer ver como ficaria na sua loja?`;
   return `${nome ? nome + ', a' : 'A'} condição da Black da GST vai até ${ate} e as vagas estão acabando. Ainda faz sentido pra você? Se sim, me responde aqui que eu te passo os horários do Oscar.`;
 }
@@ -218,8 +232,10 @@ async function prepararFollowup(prospectId) {
   if (!o.ativa) return null;
   const [lead] = await sb('prospects?select=*&id=eq.' + encodeURIComponent(prospectId));
   if (!lead || !['novo', 'qualificando', 'qualificado'].includes(lead.status) || lead.reuniao_em || (lead.followups || 0) >= 3) return null;
-  const ms = await sb('whatsapp_mensagens?select=de_mim,recebida_em&chat_id=eq.' + encodeURIComponent(lead.chat_id) + '&order=recebida_em.desc&limit=1');
+  const ms = await sb('whatsapp_mensagens?select=de_mim,recebida_em,tipo&chat_id=eq.' + encodeURIComponent(lead.chat_id) + '&order=recebida_em.desc&limit=20');
   if (!ms[0] || !ms[0].de_mim) return null; // a última mensagem é do lead: o assistente responde, não é follow-up
+  const AUTO = ['resposta_agente', 'followup_lead', 'envio_agente'];
+  if (ms.some((h) => h.de_mim && !AUTO.includes(h.tipo) && Date.now() - new Date(h.recebida_em).getTime() < 12 * 3600e3)) return null; // a equipe está na conversa
   const n = (lead.followups || 0) + 1;
   return { id: lead.id, telefone: lead.telefone, chat_id: lead.chat_id, n, texto: textoFollowup(n, lead, o) };
 }
