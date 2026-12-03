@@ -519,8 +519,9 @@ async function grupoInterno() {
   return achado;
 }
 async function montarTarefasEquipe(B, filtro, pedidoPor) {
-  const ts = await sb('tarefas?select=id,titulo,responsavel_id,cliente_id,prazo,status,bloqueio&status=not.in.(concluida,cancelada,triagem)&responsavel_id=not.is.null&order=prazo.asc.nullslast&limit=500');
-  const fora = new Set(B.equipe.filter((e) => /^oscar$/i.test(e.nome) || /comercial/i.test(e.nome)).map((e) => e.id));
+  // grupo interno = só o trabalho de marketing: fica de fora o comercial (consultoria do Dimas / Lanna), que tem o relatório próprio das 19h
+  const ts = await sb('tarefas?select=id,titulo,responsavel_id,cliente_id,prazo,status,bloqueio&status=not.in.(concluida,cancelada,triagem)&responsavel_id=not.is.null&or=(area.is.null,area.neq.comercial)&order=prazo.asc.nullslast&limit=500');
+  const fora = new Set(B.equipe.filter((e) => /^oscar$/i.test(e.nome) || /comercial/i.test(e.nome) || /comercial/i.test(e.funcao || '')).map((e) => e.id));
   let pessoas = B.equipe.filter((e) => !fora.has(e.id));
   if (filtro && filtro.length) { const qs = filtro.map(norm); pessoas = pessoas.filter((e) => qs.some((q) => norm(e.nome).includes(q) || q.includes(norm(e.nome)))); }
   const agora = new Date();
