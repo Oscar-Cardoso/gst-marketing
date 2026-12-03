@@ -206,7 +206,7 @@ async function atender(quem, msg, numero, ouvido) {
   let resposta;
   try {
     const hist = await sbGet(`whatsapp_mensagens?select=de_mim,texto,recebida_em&chat_id=eq.${encodeURIComponent(msg.chat_id)}&recebida_em=gte.${new Date(Date.now() - 6 * 3600e3).toISOString()}&id=neq.${msg.id}&order=recebida_em.desc&limit=12`);
-    resposta = await responder({ quem, pedido: msg.texto, historico: hist.reverse() });
+    resposta = await responder({ quem, pedido: msg.texto, historico: hist.reverse(), admin: quem.acesso === 'admin' });
   } catch (e) {
     resposta = 'Tive um problema para responder agora (' + String(e.message || e).slice(0, 120) + '). Tenta de novo em instantes.';
   }
@@ -247,7 +247,7 @@ module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   // despacha a fila de envio (só manda o que já está gravado no banco; não aceita conteúdo de fora)
   if (req.query && req.query.acao === 'despachar') {
-    try { return res.json({ ok: true, enviados: await despacharFila() }); } catch (e) { return res.status(500).json({ ok: false }); }
+    try { return res.json({ ok: true, v: 'gestora', enviados: await despacharFila() }); } catch (e) { return res.status(500).json({ ok: false }); }
   }
   // foto diária dos grupos de ofertas dos clientes (só lê; nada é enviado). Roda no máximo 1x a cada 50 min.
   if (req.query && req.query.acao === 'grupos_oferta') {
@@ -272,7 +272,7 @@ module.exports = async (req, res) => {
     // ordem para o agente: conversa privada, vinda de alguém autorizado (Oscar / Jéssica)
     if (nova && !nova.eh_grupo && !nova.de_mim && (nova.texto || ehAudio(nova, semSegredo))) {
       const numero = String(nova.remetente || nova.chat_id || '').replace(/\D/g, '');
-      const quem = numero ? await sbGet(`equipe?select=id,nome,whatsapp&comanda_agente=eq.true&whatsapp=eq.${numero}`) : [];
+      const quem = numero ? await sbGet(`equipe?select=id,nome,whatsapp,acesso&comanda_agente=eq.true&ativo=eq.true&whatsapp=eq.${numero}`) : [];
       if (quem[0] && ehAudio(nova, semSegredo)) {
         // por enquanto só os áudios do Oscar (treino); os demais seguem ignorados
         if (/^oscar$/i.test(quem[0].nome)) {

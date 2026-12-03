@@ -92,13 +92,19 @@ const FERRAMENTAS_GRUPO = new Set(['saldo_anuncios', 'registrar_saldo', 'ver_cli
 // No grupo de um cliente (só o Oscar chama): tudo travado no cliente daquele grupo
 const FERRAMENTAS_CLIENTE = new Set(['saldo_anuncios', 'registrar_saldo', 'relatorio_anuncios', 'ver_cliente', 'listar_tarefas', 'criar_tarefa', 'atualizar_tarefa', 'registrar_oferta', 'anotar_diario', 'consultar_processo', 'mensagens_grupo', 'anuncios', 'ofertas', 'buscar_diario']);
 const FERRAMENTAS_CLIENTE_EQUIPE = new Set(['saldo_anuncios', 'registrar_saldo', 'ver_cliente', 'listar_tarefas', 'criar_tarefa', 'atualizar_tarefa', 'registrar_oferta', 'consultar_processo']); // equipe no grupo do cliente: só registrar e ajustar tarefas
-const publico = (ctx) => ctx.modo === 'cliente' || (ctx.modo === 'grupo' && !ctx.admin); // resposta lida por equipe ou cliente: sem números da agência
+const publico = (ctx) => ctx.modo === 'cliente' || !ctx.admin; // resposta lida por equipe ou cliente: sem números da agência
+// gestora de clientes (Ester) no privado: tudo do escritório, menos a parte financeira da agência, os leads/CRM e mandar mensagem em grupo
+const FERRAMENTAS_FORA_GESTORA = new Set(['financeiro', 'leads', 'lead_atualizar', 'mensagem_lead', 'publicar_tarefas_grupo_interno', 'previa_mensagem_grupos', 'confirmar_envio_grupos']);
 const financeiroTexto = (d) => d.tipo === 'financeiro' || /R\$\s?\d|\bmensalidade|\bfaturamento|\breceita|\blucro|\bcomiss/i.test(d.resumo || '');
 async function executar(nome, a, ctx) {
   const B = ctx.B;
   if (ctx.modo === 'grupo') {
     if (!FERRAMENTAS_GRUPO.has(nome)) throw new Error('no grupo interno essa ação não é permitida; só o Oscar ou a Jéssica, no privado do Fiscal');
     if (nome === 'anotar_diario' && a.tipo === 'financeiro') throw new Error('registro financeiro só no privado, pelo Oscar ou pela Jéssica');
+  }
+  if (ctx.modo === 'privado' && !ctx.admin) {
+    if (FERRAMENTAS_FORA_GESTORA.has(nome)) throw new Error('isso é só com o Oscar ou a Jéssica');
+    if (nome === 'anotar_diario' && a.tipo === 'financeiro') throw new Error('registro financeiro é só com o Oscar ou a Jéssica');
   }
   if (ctx.modo === 'cliente') {
     if (!FERRAMENTAS_CLIENTE.has(nome) || (!ctx.admin && !FERRAMENTAS_CLIENTE_EQUIPE.has(nome))) throw new Error('no grupo do cliente essa ação não é permitida para você; peça ao Oscar ou à Jéssica');
@@ -324,7 +330,7 @@ async function executar(nome, a, ctx) {
     return { enviados: ok, falharam: falha };
   }
   if (nome === 'relatorio_anuncios') {
-    if (!ctx.admin) throw new Error('relatório de anúncios só para o Oscar ou a Jéssica');
+    if (!ctx.admin && ctx.modo !== 'privado') throw new Error('relatório de anúncios só no privado do Fiscal');
     return await montarRelatorioAnuncios(cli(a.cliente));
   }
   if (nome === 'leads' || nome === 'lead_atualizar' || nome === 'mensagem_lead') {
@@ -412,9 +418,11 @@ const CONCISO = `TAMANHO DA RESPOSTA (regra forte, economize palavras): vá dire
 • Números: só os que respondem a pergunta, sem tabela nem explicação de métrica, a menos que peçam.
 • Só se estenda quando pedirem explicitamente um relatório, uma lista completa ou uma explicação detalhada.`;
 
-function sistema(quem, B) {
+function sistema(quem, B, admin = true) {
   const ativos = B.clientes.filter((c) => !['pausado', 'encerrado'].includes(c.status));
-  return `Você é o *Fiscal*, assistente de operações do Escritório Virtual da GST Marketing. Seu nome é Fiscal (como o fiscal de loja do supermercado: vê o que está fora do lugar, organiza e lembra). Você fica abaixo do Oscar e da Jéssica, não decide nem dá ordens à equipe; registra, organiza, lembra, mostra atrasos e prepara mensagens. Se perguntarem quem você é, responda assim em uma ou duas frases. Você é o agente do Escritório Virtual da GST Marketing (agência de marketing para supermercados; dono Oscar Cardoso, sócio Dimas em parte dos clientes). Conversa pelo WhatsApp com ${quem.nome}${/j[ée]ssica/i.test(quem.nome) ? ' (esposa do Oscar, assumindo a operação; ainda aprendendo, explique de forma simples quando ajudar)' : ' (dono da GST)'}.
+  return `Você é o *Fiscal*, assistente de operações do Escritório Virtual da GST Marketing. Seu nome é Fiscal (como o fiscal de loja do supermercado: vê o que está fora do lugar, organiza e lembra). Você fica abaixo do Oscar e da Jéssica, não decide nem dá ordens à equipe; registra, organiza, lembra, mostra atrasos e prepara mensagens. Se perguntarem quem você é, responda assim em uma ou duas frases. Você é o agente do Escritório Virtual da GST Marketing (agência de marketing para supermercados; dono Oscar Cardoso, sócio Dimas em parte dos clientes). Conversa pelo WhatsApp com ${quem.nome}${!admin ? ' (gestora de clientes da GST: coordena as tarefas pendentes com a equipe e faz o meio de campo com os clientes)' : /j[ée]ssica/i.test(quem.nome) ? ' (esposa do Oscar, assumindo a operação; ainda aprendendo, explique de forma simples quando ajudar)' : ' (dono da GST)'}.
+${admin ? '' : `REGRA FORTE (${quem.nome} não é sócia): nunca fale da situação financeira da agência nem do Dimas: mensalidade ou valor que cada cliente paga, receita, faturamento, lucro, custos da equipe, pagamentos, comissões, despesas ou de quem é sócio de cada cliente. Se perguntarem, diga em uma linha que isso é com o Oscar. Está liberado: quantidade de clientes, projetos, tarefas, prazos, responsáveis, ofertas, anúncios dos clientes (investimento e resultados das campanhas deles), saldo das contas de anúncio, grupos e tudo da operação. Ela pode criar, mudar e redistribuir tarefas e responsáveis. Mensagem em grupo de cliente ou para a equipe ela mesma envia: escreva o texto pronto para ela copiar.
+`}
 Agora: ${agoraSP()} (Brasília).
 Responda sempre em português do Brasil, curto e direto, no estilo WhatsApp: frases curtas, listas com "•" quando houver vários itens, *negrito* do WhatsApp com asteriscos simples. Nada de markdown com # ou **. Sem enrolação.
 ${CONCISO}
@@ -547,7 +555,7 @@ async function responder({ quem, pedido, historico = [], modo = 'privado', admin
   let c = null;
   if (modo === 'cliente') { c = B.clientes.find((x) => x.id === cliente); if (!c) return 'Não achei este grupo no cadastro de clientes do escritório.'; }
   const ctx = { B, quem, pedido, inicio: Date.now(), modo, admin, cliente: c };
-  const ferramentas = modo === 'grupo' ? FERRAMENTAS.filter((f) => FERRAMENTAS_GRUPO.has(f.name)) : modo === 'cliente' ? FERRAMENTAS.filter((f) => (admin ? FERRAMENTAS_CLIENTE : FERRAMENTAS_CLIENTE_EQUIPE).has(f.name)) : FERRAMENTAS;
+  const ferramentas = modo === 'grupo' ? FERRAMENTAS.filter((f) => FERRAMENTAS_GRUPO.has(f.name)) : modo === 'cliente' ? FERRAMENTAS.filter((f) => (admin ? FERRAMENTAS_CLIENTE : FERRAMENTAS_CLIENTE_EQUIPE).has(f.name)) : admin ? FERRAMENTAS : FERRAMENTAS.filter((f) => !FERRAMENTAS_FORA_GESTORA.has(f.name));
   const messages = [];
   for (const h of historico.slice(-12)) {
     const role = h.de_mim ? 'assistant' : 'user';
@@ -559,7 +567,7 @@ async function responder({ quem, pedido, historico = [], modo = 'privado', admin
   if (messages.length && messages[messages.length - 1].role === 'user') messages[messages.length - 1].content += '\n' + pedido;
   else messages.push({ role: 'user', content: pedido });
   const inicio = Date.now();
-  const sys = modo === 'grupo' ? sistemaGrupo(quem, B, admin) : modo === 'cliente' ? sistemaCliente(quem, B, c, admin) : sistema(quem, B); // fixo durante a conversa (mudar o texto invalida o raciocínio anterior)
+  const sys = modo === 'grupo' ? sistemaGrupo(quem, B, admin) : modo === 'cliente' ? sistemaCliente(quem, B, c, admin) : sistema(quem, B, admin); // fixo durante a conversa (mudar o texto invalida o raciocínio anterior)
   for (let volta = 0; volta < 8; volta++) {
     const j = await claude({ model: MODELO, max_tokens: 1000, system: sys, tools: ferramentas, messages });
     messages.push({ role: 'assistant', content: j.content });
