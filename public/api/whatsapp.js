@@ -216,11 +216,42 @@ async function atender(quem, msg, numero, ouvido) {
   await fetch(SUPABASE_URL + '/rest/v1/whatsapp_mensagens?id=eq.' + msg.id, { method: 'PATCH', headers: cab('return=minimal'), body: JSON.stringify({ processada: true }) });
 }
 
+// ---------- grupos de ofertas: membros, entradas e saídas (só leitura) ----------
+const hashPart = (v) => crypto.createHash('sha256').update('gst-part:' + v).digest('hex').slice(0, 24);
+const sim = (v) => v === true || String(v).toLowerCase() === 'true';
+async function fotografarGruposOferta() {
+  const cfg = (await lerConfig('grupos_oferta_rodada')) || {};
+  if (cfg.em && Date.now() - Date.parse(cfg.em) < 50 * 60e3) return { pulado: 'rodou há pouco' };
+  await salvarConfig('grupos_oferta_rodada', { em: new Date().toISOString() });
+  const j = await uaz('/group/list?force=true&noparticipants=false');
+  const lista = Array.isArray(j) ? j : (j && (j.groups || j.Groups || j.data)) || [];
+  const cadastrados = new Set((await sbGet('grupos_oferta?select=chat_id&ativo=eq.true')).map((g) => g.chat_id));
+  const feitos = [];
+  for (const g of lista) {
+    const id = String(g.JID || g.jid || g.id || '');
+    if (!id.endsWith('@g.us')) continue;
+    const anuncio = sim(g.IsAnnounce ?? g.isAnnounce ?? g.announce) && !sim(g.IsParent ?? g.isParent);
+    if (!anuncio && !cadastrados.has(id)) continue;
+    // não confundir com grupo de conversa de cliente nem com o grupo interno
+    if ((await sbGet('clientes?select=id&whatsapp_grupo_id=eq.' + encodeURIComponent(id))).length) continue;
+    const parts = g.Participants || g.participants || [];
+    const ids = [...new Set(parts.map((p) => String(p.PhoneNumber || p.phoneNumber || p.JID || p.jid || p.LID || p.lid || p.id || '').split('@')[0].split(':')[0]).filter(Boolean))].map(hashPart);
+    if (!ids.length) continue;
+    const r = await sb('rpc/gst_grupo_oferta_foto', { p_chat: id, p_nome: txt(g.Name || g.name || g.Subject || g.subject, 200), p_part: ids }, 'return=representation');
+    feitos.push({ grupo: g.Name || g.name || id, ...(r || {}) });
+  }
+  return { grupos: feitos.length, feitos };
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   // despacha a fila de envio (só manda o que já está gravado no banco; não aceita conteúdo de fora)
   if (req.query && req.query.acao === 'despachar') {
     try { return res.json({ ok: true, enviados: await despacharFila() }); } catch (e) { return res.status(500).json({ ok: false }); }
+  }
+  // foto diária dos grupos de ofertas dos clientes (só lê; nada é enviado). Roda no máximo 1x a cada 50 min.
+  if (req.query && req.query.acao === 'grupos_oferta') {
+    try { return res.json({ ok: true, ...(await fotografarGruposOferta()) }); } catch (e) { return res.status(500).json({ ok: false, erro: String(e.message || e).slice(0, 120) }); }
   }
   if (req.method !== 'POST') return res.status(405).json({ ok: false });
   if (!confere(req.query && req.query.s, segredoWebhook())) return res.status(401).json({ ok: false });
@@ -235,6 +266,9 @@ module.exports = async (req, res) => {
     const { token, BaseUrl, admintoken, ...semSegredo } = p; // nunca guardar o token da instância
     const gravada = await sb('whatsapp_mensagens?on_conflict=msg_id', { ...linha, bruto: semSegredo }, 'return=representation,resolution=ignore-duplicates');
     const nova = Array.isArray(gravada) && gravada[0];
+    // grupo de ofertas (travado, só admin posta): só guarda para contar os posts. O Fiscal nunca age nem responde ali.
+    const anuncio = semSegredo.chat && String(semSegredo.chat.wa_isGroup_announce) === 'true';
+    if (linha.eh_grupo && anuncio) return res.json({ ok: true, grupo_oferta: true });
     // ordem para o agente: conversa privada, vinda de alguém autorizado (Oscar / Jéssica)
     if (nova && !nova.eh_grupo && !nova.de_mim && (nova.texto || ehAudio(nova, semSegredo))) {
       const numero = String(nova.remetente || nova.chat_id || '').replace(/\D/g, '');

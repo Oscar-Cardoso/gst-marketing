@@ -670,6 +670,34 @@ function md(t) {
   }
   return h;
 }
+// grupos de ofertas do cliente: membros, entradas/saídas e frequência de posts (o Fiscal só lê)
+function blocoGrupos(gs) {
+  if (!gs.length) return '';
+  const n = (v) => v == null ? '—' : Number(v).toLocaleString('pt-BR');
+  const sinal = (v) => v == null ? '—' : (v > 0 ? '+' : '') + Number(v).toLocaleString('pt-BR');
+  const cor = (v) => v == null ? '' : v > 0 ? 'color:var(--verde)' : v < 0 ? 'color:var(--verm)' : '';
+  return '<h4>Grupos de ofertas</h4>' + gs.map((g) => {
+    const dias = g.ultimo_post ? Math.floor((Date.now() - Date.parse(g.ultimo_post)) / 864e5) : null;
+    const parado = dias == null || dias >= 3;
+    const serie = (g.serie || []).filter((d) => d.membros != null);
+    let spark = '';
+    if (serie.length > 1) {
+      const vs = serie.map((d) => d.membros), mn = Math.min(...vs), mx = Math.max(...vs), w = 160, h = 32;
+      const pts = vs.map((v, i) => `${(i / (vs.length - 1) * w).toFixed(1)},${(mx === mn ? h / 2 : h - (v - mn) / (mx - mn) * (h - 4) - 2).toFixed(1)}`).join(' ');
+      spark = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="display:block;margin-top:6px" aria-label="Membros nos últimos 30 dias"><polyline points="${pts}" fill="none" stroke="var(--verde)" stroke-width="2"/></svg>`;
+    }
+    return `<div class="it" style="padding:10px 0">
+      <b>${esc(g.nome || 'Grupo')}</b>${g.foto_em ? ` <small style="color:var(--muted)">· contagem de ${esc(String(g.foto_em).split('-').reverse().join('/'))}</small>` : ''}
+      <div style="display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:6px;font-size:13px">
+        <span>Membros <b>${n(g.membros)}</b></span>
+        <span>7 dias <b style="${cor(g.var_7d)}">${sinal(g.var_7d)}</b></span>
+        <span>30 dias <b style="${cor(g.var_30d)}">${sinal(g.var_30d)}</b></span>
+        <span>Entradas/saídas 7d <b>${n(g.entradas_7d)}</b> / <b>${n(g.saidas_7d)}</b></span>
+        <span>Posts 7d <b>${n(g.posts_7d)}</b> · 30d <b>${n(g.posts_30d)}</b></span>
+        <span style="${parado ? 'color:var(--verm)' : ''}">Último post: <b>${dias == null ? 'nenhum registrado' : dias === 0 ? 'hoje' : dias === 1 ? 'ontem' : 'há ' + dias + ' dias'}</b></span>
+      </div>${spark}</div>`;
+  }).join('') + '<p class="nota" style="margin:4px 0 0">O Fiscal conta os membros uma vez por dia. Entradas e saídas aparecem a partir da segunda contagem.</p>';
+}
 async function abrirPasta(id) {
   const c = cli(id); if (!c.id) return;
   $('#pcNome').textContent = c.nome;
@@ -683,7 +711,7 @@ async function abrirPasta(id) {
   let P = { processos: [], diario: [] };
   try { P = await api('pasta_cliente&id=' + encodeURIComponent(id)); } catch (e) { toast(e.message); }
   const procs = P.processos.length ? P.processos.map((p) => `<div class="proc md">${md(p.conteudo)}<p class="nota" style="margin-top:10px">Atualizado em ${new Date(p.updated_at || Date.now()).toLocaleDateString('pt-BR')}</p></div>`).join('') : '<p class="vazio">Ainda não há fluxo de trabalho escrito para este cliente.</p>';
-  $('#pcCorpo').innerHTML = topo + `<h4>Fluxo de trabalho</h4>${procs}
+  $('#pcCorpo').innerHTML = topo + blocoGrupos(P.grupos || []) + `<h4>Fluxo de trabalho</h4>${procs}
     <h4>Tarefas abertas (${ab.length})</h4>${ab.slice(0, 12).map((t) => itemTarefa(t)).join('') || '<p class="vazio">Nada aberto.</p>'}
     <h4>Últimos registros</h4>${P.diario.map((e) => `<div class="it">${esc(e.resumo)}<br><small>${esc(e.dia.split('-').reverse().join('/'))}${e.quem ? ' · ' + esc(e.quem) : ''}</small></div>`).join('') || '<p class="vazio">Sem registros.</p>'}`;
 }

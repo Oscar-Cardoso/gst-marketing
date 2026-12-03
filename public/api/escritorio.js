@@ -128,12 +128,13 @@ async function carregarAnuncios(mes) {
 
 async function carregarPastaCliente(id, papel) {
   if (!/^[0-9a-f-]{36}$/i.test(String(id || ''))) throw Object.assign(new Error('cliente inválido'), { status: 400 });
-  const [processos, diario] = await Promise.all([
+  const [processos, diario, grupos] = await Promise.all([
     sb('processos?select=slug,titulo,resumo,conteudo,area,tipo,updated_at&ativo=eq.true&cliente_id=eq.' + id + '&order=titulo'),
     sb('diario?select=dia,tipo,resumo,quem&cliente_id=eq.' + id + '&order=dia.desc,created_at.desc&limit=15'),
+    sb('rpc/gst_grupo_oferta_resumo', { method: 'POST', body: { p_cliente: id } }).catch(() => []),
   ]);
   const fin = (d) => d.tipo === 'financeiro' || /R\$\s?\d|mensalidade|faturamento|receita|lucro|comiss/i.test(d.resumo || '');
-  return { processos, diario: papel === 'admin' ? diario : diario.filter((d) => !fin(d)) };
+  return { processos, diario: papel === 'admin' ? diario : diario.filter((d) => !fin(d)), grupos: grupos || [] };
 }
 
 async function carregarDiario(papel) {
