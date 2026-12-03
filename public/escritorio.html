@@ -200,6 +200,7 @@ label input:focus,label select:focus,label textarea:focus,.busca:focus,.mens:foc
 .crm-vista{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-left:auto}
 .crm-vista button{border:0;background:var(--card);padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--muted)}
 .crm-vista button.on{background:var(--navy);color:#fff}
+.an-mes{display:inline-flex;align-items:center;gap:6px;margin-left:8px;font-size:13px}.an-mes select{font:inherit;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
 .kb{display:flex;gap:12px;overflow-x:auto;padding-bottom:10px;align-items:flex-start}
 .kb-col{flex:0 0 250px;background:#f4f6f9;border-radius:12px;padding:10px;display:flex;flex-direction:column;max-height:72vh}
 .kb-col h3{font-size:13px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center;gap:6px}
@@ -552,9 +553,9 @@ function renderPainel() {
     </div>`;
 }
 // ---------- anúncios (fotografia do Meta Ads, 4x por dia) ----------
-let A = null, anFiltro = null, anBusca = '';
+let A = null, anFiltro = null, anBusca = '', anMes = '';
 async function carregarAnuncios() {
-  try { A = await api('anuncios'); } catch (e) { toast(e.message); }
+  try { A = await api('anuncios' + (anMes ? '&mes=' + encodeURIComponent(anMes) : '')); } catch (e) { toast(e.message); }
   if (aba === 'anuncios') render();
 }
 const moeda = (v, m = 'BRL') => v == null ? '—' : Number(v).toLocaleString('pt-BR', { style: 'currency', currency: m === 'EUR' ? 'EUR' : 'BRL', maximumFractionDigits: 0 });
@@ -619,7 +620,18 @@ function renderAnuncios() {
       <td style="white-space:nowrap">${sem ? '—' : `<b>${c.campanhas_ativas || 0}</b> rodando${c.campanhas_sem_entrega ? `<div><span class="tag ${c.campanhas_ativas ? '' : 'amar'}">${c.campanhas_sem_entrega} sem entrega</span></div>` : ''}`}</td>
       <td class="obs">${esc(c.observacao || '')}</td><td>${link(c)}</td></tr>`;
   }).join('');
-  return `<p class="an-hora">📸 Fotografia de <b>${quando}</b> · próxima ${proxTxt}. Os números vêm do Meta 4 vezes por dia, não são em tempo real.</p>
+  const nomeMes = (m) => { const [y, mm] = m.split('-'); return ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][Number(mm) - 1] + '/' + y.slice(2); };
+  const opMeses = [A.atual, ...(A.meses || []).filter((m) => m !== A.atual)].filter(Boolean);
+  const seletor = `<label class="an-mes">Mês <select id="anMes">${opMeses.map((m) => `<option value="${m}" ${(A.mes || A.atual) === m ? 'selected' : ''}>${nomeMes(m)}${m === A.atual ? ' (atual)' : ''}</option>`).join('')}</select></label>`;
+  if (A.fechado) {
+    const tl = [...lista].sort((a, b) => (a.moeda === 'EUR') - (b.moeda === 'EUR') || (Number(b.gasto_mes) || 0) - (Number(a.gasto_mes) || 0)).map((c) => { const m = c.moeda, g = Number(c.gasto_mes) || 0; return `<tr><td><b>${esc(c.rotulo)}</b><div style="color:var(--muted);font-size:12px">${esc(c.gestores.join(', ') || (m === 'EUR' ? 'Impulse · euro' : 'sem gestor'))}</div></td><td class="num"><b>${moeda(c.gasto_mes, m)}</b></td><td class="num">${num(c.alcance_mes)}${c.impressoes_mes ? sub(num(c.impressoes_mes) + ' impr.') : ''}</td><td class="num">${c.cpm_mes == null ? '—' : moeda2(c.cpm_mes, m)}</td><td class="num">${num(c.cliques_link_mes)}${c.ctr_mes != null ? sub('CTR ' + String(Number(c.ctr_mes).toFixed(2)).replace('.', ',') + '%') : ''}</td><td class="num">${c.conversas_mes ? `<b>${num(c.conversas_mes)}</b>${sub(moeda2(g / c.conversas_mes, m) + ' cada')}` : '—'}</td><td class="num">${c.compras_mes ? num(c.compras_mes) + ' compras' + sub(moeda(c.valor_compras_mes, m)) : c.leads_mes ? num(c.leads_mes) + ' cadastros' : '—'}</td><td>${link(c)}</td></tr>`; }).join('');
+    const cv = soma(brl, 'conversas_mes'), gc = brl.filter((c) => c.conversas_mes).reduce((t, c) => t + (Number(c.gasto_mes) || 0), 0);
+    return `<p class="an-hora">📒 <b>Fechamento de ${nomeMes(A.mes)}</b> · ${seletor} Números do último dia do mês (fotografia das 20h, gasto do fim do dia corrigido no dia 1º).</p>
+      <div class="chips" style="margin-bottom:12px">${chips}</div>
+      <section class="kpis pk">${k('Investido no mês', moeda(soma(brl, 'gasto_mes')), brl.length + ' contas em real')}${eur.length ? k('Impulse no mês', moeda(soma(eur, 'gasto_mes'), 'EUR'), tx ? '≈ ' + moeda(soma(eur, 'gasto_mes') * tx) : '') : ''}${cv ? k('Conversas no mês', cv.toLocaleString('pt-BR'), 'custo médio ' + moeda2(gc / cv) + ' por conversa') : ''}${k('Alcance somado', num(soma(brl, 'alcance_mes')), 'soma das contas (uma pessoa pode contar em mais de uma)')}</section>
+      <section class="sec"><div class="tab"><table class="an-tb"><thead><tr><th>Conta</th><th class="num">Investido</th><th class="num">Alcance</th><th class="num">CPM</th><th class="num">Cliques</th><th class="num">Conversas</th><th class="num">Vendas</th><th></th></tr></thead><tbody>${tl}</tbody></table></div></section>`;
+  }
+  return `<p class="an-hora">📸 Fotografia de <b>${quando}</b> · próxima ${proxTxt}. Os números vêm do Meta 4 vezes por dia, não são em tempo real. ${seletor}</p>
     <div class="chips" style="margin-bottom:12px">${chips}</div>
     <section class="kpis pk">
       ${k('Investido hoje', moeda(soma(brl, 'gasto_hoje')), brl.length + ' contas em real')}
@@ -1420,7 +1432,7 @@ $('#fLogin').onsubmit = async (e) => {
 api('dados').then((j) => { Object.assign(D, j); entrar(); }).catch((e) => { if (!/login/i.test(e.message)) { mostrarLogin(); $('#erroLogin').textContent = e.message; } });
 $('#fCrm').addEventListener('submit', salvarCrmForm);
 document.addEventListener('input', (e) => { if (e.target.id === 'buscaCrm') { crmBusca = e.target.value; const pos = e.target.selectionStart; render(); const el = $('#buscaCrm'); if (el) { el.focus(); el.setSelectionRange(pos, pos); } } });
-document.addEventListener('change', (e) => { if (e.target.id === 'crmInv') { crmInv = e.target.checked; render(); } });
+document.addEventListener('change', (e) => { if (e.target.id === 'crmInv') { crmInv = e.target.checked; render(); } if (e.target.id === 'anMes') { anMes = e.target.value; A = null; render(); carregarAnuncios(); } });
 </script>
 </body>
 </html>

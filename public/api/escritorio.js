@@ -103,7 +103,19 @@ async function carregarDados(papel) {
   return { clientes: cls, equipe, responsaveis, abertas, concluidasHoje, agora: new Date().toISOString() };
 }
 
-async function carregarAnuncios() {
+async function carregarAnuncios(mes) {
+  // meses fechados: tabela meta_mensal (fechamento a partir das fotografias); mês atual: última fotografia
+  const meses = (await sb('meta_mensal?select=mes&order=mes.desc&limit=500')).map((r) => r.mes.slice(0, 7)).filter((m, i, l) => l.indexOf(m) === i);
+  const atual = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit' }).format(new Date());
+  if (mes && /^\d{4}-\d{2}$/.test(mes) && mes !== atual) {
+    const [rows, cfg] = await Promise.all([
+      sb('meta_mensal?select=*&mes=eq.' + mes + '-01&order=rotulo'),
+      sb('configuracoes?select=valor&chave=eq.cambio_eur'),
+    ]);
+    let cambio = null; try { cambio = cfg[0] ? JSON.parse(cfg[0].valor) : null; } catch {}
+    const contas = rows.map((r) => ({ cliente_id: r.cliente_id, rotulo: r.rotulo, conta_id: r.conta_id, conta_nome: r.conta_nome, moeda: r.moeda, status_conta: null, gasto_hoje: null, gasto_ontem: null, gasto_7d: null, gasto_mes: r.gasto, campanhas_ativas: null, campanhas_sem_entrega: null, observacao: r.obs, coletado_em: r.base_em, alcance_mes: r.alcance, impressoes_mes: r.impressoes, cpm_mes: r.cpm, cliques_link_mes: r.cliques_link, ctr_mes: r.ctr, conversas_mes: r.conversas, leads_mes: r.leads, compras_mes: r.compras, valor_compras_mes: r.valor_compras, objetivos: r.objetivos }));
+    return { contas, cambio_eur: cambio, mes, fechado: true, meses, atual };
+  }
   // fotografia do Meta Ads gravada 4x por dia pela tarefa agendada; gasto de anúncio é verba do cliente, a equipe pode ver
   const desde = new Date(Date.now() - 3 * 864e5).toISOString();
   const [contas, cfg] = await Promise.all([
@@ -111,7 +123,7 @@ async function carregarAnuncios() {
     sb('configuracoes?select=valor&chave=eq.cambio_eur'),
   ]);
   let cambio = null; try { cambio = cfg[0] ? JSON.parse(cfg[0].valor) : null; } catch {}
-  return { contas, cambio_eur: cambio };
+  return { contas, cambio_eur: cambio, mes: atual, fechado: false, meses, atual };
 }
 
 async function carregarPastaCliente(id, papel) {
@@ -526,7 +538,7 @@ module.exports = async (req, res) => {
     if (acao === 'foto' && req.method === 'GET') return servirFoto(req.query.id, res);
     if (acao === 'foto' && req.method === 'POST') return res.json(await subirFoto(await lerCorpo(req), eu, papel));
     if (acao === 'pasta_cliente' && req.method === 'GET') return res.json({ ok: true, ...(await carregarPastaCliente(req.query.id, papel)) });
-    if (acao === 'anuncios' && req.method === 'GET') return res.json({ ok: true, ...(await carregarAnuncios()) });
+    if (acao === 'anuncios' && req.method === 'GET') return res.json({ ok: true, ...(await carregarAnuncios(req.query.mes)) });
     if (acao === 'diario' && req.method === 'GET') return res.json({ ok: true, ...(await carregarDiario(papel)) });
     if (acao === 'whatsapp' && req.method === 'GET') return res.json({ ok: true, ...(await whatsStatus()) });
     if (acao === 'financeiro' && req.method === 'GET') return res.json({ ok: true, ...(await carregarFinanceiro()) });

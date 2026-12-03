@@ -76,7 +76,7 @@ const FERRAMENTAS = [
   { name: 'mensagens_grupo', description: 'Últimas mensagens recebidas nos grupos de WhatsApp de um cliente (o que o cliente pediu, aprovou ou perguntou).', input_schema: { type: 'object', properties: { cliente: { type: 'string' }, dias: { type: 'number' } }, required: ['cliente'] } },
   { name: 'financeiro', description: 'Fechamento mensal da GST (ago/26 em diante): receita, parte do Dimas, custos de design/tráfego/social, despesas, resultado e clientes por mês. Use para comparar meses.', input_schema: { type: 'object', properties: { meses: { type: 'number', description: 'quantos meses mais recentes (padrão 3)' } } } },
   { name: 'publicar_tarefas_grupo_interno', description: 'Publica no grupo interno da equipe no WhatsApp ("GST, Estratégia e Tráfego") a lista de tarefas abertas, separada por pessoa. Use SÓ quando o Oscar ou a Jéssica pedirem explicitamente para enviar/atualizar as tarefas no grupo interno. Com previa=true só devolve o texto, sem enviar.', input_schema: { type: 'object', properties: { previa: { type: 'boolean' }, pessoas: { type: 'array', items: { type: 'string' }, description: 'opcional: só essas pessoas' } } } },
-  { name: 'anuncios', description: 'Números do Meta Ads (Gerenciador de Anúncios) de cada cliente: investimento de hoje, ontem, 7 dias e do mês, campanhas ativas e sem entrega, objetivo das campanhas, e do mês: alcance, impressões, CPM, cliques no link, CTR (%), conversas iniciadas no WhatsApp/Direct, cadastros, compras e valor das compras (custo por conversa = gasto_mes/conversas_mes; ROAS = valor_compras_mes/gasto_mes), situação da conta (ACTIVE, DISABLED = bloqueada, UNSETTLED = pagamento pendente). É uma fotografia atualizada 4 vezes ao dia (8h, 12h, 16h, 20h); sempre diga o horário da coleta. Sem cliente = todas as contas.', input_schema: { type: 'object', properties: { cliente: { type: 'string', description: 'nome do cliente (opcional)' } } } },
+  { name: 'anuncios', description: 'Números do Meta Ads (mês atual pela fotografia mais recente; meses anteriores pelo fechamento mensal, use o parâmetro mes) (Gerenciador de Anúncios) de cada cliente: investimento de hoje, ontem, 7 dias e do mês, campanhas ativas e sem entrega, objetivo das campanhas, e do mês: alcance, impressões, CPM, cliques no link, CTR (%), conversas iniciadas no WhatsApp/Direct, cadastros, compras e valor das compras (custo por conversa = gasto_mes/conversas_mes; ROAS = valor_compras_mes/gasto_mes), situação da conta (ACTIVE, DISABLED = bloqueada, UNSETTLED = pagamento pendente). É uma fotografia atualizada 4 vezes ao dia (8h, 12h, 16h, 20h); sempre diga o horário da coleta. Sem cliente = todas as contas.', input_schema: { type: 'object', properties: { mes: { type: 'string', description: 'opcional: mês fechado no formato AAAA-MM (ex.: 2026-11 para novembro). Sem mês = mês atual (fotografia mais recente).' }, cliente: { type: 'string', description: 'nome do cliente (opcional)' } } } },
   { name: 'modelos_mensagem', description: 'Lista os modelos de mensagem prontos para os grupos dos clientes (ex.: lembrete da lista de ofertas, pasta do Drive para vídeos), com quando usar e o texto.', input_schema: { type: 'object', properties: {} } },
   { name: 'previa_mensagem_grupos', description: 'Prepara uma mensagem para os grupos de WhatsApp de um ou mais clientes e devolve a PRÉVIA. Não envia nada. Use um modelo (slug de modelos_mensagem) ou texto_livre ditado pelo Oscar/Jéssica. clientes = lista de nomes; todos=true para todos os clientes ativos que têm grupo; grupo_interno=true para o grupo interno da equipe (comunicados à equipe). Depois mostre a prévia e pergunte se pode enviar.', input_schema: { type: 'object', properties: { modelo: { type: 'string' }, texto_livre: { type: 'string' }, clientes: { type: 'array', items: { type: 'string' } }, todos: { type: 'boolean' }, grupo_interno: { type: 'boolean' } } } },
   { name: 'confirmar_envio_grupos', description: 'Envia a última prévia preparada por previa_mensagem_grupos (de quem está falando, dos últimos 30 min). Use SÓ quando a pessoa responder que pode enviar, numa mensagem DEPOIS de ver a prévia.', input_schema: { type: 'object', properties: {} } },
@@ -233,6 +233,20 @@ async function executar(nome, a, ctx) {
   }
   if (nome === 'anuncios') {
     let filtro = '';
+    const atualMes = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit' }).format(new Date());
+    if (a.mes && /^\d{4}-\d{2}$/.test(a.mes) && a.mes !== atualMes) {
+      let f2 = '';
+      if (a.cliente) {
+        const r = achar(B.clientes, a.cliente);
+        f2 = r.item ? '&cliente_id=eq.' + r.item.id : '&rotulo=ilike.*' + encodeURIComponent(String(a.cliente).replace(/[*,()]/g, '')) + '*';
+      }
+      const rows = await sb('meta_mensal?select=rotulo,conta_nome,moeda,gasto,alcance,impressoes,cpm,cliques_link,ctr,conversas,leads,compras,valor_compras,objetivos,obs&mes=eq.' + a.mes + '-01' + f2 + '&order=gasto.desc.nullslast');
+      if (!rows.length) {
+        const ms = (await sb('meta_mensal?select=mes&order=mes.desc&limit=200')).map((r) => r.mes.slice(0, 7)).filter((m, i, l) => l.indexOf(m) === i);
+        return { aviso: 'Sem fechamento do Meta para ' + a.mes + (a.cliente ? ' nesse cliente' : '') + '. Meses com fechamento: ' + (ms.join(', ') || 'nenhum') + '. O registro começou em 13/11/2026.' };
+      }
+      return { mes: a.mes, fechamento: true, obs: 'Fechamento do mês: números do último dia (fotografia das 20h), gasto do fim do dia corrigido pela fotografia do dia 1º seguinte. Custo por conversa = gasto/conversas.', contas: rows };
+    }
     if (a.cliente) {
       const r = achar(B.clientes, a.cliente);
       if (r.item) filtro = '&cliente_id=eq.' + r.item.id;
