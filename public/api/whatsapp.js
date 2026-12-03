@@ -66,11 +66,11 @@ async function enviar(numero, texto, extra = {}) {
 
 // ---------- áudio: baixa pela Uazapi e transcreve na OpenAI (chave fica só na Vercel) ----------
 const ehAudio = (msg, bruto) => { const m = (bruto && bruto.message) || {}; return /audio/i.test(String(m.messageType || msg.tipo || '')) || ['ptt', 'audio'].includes(String(m.mediaType || '').toLowerCase()); };
-async function transcrever(msg, bruto) {
+async function transcrever(msg, bruto, maxSeg = 600) {
   if (!process.env.OPENAI_API_KEY) throw new Error('falta a OPENAI_API_KEY na Vercel');
   const m = (bruto && bruto.message) || {};
   const segundos = Number((m.content && m.content.seconds) || 0);
-  if (segundos > 600) throw new Error('áudio com mais de 10 minutos');
+  if (segundos > maxSeg) throw new Error('áudio com mais de ' + Math.round(maxSeg / 60) + ' minutos');
   const d = await uaz('/message/download', { method: 'POST', body: { id: msg.msg_id, return_base64: true, generate_mp3: true } });
   let b64 = d && (d.base64Data || d.base64 || d.data || (d.file && d.file.base64));
   let tipo = (d && (d.mimetype || d.mimeType)) || 'audio/mpeg';
@@ -247,7 +247,7 @@ module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   // despacha a fila de envio (só manda o que já está gravado no banco; não aceita conteúdo de fora)
   if (req.query && req.query.acao === 'despachar') {
-    try { return res.json({ ok: true, v: 'gestora', enviados: await despacharFila() }); } catch (e) { return res.status(500).json({ ok: false }); }
+    try { return res.json({ ok: true, v: 'audio-longo', enviados: await despacharFila() }); } catch (e) { return res.status(500).json({ ok: false }); }
   }
   // foto diária dos grupos de ofertas dos clientes (só lê; nada é enviado). Roda no máximo 1x a cada 50 min.
   if (req.query && req.query.acao === 'grupos_oferta') {
@@ -277,9 +277,17 @@ module.exports = async (req, res) => {
         // por enquanto só os áudios do Oscar (treino); os demais seguem ignorados
         if (/^oscar$/i.test(quem[0].nome)) {
           try {
-            const falado = await transcrever(nova, semSegredo);
-            await fetch(SUPABASE_URL + '/rest/v1/whatsapp_mensagens?id=eq.' + nova.id, { method: 'PATCH', headers: cab('return=minimal'), body: JSON.stringify({ texto: '🎧 ' + falado }) });
-            await atender(quem[0], { ...nova, texto: falado }, numero, falado);
+            const seg = Number((((semSegredo.message || {}).content) || {}).seconds || 0);
+            const falado = await transcrever(nova, semSegredo, 40 * 60);
+            if (seg > 240 || falado.length > 3500) {
+              // áudio longo (reunião, mentoria): não é um pedido; só transcreve e guarda para o Claude ler
+              await sb('transcricoes', { quem: quem[0].nome, segundos: seg || null, texto: falado, msg_id: nova.msg_id || null });
+              await fetch(SUPABASE_URL + '/rest/v1/whatsapp_mensagens?id=eq.' + nova.id, { method: 'PATCH', headers: cab('return=minimal'), body: JSON.stringify({ texto: '🎧 [áudio longo transcrito e salvo] ' + falado.slice(0, 300), processada: true }) });
+              await enviar(numero, `🎧 Transcrevi o áudio${seg ? ' (' + Math.round(seg / 60) + ' min)' : ''} e salvei no escritório. É só pedir ao Claude para ler.`);
+            } else {
+              await fetch(SUPABASE_URL + '/rest/v1/whatsapp_mensagens?id=eq.' + nova.id, { method: 'PATCH', headers: cab('return=minimal'), body: JSON.stringify({ texto: '🎧 ' + falado }) });
+              await atender(quem[0], { ...nova, texto: falado }, numero, falado);
+            }
           } catch (e) {
             await enviar(numero, 'Recebi seu áudio, mas não consegui ouvir (' + String(e.message || e).slice(0, 140) + '). Pode mandar por escrito?');
           }
@@ -312,4 +320,4 @@ module.exports = async (req, res) => {
   }
 };
 module.exports.segredoWebhook = segredoWebhook;
-module.exports.config = { maxDuration: 60 };
+module.exports.config = { maxDuration: 300 };
