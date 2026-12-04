@@ -247,7 +247,7 @@ module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   // despacha a fila de envio (só manda o que já está gravado no banco; não aceita conteúdo de fora)
   if (req.query && req.query.acao === 'despachar') {
-    try { return res.json({ ok: true, v: 'audio-longo', enviados: await despacharFila() }); } catch (e) { return res.status(500).json({ ok: false }); }
+    try { return res.json({ ok: true, v: 'diagnostico-gratis', enviados: await despacharFila() }); } catch (e) { return res.status(500).json({ ok: false }); }
   }
   // foto diária dos grupos de ofertas dos clientes (só lê; nada é enviado). Roda no máximo 1x a cada 50 min.
   if (req.query && req.query.acao === 'grupos_oferta') {

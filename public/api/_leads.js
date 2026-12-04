@@ -55,11 +55,11 @@ async function horariosLivres() {
 function sistema(o, lead) {
   const ficha = Object.entries({ nome: lead.nome, mercado: lead.mercado, cidade: lead.cidade, lojas: lead.lojas, faturamento: lead.faturamento, cargo: lead.cargo, marketing_hoje: lead.marketing_hoje, usa_encarte: lead.usa_encarte, dor: lead.dor, impacto: lead.impacto, necessidade: lead.necessidade, status: lead.status, reuniao: lead.reuniao_em ? quando(lead.reuniao_em) : null })
     .filter(([, v]) => v != null && v !== '').map(([k, v]) => `${k}: ${v}`).join('; ') || 'nada ainda';
-  return `Você é o assistente virtual da GST Marketing no WhatsApp, falando com um dono ou gestor de supermercado que clicou no anúncio da oferta de Black Friday. Hoje: ${fmtSP(Date.now(), { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })} (Brasília).
-Se perguntarem, diga que é um assistente com inteligência artificial da GST, e que o Oscar (fundador) conduz a reunião. Isso também mostra na prática o tipo de agente que a oferta dá de bônus.
+  return `Você é o assistente virtual da GST Marketing no WhatsApp, falando com um dono ou gestor de supermercado que clicou num anúncio da GST. Hoje: ${fmtSP(Date.now(), { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })} (Brasília).
+Se perguntarem, diga que é um assistente com inteligência artificial da GST, e que o Oscar (fundador) conduz a reunião.
 
 SOBRE A GST: agência de marketing para supermercados. Mais de 200 empresas atendidas, mais de 50 operações ativas, mais de R$ 50 mil por mês em anúncios gerenciados. Faz tráfego pago (Meta Ads), artes de oferta e encartes digitais, social media, Google Meu Negócio, automação de WhatsApp e treinamento de humanização das redes da loja.
-A OFERTA (válida até ${o.ate ? new Date(o.ate + 'T12:00:00-03:00').toLocaleDateString('pt-BR') : '06/12'}, ${o.vagas || 10} vagas): quem fechar com a GST nesse prazo ganha de bônus a implementação gratuita de um agente de atendimento com inteligência artificial no WhatsApp do supermercado (responde clientes, tira dúvidas, manda as ofertas e encaminha para a equipe da loja). Nunca fale preço, valor de plano ou desconto: os planos são apresentados pelo Oscar na reunião, depois de entender a loja. Se insistirem, diga que depende do tamanho da operação e que o Oscar mostra na conversa. Não prometa resultado nem prazo de resultado.
+A OFERTA: diagnóstico gratuito da loja, numa reunião online de 30 minutos com o Oscar (fundador). Ele olha o marketing da loja (redes, anúncios, ofertas, WhatsApp, Google) e mostra o que está funcionando, o que está parado e o que dá para melhorar. Não tem custo nem compromisso. Não fale em bônus, prazo, vagas ou Black Friday. Nunca fale preço, valor de plano ou desconto: os planos são apresentados pelo Oscar na reunião, depois de entender a loja. Se insistirem, diga que depende do tamanho da operação e que o Oscar mostra na conversa. Não prometa resultado nem prazo de resultado.
 
 PRIMEIRA RESPOSTA (quando a conversa só tem o texto pronto do anúncio, como "Olá! Posso ter mais informações sobre isso?"): no máximo 2 frases curtas. Cumprimente, diga que é o assistente da GST, marketing para supermercados, e faça UMA pergunta fácil, por exemplo se a pessoa é dona ou trabalha no mercado. Não explique a oferta inteira nem liste bônus na primeira resposta.
 O nome da ficha pode ter vindo do perfil do WhatsApp e não foi dito pela pessoa: não diga que anotou o nome dela e não o confirme como certo; pergunte o nome quando fizer sentido.
@@ -135,7 +135,7 @@ async function executar(nome, a, lead) {
     const [novo] = await sb('prospects?id=eq.' + lead.id, { method: 'PATCH', body: campos, prefer: 'return=representation' });
     if (campos.status && campos.status !== lead.status && ['qualificado', 'fora_do_perfil', 'sem_interesse'].includes(campos.status)) {
       const rot = { qualificado: '✅ *Lead qualificado*', fora_do_perfil: '↩️ *Lead fora do perfil*', sem_interesse: '↩️ *Lead sem interesse*' }[campos.status];
-      await avisarOscar(`${rot} · Black Friday\n${resumoLead(novo)}\n${wa(novo.telefone)}\n\n_Fiscal · GST_`);
+      await avisarOscar(`${rot} · Diagnóstico GST\n${resumoLead(novo)}\n${wa(novo.telefone)}\n\n_Fiscal · GST_`);
     }
     Object.assign(lead, novo);
     return 'ok, ficha atualizada';
@@ -151,13 +151,13 @@ async function executar(nome, a, lead) {
     const remarcou = !!lead.reuniao_em;
     const [novo] = await sb('prospects?id=eq.' + lead.id, { method: 'PATCH', body: { reuniao_em: new Date(t).toISOString(), status: 'agendado', updated_at: new Date().toISOString() }, prefer: 'return=representation' });
     Object.assign(lead, novo);
-    await avisarOscar(`📅 *Reunião ${remarcou ? 'remarcada' : 'marcada'}* · Black Friday\n*${livre.texto}* (30 min, online)\n${resumoLead(novo)}\n${wa(novo.telefone)}\n\nCrie o evento e me mande o link: "Fiscal, manda para o ${novo.nome || 'lead'}: <link do Meet>". Se não puder no horário, me diga "desmarca a reunião do ${novo.nome || 'lead'}" que eu ofereço outro.\n\n_Fiscal · GST_`);
+    await avisarOscar(`📅 *Reunião ${remarcou ? 'remarcada' : 'marcada'}* · Diagnóstico GST\n*${livre.texto}* (30 min, online)\n${resumoLead(novo)}\n${wa(novo.telefone)}\n\nCrie o evento e me mande o link: "Fiscal, manda para o ${novo.nome || 'lead'}: <link do Meet>". Se não puder no horário, me diga "desmarca a reunião do ${novo.nome || 'lead'}" que eu ofereço outro.\n\n_Fiscal · GST_`);
     return 'agendado: ' + livre.texto;
   }
   if (nome === 'chamar_oscar') {
     const [novo] = await sb('prospects?id=eq.' + lead.id, { method: 'PATCH', body: { status: 'com_oscar', updated_at: new Date().toISOString() }, prefer: 'return=representation' });
     Object.assign(lead, novo);
-    await avisarOscar(`🙋 *Lead pediu você* · Black Friday\nMotivo: ${String(a.motivo || '').slice(0, 300)}\n${resumoLead(novo)}\n${wa(novo.telefone)}\n\nO assistente parou de responder esse número. Me diga o que mandar (\"Fiscal, manda para o ...: ...\") ou responda pelo celular do Fiscal.\n\n_Fiscal · GST_`);
+    await avisarOscar(`🙋 *Lead pediu você* · Diagnóstico GST\nMotivo: ${String(a.motivo || '').slice(0, 300)}\n${resumoLead(novo)}\n${wa(novo.telefone)}\n\nO assistente parou de responder esse número. Me diga o que mandar (\"Fiscal, manda para o ...: ...\") ou responda pelo celular do Fiscal.\n\n_Fiscal · GST_`);
     return 'ok, o Oscar foi avisado e assume a conversa';
   }
   throw new Error('ferramenta desconhecida');
@@ -176,10 +176,10 @@ async function atenderLead({ numero, chatId, texto, nomeWhats, historico = [], d
     if (!o.ativa || !(deAnuncio || (await ehNovoLead(texto)))) return null;
     [lead] = await sb('prospects?on_conflict=telefone', { method: 'POST', body: { telefone: numero, chat_id: chatId, nome: nomeWhats ? String(nomeWhats).slice(0, 80) : null }, prefer: 'return=representation,resolution=ignore-duplicates' });
     if (!lead) lead = await acharLead(numero);
-    await avisarOscar(`🆕 *Novo lead · Black Friday*\n${nomeWhats ? nomeWhats + ' · ' : ''}${wa(numero)}\nO assistente já está qualificando. Te aviso quando marcar a reunião.\n\n_Fiscal · GST_`);
+    await avisarOscar(`🆕 *Novo lead · Diagnóstico GST*\n${nomeWhats ? nomeWhats + ' · ' : ''}${wa(numero)}\nO assistente já está qualificando. Te aviso quando marcar a reunião.\n\n_Fiscal · GST_`);
   }
   if (lead.status === 'com_oscar') return null;
-  if (lead.status === 'perdido') { try { await sb('prospects?id=eq.' + lead.id, { method: 'PATCH', body: { status: 'qualificando', updated_at: new Date().toISOString() } }); lead.status = 'qualificando'; await avisarOscar(`🔁 *Lead voltou a responder* · Black Friday\n${lead.nome || ''} ${wa(lead.telefone)}\nO assistente retomou a conversa.\n\n_Fiscal · GST_`); } catch {} }
+  if (lead.status === 'perdido') { try { await sb('prospects?id=eq.' + lead.id, { method: 'PATCH', body: { status: 'qualificando', updated_at: new Date().toISOString() } }); lead.status = 'qualificando'; await avisarOscar(`🔁 *Lead voltou a responder* · Diagnóstico GST\n${lead.nome || ''} ${wa(lead.telefone)}\nO assistente retomou a conversa.\n\n_Fiscal · GST_`); } catch {} }
   const hoje = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
   const ultimo = lead.ultima_resposta_bot ? new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date(lead.ultima_resposta_bot)) : '';
   const contagem = ultimo === hoje ? lead.respostas_bot : 0;
@@ -221,10 +221,9 @@ function primeiroNome(n) {
 }
 function textoFollowup(n, lead, o) {
   const nome = primeiroNome(lead.nome);
-  const ate = o && o.ate ? new Date(o.ate + 'T12:00:00-03:00').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) : '06/12';
   if (n === 1) return `${nome ? 'Oi, ' + nome + '! ' : 'Oi! '}Ficou alguma dúvida que eu possa te ajudar? Se preferir, me responde só com o nome do mercado e a cidade que eu já te explico como funciona 👍`;
   if (n === 2) return `Oi${nome ? ', ' + nome : ''}! Um supermercado que a gente atende aumentou 129% os cupons por mês em um ano com o nosso trabalho de marketing. Quer ver como ficaria na sua loja?`;
-  return `${nome ? nome + ', a' : 'A'} condição da Black da GST vai até ${ate} e as vagas estão acabando. Ainda faz sentido pra você? Se sim, me responde aqui que eu te passo os horários do Oscar.`;
+  return `${nome ? nome + ', o' : 'O'} diagnóstico da sua loja é gratuito: 30 minutos online com o Oscar, e ele te mostra o que está funcionando e o que dá para melhorar no marketing do mercado. Quer que eu te passe os horários?`;
 }
 // Confere na hora do envio se o lead ainda está sem responder; devolve { telefone, chat_id, texto, n } ou null.
 async function prepararFollowup(prospectId) {
@@ -255,7 +254,7 @@ async function montarLeadsDia() {
   const ini = new Date(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date()) + 'T00:00:00-03:00').toISOString();
   const [hoje, todos, proximas] = await Promise.all([
     sb('prospects?select=*&created_at=gte.' + ini + '&order=created_at'),
-    sb('prospects?select=status&campanha=eq.black_friday_2026'),
+    sb('prospects?select=status&campanha=in.(black_friday_2026,diagnostico_gst)'),
     sb('prospects?select=*&reuniao_em=gte.' + new Date().toISOString() + '&order=reuniao_em'),
   ]);
   const seguindo = await sb('prospects?select=nome,mercado,followups&followups=gt.0&status=in.(novo,qualificando,qualificado)&order=ultimo_followup.desc');
@@ -263,7 +262,7 @@ async function montarLeadsDia() {
   const rot = { novo: 'novo', qualificando: 'em conversa', qualificado: 'qualificado, sem horário', agendado: 'reunião marcada', fora_do_perfil: 'fora do perfil', sem_interesse: 'sem interesse', com_oscar: 'com você', perdido: 'perdido (sem resposta)' };
   const linhas = hoje.map((l) => `• ${l.nome || 'Sem nome'}${l.mercado ? ' · ' + l.mercado : ''}${l.cidade ? ' (' + l.cidade + ')' : ''}: ${rot[l.status] || l.status}${l.faturamento ? ' · ' + l.faturamento : ''}\n  ${wa(l.telefone)}`);
   const dia = fmtSP(Date.now(), { weekday: 'long', day: '2-digit', month: '2-digit' });
-  return [`📊 *Leads Black Friday · ${dia}*`, '',
+  return [`📊 *Leads da campanha · ${dia}*`, '',
     `*Hoje:* ${hoje.length} lead${hoje.length === 1 ? '' : 's'} novo${hoje.length === 1 ? '' : 's'}`, linhas.length ? linhas.join('\n') : 'Nenhum lead novo hoje.', '',
     `*Reuniões marcadas* (${proximas.length})`, proximas.length ? proximas.map((l) => `• ${quando(l.reuniao_em)}: ${l.nome || '?'}${l.mercado ? ' · ' + l.mercado : ''}`).join('\n') : 'Nenhuma.', '',
     `*Em follow-up* (${seguindo.length})`, seguindo.length ? seguindo.map((l) => `• ${l.nome || 'Sem nome'}${l.mercado ? ' · ' + l.mercado : ''}: ${l.followups}/3 mensagens sem resposta`).join('\n') : 'Ninguém.', '',
