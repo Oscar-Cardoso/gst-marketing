@@ -68,6 +68,7 @@ const FERRAMENTAS = [
   { name: 'atualizar_tarefa', description: 'Muda uma tarefa aberta: status, responsável, prazo, prioridade ou bloqueio ("" tira o bloqueio). Identifique pelo código interno [xxxxxxxx] que aparece nos resultados das ferramentas, ou por parte do título (+ cliente).', input_schema: { type: 'object', properties: { codigo: { type: 'string' }, titulo: { type: 'string' }, cliente: { type: 'string' }, status: { type: 'string', enum: STATUS }, responsavel: { type: 'string' }, prazo: { type: 'string' }, prioridade: { type: 'string', enum: ['baixa', 'normal', 'alta', 'urgente'] }, bloqueio: { type: 'string' } } } },
   { name: 'registrar_oferta', description: 'Registra que chegou oferta de um cliente: cria o encarte para o designer e deixa social e tráfego esperando a aprovação.', input_schema: { type: 'object', properties: { cliente: { type: 'string' }, detalhes: { type: 'string' } }, required: ['cliente'] } },
   { name: 'trocar_responsavel_cliente', description: 'Define quem cuida de uma área de um cliente (design, social_media, trafego, automacao, video, gestao). Substitui quem estava.', input_schema: { type: 'object', properties: { cliente: { type: 'string' }, area: { type: 'string', enum: AREAS }, pessoa: { type: 'string' } }, required: ['cliente', 'area', 'pessoa'] } },
+  { name: 'grupos_clientes', description: 'Grupos de ofertas / comunidades / grupos VIP dos clientes em que o Fiscal está (travados, só admin posta). O Fiscal conta os membros automaticamente todo dia às 23h40: membros agora, variação em 7 e 30 dias, entradas e saídas (saldo) desde a contagem anterior e na semana, posts na semana e último post. Use SEMPRE para perguntas sobre membros, crescimento ou saldo dos grupos/comunidades dos clientes (não use o diário para isso). atualizar=true faz uma contagem nova agora (use quando pedirem número atual). Sem cliente = todos.', input_schema: { type: 'object', properties: { cliente: { type: 'string' }, atualizar: { type: 'boolean' } } } },
   { name: 'saldo_anuncios', description: 'Saldo estimado das contas de anúncio pagas por Pix (o Meta não informa o saldo pré-pago): último saldo informado + recargas − gasto desde então, média de gasto por dia e para quantos dias dá. Só aparecem clientes que já tiveram um saldo informado.', input_schema: { type: 'object', properties: { cliente: { type: 'string', description: 'opcional: um cliente' } } } },
   { name: 'registrar_saldo', description: 'Registra o saldo conferido na conta de anúncios de um cliente (tipo saldo, o que aparece em Fundos disponíveis) ou uma recarga feita (tipo recarga). Use quando alguém da equipe disser "o saldo do X está em R$ Y" ou "caiu recarga de R$ Y no X".', input_schema: { type: 'object', properties: { cliente: { type: 'string' }, tipo: { type: 'string', enum: ['saldo', 'recarga'] }, valor: { type: 'number', description: 'em reais' }, quando: { type: 'string', description: 'opcional, ISO; padrão: agora' } }, required: ['cliente', 'tipo', 'valor'] } },
   { name: 'iniciar_onboarding', description: 'Começa o onboarding de um cliente novo: cria as 8 tarefas padrão (grupo, acessos, estudos, auditoria, marca, calendário, primeira campanha, reunião de alinhamento) com prazo e responsável de cada área (sem responsável, a Ester). Não duplica se já existirem. Cliente novo cadastrado como implantação já começa sozinho.', input_schema: { type: 'object', properties: { cliente: { type: 'string' } }, required: ['cliente'] } },
@@ -88,7 +89,7 @@ const FERRAMENTAS = [
   { name: 'mensagem_lead', description: 'Envia uma mensagem no WhatsApp de UM lead (ex.: link do Meet). Primeiro chame com confirmado=false e mostre o texto; só envie (confirmado=true) depois que a pessoa disser que pode.', input_schema: { type: 'object', properties: { lead: { type: 'string' }, texto: { type: 'string' }, confirmado: { type: 'boolean' } }, required: ['lead', 'texto'] } },
 ];
 
-const FERRAMENTAS_GRUPO = new Set(['saldo_anuncios', 'registrar_saldo', 'ver_cliente', 'listar_tarefas', 'panorama', 'criar_tarefa', 'atualizar_tarefa', 'registrar_oferta', 'anotar_diario', 'consultar_processo', 'mensagens_grupo', 'anuncios', 'ofertas', 'buscar_diario']);
+const FERRAMENTAS_GRUPO = new Set(['grupos_clientes', 'saldo_anuncios', 'registrar_saldo', 'ver_cliente', 'listar_tarefas', 'panorama', 'criar_tarefa', 'atualizar_tarefa', 'registrar_oferta', 'anotar_diario', 'consultar_processo', 'mensagens_grupo', 'anuncios', 'ofertas', 'buscar_diario']);
 // No grupo de um cliente (só o Oscar chama): tudo travado no cliente daquele grupo
 const FERRAMENTAS_CLIENTE = new Set(['saldo_anuncios', 'registrar_saldo', 'relatorio_anuncios', 'ver_cliente', 'listar_tarefas', 'criar_tarefa', 'atualizar_tarefa', 'registrar_oferta', 'anotar_diario', 'consultar_processo', 'mensagens_grupo', 'anuncios', 'ofertas', 'buscar_diario']);
 const FERRAMENTAS_CLIENTE_EQUIPE = new Set(['saldo_anuncios', 'registrar_saldo', 'ver_cliente', 'listar_tarefas', 'criar_tarefa', 'atualizar_tarefa', 'registrar_oferta', 'consultar_processo']); // equipe no grupo do cliente: só registrar e ajustar tarefas
@@ -205,6 +206,27 @@ async function executar(nome, a, ctx) {
     const c = cli(a.cliente);
     const n = await sb('rpc/gst_iniciar_onboarding', { method: 'POST', body: { p_cliente: c.id } });
     return n ? { criadas: n, cliente: c.nome } : { aviso: 'as tarefas de onboarding desse cliente já existiam; nada novo criado' };
+  }
+  if (nome === 'grupos_clientes') {
+    let atualizado = null;
+    if (a.atualizar) {
+      try { const r = await fetch('https://www.agenciagst.com.br/api/whatsapp?acao=grupos_oferta', { method: 'POST' }); const j = await r.json().catch(() => ({})); atualizado = j.pulado ? 'contagem feita há menos de 1 hora; valendo a última' : j.grupos != null ? 'contagem nova feita agora' : 'não consegui contar agora'; } catch { atualizado = 'não consegui contar agora'; }
+    }
+    const gs = await sb('grupos_oferta?select=chat_id,nome,cliente_id&ativo=eq.true');
+    const ids = a.cliente ? [cli(a.cliente).id] : [...new Set(gs.map((g) => g.cliente_id).filter(Boolean))];
+    const out = [];
+    for (const id of ids) {
+      const r = await sb('rpc/gst_grupo_oferta_resumo', { method: 'POST', body: { p_cliente: id } });
+      for (const g of r || []) {
+        const serie = g.serie || [], ult = serie[serie.length - 1] || {};
+        out.push({ cliente: (B.clientes.find((c) => c.id === id) || {}).nome, grupo: g.nome, membros: g.membros, contagem_de: g.foto_em,
+          ultima_contagem: ult.entradas == null ? 'primeira contagem: entradas e saídas a partir da próxima' : { entradas: ult.entradas, saidas: ult.saidas, saldo: ult.entradas - ult.saidas },
+          variacao_7d: g.var_7d, variacao_30d: g.var_30d, entradas_7d: g.entradas_7d, saidas_7d: g.saidas_7d, posts_7d: g.posts_7d, ultimo_post: g.ultimo_post });
+      }
+    }
+    const semCliente = gs.filter((g) => !g.cliente_id).map((g) => g.nome);
+    return { atualizacao: atualizado, grupos: out, sem_cliente_ligado: semCliente.length ? semCliente : undefined,
+      obs: 'Contagem começou em 03/12/2026; variações de 7/30 dias aparecem quando houver histórico. Clientes sem grupo aqui: o Fiscal ainda não foi adicionado ao grupo de ofertas deles.' };
   }
   if (nome === 'saldo_anuncios') {
     let l = await sb('rpc/gst_saldo_anuncios', { method: 'POST', body: {} });
