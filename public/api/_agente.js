@@ -729,6 +729,36 @@ async function montarRelatorioAnuncios(c) {
     '', `_Dados do Meta atualizados em ${new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).format(new Date(atual))}._`, '_GST Marketing_'].filter((x) => x != null).join('\n');
 }
 
+// Evolução dos grupos de ofertas/comunidades dos clientes (só leitura; vai para o grupo interno)
+async function montarGruposClientes(B) {
+  const ddmm = (d) => String(d).slice(8, 10) + '/' + String(d).slice(5, 7);
+  const sinal = (n) => (n > 0 ? '+' : '') + n;
+  const linhas = []; let total = 0, totalVar = 0;
+  for (const c of B.clientes) {
+    let gs = [];
+    try { gs = await sb('rpc/gst_grupo_oferta_resumo', { method: 'POST', body: { p_cliente: c.id } }); } catch { continue; }
+    if (!Array.isArray(gs) || !gs.length) continue;
+    const varios = gs.length > 1;
+    gs.forEach((g, i) => {
+      const serie = (g.serie || []).filter((d) => d.membros != null);
+      if (g.membros == null) return;
+      total += g.membros;
+      const alvo = new Date(Date.parse(g.foto_em) - 7 * 864e5).toISOString().slice(0, 10);
+      const base = serie.filter((d) => d.dia <= alvo).pop() || serie[0];
+      const v = base && base.dia !== g.foto_em ? g.membros - base.membros : null;
+      if (v != null) totalVar += v;
+      const evol = v == null ? 'primeira contagem' : `${sinal(v)} desde ${ddmm(base.dia)}`;
+      const es = g.entradas_7d != null || g.saidas_7d != null ? ` (entraram ${g.entradas_7d || 0}, saíram ${g.saidas_7d || 0})` : '';
+      const dias = g.ultimo_post ? Math.floor((Date.now() - Date.parse(g.ultimo_post)) / 864e5) : null;
+      const post = g.ultimo_post ? `${g.posts_7d || 0} posts em 7 dias${dias >= 3 ? ` ⚠️ sem post há ${dias} dias` : ''}` : '⚠️ nenhum post registrado ainda';
+      linhas.push(`*${c.nome}*${varios ? ` (grupo ${i + 1})` : ''}\n${g.membros} participantes · ${evol}${es}\n${post}`);
+    });
+  }
+  if (!linhas.length) return null;
+  const hoje = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', weekday: 'long', day: '2-digit', month: '2-digit' }).format(new Date());
+  return `👥 *Grupos e comunidades dos clientes · ${hoje}*\n_Contagem automática do Fiscal. Evolução da última semana._\n\n${linhas.join('\n\n')}\n\n*Total:* ${total} participantes em ${linhas.length} grupos (${sinal(totalVar)} na semana)\n\n_Fiscal · GST_`;
+}
+
 // ---------- fila de envio (agentes agendados e rotina das 20h) ----------
 async function despacharFila() {
   const pend = await sb('whatsapp_fila?select=id,destino,equipe_id,tipo,texto&status=eq.pendente&created_at=gte.' + new Date(Date.now() - 864e5).toISOString() + '&order=created_at&limit=10');
@@ -762,6 +792,10 @@ async function despacharFila() {
       }
       if (m.tipo === 'tarefas_equipe') texto = await montarTarefasEquipe(await base(), null, 'rotina');
       if (m.tipo === 'relatorio_anuncios') { const B = await base(); const c = B.clientes.find((x) => x.id === m.texto); texto = c ? await montarRelatorioAnuncios(c) : 'cliente não encontrado'; }
+      if (m.tipo === 'grupos_clientes') {
+        texto = await montarGruposClientes(await base());
+        if (!texto) { await sb('whatsapp_fila?id=eq.' + m.id, { method: 'PATCH', body: { status: 'enviado', erro: 'sem grupos: não enviado', enviado_em: new Date().toISOString() } }); out.push({ id: m.id, ok: true }); continue; }
+      }
       if (m.tipo === 'leads_dia') texto = await require('./_leads.js').montarLeadsDia();
       if (m.tipo === 'comercial') texto = await montarComercial(await base(), m.equipe_id);
       if (m.tipo === 'tarefas_pessoa') {
@@ -783,4 +817,4 @@ async function despacharFila() {
   return out;
 }
 
-module.exports = { responder, executar, base, despacharFila, grupoInterno, uaz, montarRondaOfertas };
+module.exports = { montarGruposClientes, responder, executar, base, despacharFila, grupoInterno, uaz, montarRondaOfertas };
