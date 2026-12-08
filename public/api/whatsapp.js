@@ -219,6 +219,24 @@ async function atender(quem, msg, numero, ouvido) {
 // ---------- grupos de ofertas: membros, entradas e saídas (só leitura) ----------
 const hashPart = (v) => crypto.createHash('sha256').update('gst-part:' + v).digest('hex').slice(0, 24);
 const sim = (v) => v === true || String(v).toLowerCase() === 'true';
+// Link de convite do grupo (e da comunidade, se o grupo estiver dentro de uma). Só funciona com o Fiscal admin; guarda uma vez.
+const LINK_RE = /https?:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]{10,}/;
+async function linkConvite(jid) {
+  for (const tenta of [() => uaz('/group/info', { method: 'POST', body: { groupjid: jid, getInviteLink: true } }), () => uaz('/group/invitelink/' + encodeURIComponent(jid))]) {
+    try { const m = JSON.stringify(await tenta()).match(LINK_RE); if (m) return m[0]; } catch {}
+  }
+  return null;
+}
+async function linksDoGrupo(id, pai) {
+  const atual = (await sbGet('grupos_oferta?select=link,link_comunidade&chat_id=eq.' + encodeURIComponent(id)))[0] || {};
+  const novo = {};
+  if (!atual.link) novo.link = await linkConvite(id);
+  if (pai && !atual.link_comunidade) { novo.comunidade_jid = pai; novo.link_comunidade = await linkConvite(pai); }
+  const mudou = Object.fromEntries(Object.entries(novo).filter(([, v]) => v));
+  if (Object.keys(mudou).length) await fetch(SUPABASE_URL + '/rest/v1/grupos_oferta?chat_id=eq.' + encodeURIComponent(id), { method: 'PATCH', headers: cab('return=minimal'), body: JSON.stringify(mudou) });
+  return { link: atual.link || mudou.link, link_comunidade: atual.link_comunidade || mudou.link_comunidade };
+}
+
 async function fotografarGruposOferta() {
   const cfg = (await lerConfig('grupos_oferta_rodada')) || {};
   if (cfg.em && Date.now() - Date.parse(cfg.em) < 50 * 60e3) return { pulado: 'rodou há pouco' };
@@ -238,7 +256,9 @@ async function fotografarGruposOferta() {
     const ids = [...new Set(parts.map((p) => String(p.PhoneNumber || p.phoneNumber || p.JID || p.jid || p.LID || p.lid || p.id || '').split('@')[0].split(':')[0]).filter(Boolean))].map(hashPart);
     if (!ids.length) continue;
     const r = await sb('rpc/gst_grupo_oferta_foto', { p_chat: id, p_nome: txt(g.Name || g.name || g.Subject || g.subject, 200), p_part: ids }, 'return=representation');
-    feitos.push({ grupo: g.Name || g.name || id, ...(r || {}) });
+    const pai = String(g.LinkedParentJID || g.linkedParentJID || g.linked_parent_jid || '');
+    const links = await linksDoGrupo(id, pai.endsWith('@g.us') ? pai : '');
+    feitos.push({ grupo: g.Name || g.name || id, ...(r || {}), link: !!links.link, comunidade: !!links.link_comunidade });
   }
   return { grupos: feitos.length, feitos };
 }
@@ -247,7 +267,7 @@ module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   // despacha a fila de envio (só manda o que já está gravado no banco; não aceita conteúdo de fora)
   if (req.query && req.query.acao === 'despachar') {
-    try { return res.json({ ok: true, v: 'grupos-2dias', enviados: await despacharFila() }); } catch (e) { return res.status(500).json({ ok: false }); }
+    try { return res.json({ ok: true, v: 'links-grupos', enviados: await despacharFila() }); } catch (e) { return res.status(500).json({ ok: false }); }
   }
   // foto diária dos grupos de ofertas dos clientes (só lê; nada é enviado). Roda no máximo 1x a cada 50 min.
   if (req.query && req.query.acao === 'grupos_oferta') {

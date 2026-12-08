@@ -671,6 +671,13 @@ function md(t) {
   return h;
 }
 // grupos de ofertas do cliente: membros, entradas/saídas e frequência de posts (o Fiscal só lê)
+function blocoLinks(c, gs) {
+  const lk = (u) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\//, ''))}</a>`;
+  const itens = [];
+  if (c.link_comunidade) itens.push(lk(c.link_comunidade));
+  gs.forEach((g) => { [g.link_comunidade, g.link].filter(Boolean).forEach((u) => { if (!itens.some((i) => i.includes(esc(u.replace(/^https?:\/\//, ''))))) itens.push(lk(u) + (gs.length > 1 ? ` <small style="color:var(--muted)">(${esc(g.nome || 'grupo')})</small>` : '')); }); });
+  return `<p style="margin:12px 0 0"><b>Link da comunidade do ${esc(c.nome)}:</b> ${itens.length ? itens.join('<br>') : '<b style="color:var(--verm)">ainda não cadastrado</b>'}</p>`;
+}
 function blocoGrupos(gs) {
   if (!gs.length) return '';
   const n = (v) => v == null ? '—' : Number(v).toLocaleString('pt-BR');
@@ -711,7 +718,7 @@ async function abrirPasta(id) {
   let P = { processos: [], diario: [] };
   try { P = await api('pasta_cliente&id=' + encodeURIComponent(id)); } catch (e) { toast(e.message); }
   const procs = P.processos.length ? P.processos.map((p) => `<div class="proc md">${md(p.conteudo)}<p class="nota" style="margin-top:10px">Atualizado em ${new Date(p.updated_at || Date.now()).toLocaleDateString('pt-BR')}</p></div>`).join('') : '<p class="vazio">Ainda não há fluxo de trabalho escrito para este cliente.</p>';
-  $('#pcCorpo').innerHTML = topo + blocoGrupos(P.grupos || []) + `<h4>Fluxo de trabalho</h4>${procs}
+  $('#pcCorpo').innerHTML = topo + blocoLinks(c, P.grupos || []) + blocoGrupos(P.grupos || []) + `<h4>Fluxo de trabalho</h4>${procs}
     <h4>Tarefas abertas (${ab.length})</h4>${ab.slice(0, 12).map((t) => itemTarefa(t)).join('') || '<p class="vazio">Nada aberto.</p>'}
     <h4>Últimos registros</h4>${P.diario.map((e) => `<div class="it">${esc(e.resumo)}<br><small>${esc(e.dia.split('-').reverse().join('/'))}${e.quem ? ' · ' + esc(e.quem) : ''}</small></div>`).join('') || '<p class="vazio">Sem registros.</p>'}`;
 }
