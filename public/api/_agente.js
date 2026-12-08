@@ -729,34 +729,51 @@ async function montarRelatorioAnuncios(c) {
     '', `_Dados do Meta atualizados em ${new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).format(new Date(atual))}._`, '_GST Marketing_'].filter((x) => x != null).join('\n');
 }
 
-// Evolução dos grupos de ofertas/comunidades dos clientes (só leitura; vai para o grupo interno)
+// Evolução dos grupos de ofertas/comunidades dos clientes (só leitura; vai para o grupo interno a cada 2 dias)
 async function montarGruposClientes(B) {
-  const ddmm = (d) => String(d).slice(8, 10) + '/' + String(d).slice(5, 7);
-  const sinal = (n) => (n > 0 ? '+' : '') + n;
-  const linhas = []; let total = 0, totalVar = 0;
+  const n = (x) => Number(x).toLocaleString('pt-BR');
+  const sinal = (x) => (x > 0 ? '+' : '') + n(x);
+  const seta = (x) => (x == null ? '🆕' : x > 0 ? '🟢' : x < 0 ? '🔴' : '⚪');
+  const gs = [];
   for (const c of B.clientes) {
-    let gs = [];
-    try { gs = await sb('rpc/gst_grupo_oferta_resumo', { method: 'POST', body: { p_cliente: c.id } }); } catch { continue; }
-    if (!Array.isArray(gs) || !gs.length) continue;
-    const varios = gs.length > 1;
-    gs.forEach((g, i) => {
+    let r = [];
+    try { r = await sb('rpc/gst_grupo_oferta_resumo', { method: 'POST', body: { p_cliente: c.id } }); } catch { continue; }
+    if (!Array.isArray(r)) continue;
+    r.filter((g) => g.membros != null).forEach((g, i) => {
       const serie = (g.serie || []).filter((d) => d.membros != null);
-      if (g.membros == null) return;
-      total += g.membros;
-      const alvo = new Date(Date.parse(g.foto_em) - 7 * 864e5).toISOString().slice(0, 10);
-      const base = serie.filter((d) => d.dia <= alvo).pop() || serie[0];
-      const v = base && base.dia !== g.foto_em ? g.membros - base.membros : null;
-      if (v != null) totalVar += v;
-      const evol = v == null ? 'primeira contagem' : `${sinal(v)} desde ${ddmm(base.dia)}`;
-      const es = g.entradas_7d != null || g.saidas_7d != null ? ` (entraram ${g.entradas_7d || 0}, saíram ${g.saidas_7d || 0})` : '';
-      const dias = g.ultimo_post ? Math.floor((Date.now() - Date.parse(g.ultimo_post)) / 864e5) : null;
-      const post = g.ultimo_post ? `${g.posts_7d || 0} posts em 7 dias${dias >= 3 ? ` ⚠️ sem post há ${dias} dias` : ''}` : '⚠️ nenhum post registrado ainda';
-      linhas.push(`*${c.nome}*${varios ? ` (grupo ${i + 1})` : ''}\n${g.membros} participantes · ${evol}${es}\n${post}`);
+      const desde = (dias) => {
+        const alvo = new Date(Date.parse(g.foto_em) - dias * 864e5).toISOString().slice(0, 10);
+        const b = serie.filter((d) => d.dia <= alvo).pop() || serie[0];
+        return b && b.dia !== g.foto_em ? g.membros - b.membros : null;
+      };
+      const semPost = g.ultimo_post ? Math.floor((Date.now() - Date.parse(g.ultimo_post)) / 864e5) : null;
+      gs.push({ nome: c.nome.replace(/^Supermercados? /i, '') + (r.length > 1 ? ` (${i + 1})` : ''), membros: g.membros, v2: desde(2), v7: desde(7), posts: g.posts_7d || 0, semPost });
     });
   }
-  if (!linhas.length) return null;
-  const hoje = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', weekday: 'long', day: '2-digit', month: '2-digit' }).format(new Date());
-  return `👥 *Grupos e comunidades dos clientes · ${hoje}*\n_Contagem automática do Fiscal. Evolução da última semana._\n\n${linhas.join('\n\n')}\n\n*Total:* ${total} participantes em ${linhas.length} grupos (${sinal(totalVar)} na semana)\n\n_Fiscal · GST_`;
+  if (!gs.length) return null;
+  const total = gs.reduce((a, g) => a + g.membros, 0);
+  const t2 = gs.reduce((a, g) => a + (g.v2 || 0), 0), t7 = gs.reduce((a, g) => a + (g.v7 || 0), 0);
+  const top = gs.filter((g) => g.v2 > 0).sort((a, b) => b.v2 - a.v2).slice(0, 3);
+  const medalha = ['🥇', '🥈', '🥉'];
+  const alertas = [];
+  gs.forEach((g) => {
+    if (g.v2 < 0) alertas.push(`${g.nome}: perdeu ${n(-g.v2)} em 2 dias`);
+    if (g.semPost == null) alertas.push(`${g.nome}: nenhum post registrado ainda`);
+    else if (g.semPost >= 3) alertas.push(`${g.nome}: sem post há ${g.semPost} dias`);
+  });
+  const hoje = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', weekday: 'short', day: '2-digit', month: '2-digit' }).format(new Date()).replace('.', '');
+  const partes = [
+    `👥 *Raio-X dos grupos dos clientes* · ${hoje}`,
+    '',
+    `📊 *${n(total)} participantes* em ${gs.length} grupos`,
+    `${t2 >= 0 ? '📈' : '📉'} ${sinal(t2)} nos últimos 2 dias · ${sinal(t7)} na semana`,
+  ];
+  if (top.length) partes.push('', '🏆 *Quem mais cresceu*', ...top.map((g, k) => `${medalha[k]} ${g.nome} · ${sinal(g.v2)}`));
+  if (alertas.length) partes.push('', '⚠️ *Atenção*', ...alertas.map((a) => '• ' + a));
+  partes.push('', '📋 *Grupo a grupo* (participantes · 2 dias · posts na semana)',
+    ...gs.sort((a, b) => b.membros - a.membros).map((g) => `${seta(g.v2)} ${g.nome} · *${n(g.membros)}* · ${g.v2 == null ? 'nova contagem' : sinal(g.v2)} · ${g.posts} posts`));
+  partes.push('', 'Grupo que cresce é oferta que chega mais longe. Bora divulgar o link nos stories, no encarte e nos anúncios 🚀', '', '_Fiscal · GST_');
+  return partes.join('\n');
 }
 
 // ---------- fila de envio (agentes agendados e rotina das 20h) ----------
