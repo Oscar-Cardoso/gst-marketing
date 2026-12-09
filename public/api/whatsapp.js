@@ -79,15 +79,35 @@ async function transcrever(msg, bruto, maxSeg = 600) {
   else if (d && (d.fileURL || d.url)) { const r = await fetch(d.fileURL || d.url); if (!r.ok) throw new Error('não consegui baixar o áudio'); buf = Buffer.from(await r.arrayBuffer()); tipo = r.headers.get('content-type') || tipo; }
   else throw new Error('a Uazapi não devolveu o áudio');
   const ext = /mpeg|mp3/.test(tipo) ? 'mp3' : /ogg|opus/.test(tipo) ? 'ogg' : /mp4|m4a/.test(tipo) ? 'm4a' : 'mp3';
-  const form = new FormData();
-  form.append('file', new Blob([buf], { type: tipo }), 'audio.' + ext);
-  form.append('model', process.env.OPENAI_TRANSCRICAO_MODELO || 'whisper-1');
-  form.append('language', 'pt');
-  form.append('prompt', 'Conversa de agência de marketing para supermercados: GST, Fiscal, encarte, oferta, tráfego, Meta Ads, Jéssica, Clara, Daniel, Felipe, Ester, Igor, Gustavo, Sara, Dimas.');
-  const r = await fetch('https://api.openai.com/v1/audio/transcriptions', { method: 'POST', headers: { Authorization: 'Bearer ' + process.env.OPENAI_API_KEY }, body: form });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error('transcrição ' + r.status + (j.error && j.error.message ? ': ' + String(j.error.message).slice(0, 120) : ''));
-  const texto = String(j.text || '').trim();
+  // A OpenAI aceita até 25 MB por arquivo. MP3 é feito de quadros: dá para cortar em pedaços no início de um quadro.
+  const LIM = 20 * 1024 * 1024;
+  let pedacos = [buf];
+  if (buf.length > LIM) {
+    if (ext !== 'mp3') throw new Error('áudio grande demais (' + Math.round(buf.length / 1048576) + ' MB) e não está em MP3');
+    pedacos = [];
+    let ini = 0;
+    while (ini < buf.length) {
+      let fim = Math.min(ini + LIM, buf.length);
+      if (fim < buf.length) { // recua até o começo de um quadro MP3 (0xFFEx)
+        let k = fim; while (k > ini + LIM / 2 && !(buf[k] === 0xff && (buf[k + 1] & 0xe0) === 0xe0)) k--;
+        if (k > ini + LIM / 2) fim = k;
+      }
+      pedacos.push(buf.subarray(ini, fim)); ini = fim;
+    }
+  }
+  const um = async (b) => {
+    const form = new FormData();
+    form.append('file', new Blob([b], { type: tipo }), 'audio.' + ext);
+    form.append('model', process.env.OPENAI_TRANSCRICAO_MODELO || 'whisper-1');
+    form.append('language', 'pt');
+    form.append('prompt', 'Conversa de agência de marketing para supermercados: GST, Fiscal, encarte, oferta, tráfego, Meta Ads, Jéssica, Clara, Daniel, Felipe, Ester, Igor, Gustavo, Sara, Dimas.');
+    const r = await fetch('https://api.openai.com/v1/audio/transcriptions', { method: 'POST', headers: { Authorization: 'Bearer ' + process.env.OPENAI_API_KEY }, body: form });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error('transcrição ' + r.status + (j.error && j.error.message ? ': ' + String(j.error.message).slice(0, 120) : ''));
+    return String(j.text || '').trim();
+  };
+  const textos = await Promise.all(pedacos.map(um));
+  const texto = textos.filter(Boolean).join('\n\n');
   if (!texto) throw new Error('áudio sem fala reconhecível');
   return texto;
 }
@@ -267,7 +287,7 @@ module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   // despacha a fila de envio (só manda o que já está gravado no banco; não aceita conteúdo de fora)
   if (req.query && req.query.acao === 'despachar') {
-    try { return res.json({ ok: true, v: 'links-grupos', enviados: await despacharFila() }); } catch (e) { return res.status(500).json({ ok: false }); }
+    try { return res.json({ ok: true, v: 'audio-120min', enviados: await despacharFila() }); } catch (e) { return res.status(500).json({ ok: false }); }
   }
   // foto diária dos grupos de ofertas dos clientes (só lê; nada é enviado). Roda no máximo 1x a cada 50 min.
   if (req.query && req.query.acao === 'grupos_oferta') {
@@ -298,7 +318,8 @@ module.exports = async (req, res) => {
         if (/^oscar$/i.test(quem[0].nome)) {
           try {
             const seg = Number((((semSegredo.message || {}).content) || {}).seconds || 0);
-            const falado = await transcrever(nova, semSegredo, 40 * 60);
+            if (seg > 240) await enviar(numero, `🎧 Recebi o áudio (${Math.round(seg / 60)} min). Transcrevendo, leva uns minutos.`);
+            const falado = await transcrever(nova, semSegredo, 120 * 60);
             if (seg > 240 || falado.length > 3500) {
               // áudio longo (reunião, mentoria): não é um pedido; só transcreve e guarda para o Claude ler
               await sb('transcricoes', { quem: quem[0].nome, segundos: seg || null, texto: falado, msg_id: nova.msg_id || null });
