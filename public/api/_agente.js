@@ -800,7 +800,12 @@ async function despacharFila() {
         out.push({ id: m.id, ok: true });
         continue;
       }
-      if (m.destino === 'grupo_interno') numero = (await grupoInterno()).id;
+      if (m.destino.startsWith('contato:')) { // contato de cliente autorizado pelo Oscar: o número vem de configuracoes.contatos_externos, nunca da fila
+        const [cfgc] = await sb('configuracoes?select=valor&chave=eq.contatos_externos');
+        const lista = cfgc ? JSON.parse(cfgc.valor) : {};
+        numero = lista[m.destino.slice(8)];
+        if (!numero) throw new Error('contato externo não cadastrado: ' + m.destino.slice(8));
+      } else if (m.destino === 'grupo_interno') numero = (await grupoInterno()).id;
       else if (m.destino === 'equipe') { // privado de alguém da equipe (só por ordem do Oscar/Jéssica)
         const p = await sb('equipe?select=whatsapp&ativo=eq.true&id=eq.' + encodeURIComponent(m.equipe_id || ''));
         numero = p[0] && p[0].whatsapp;
