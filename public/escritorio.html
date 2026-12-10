@@ -581,7 +581,7 @@ async function criarPortalAba(id) { try { await api('portal_criar', { cliente_id
 function renderPortais() {
   if (!PT) return '<section class="sec"><p class="vazio">Carregando os portais…</p></section>';
   const n = (v) => v == null ? '—' : Number(v).toLocaleString('pt-BR');
-  const var7 = (a, b) => { if (!b) return ''; const p = Math.round((a - b) / b * 100); return ` <small style="color:${p >= 0 ? 'var(--verde)' : 'var(--verm)'}">${p >= 0 ? '+' : ''}${p}%</small>`; };
+  const var7 = (a, b) => { if (!b) return ''; const p = Math.round((a - b) / b * 100); return ` <small title="contra a média semanal das 4 semanas anteriores" style="color:${p >= 0 ? 'var(--verde)' : 'var(--verm)'}">${p >= 0 ? '+' : ''}${p}%</small>`; };
   const quandoAbriu = (x) => x.acessos ? `Cliente abriu ${x.acessos}x · última ${new Date(x.ultimo_acesso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}` : 'Cliente ainda não abriu';
   const cards = PT.portais.map((x) => `<section class="sec" style="display:flex;flex-direction:column;gap:10px">
       <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><h3 style="margin:0;font-size:16px">${esc(x.nome)}</h3><small style="color:var(--muted)">${esc(quandoAbriu(x))}</small></div>

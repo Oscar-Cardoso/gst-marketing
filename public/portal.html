@@ -74,6 +74,7 @@ footer{max-width:960px;margin:0 auto 32px;padding:0 16px;color:var(--muted);font
     <p class="sub" id="atend-sub"></p>
     <div id="graf-atend"></div>
     <div class="legenda"><span><i style="background:var(--green)"></i>Respondidas na hora pelo atendimento automático</span><span><i style="background:#c9d4df"></i>Outras conversas</span></div>
+    <div id="por-numero"></div>
   </section>
 
   <div class="grade dois">
@@ -116,8 +117,9 @@ footer{max-width:960px;margin:0 auto 32px;padding:0 16px;color:var(--muted);font
   function variacao(atual,antes){
     if(!antes){return ''}
     var p=Math.round((atual-antes)/antes*100);
-    if(p===0)return '<span>igual à semana anterior</span>';
-    return '<span class="'+(p>0?'sobe':'desce')+'">'+(p>0?'+':'')+p+'%</span> vs semana anterior';
+    var ref = variacao.ref||'a semana anterior';
+    if(p===0)return '<span>igual à '+ref.replace(/^a /,'')+'</span>';
+    return '<span class="'+(p>0?'sobe':'desce')+'">'+(p>0?'+':'')+p+'%</span> vs '+ref;
   }
   var codigo = new URLSearchParams(location.search).get('c') || (location.hash||'').replace('#','');
   if(!codigo){mostrarErro();return}
@@ -132,6 +134,8 @@ footer{max-width:960px;margin:0 auto 32px;padding:0 16px;color:var(--muted);font
     document.title = 'Resultados · '+d.cliente;
     $('cli').textContent = d.cliente;
     var at = d.atendimento||{}, sem = at.semana||{}, ant = at.semana_anterior||{};
+    var m4 = at.media_4_semanas||{};
+    if(m4.conversas!=null && m4.dias_base>=7){ ant = {conversas:m4.conversas}; variacao.ref = m4.dias_base>=21 ? 'a média das 4 semanas anteriores' : (m4.dias_base>=14 ? 'a média das semanas anteriores' : 'a semana anterior'); }
     var com = (d.comunidade||[]);
     var membros = com.reduce(function(s,g){return s+(g.membros||0)},0);
     var entradas = com.reduce(function(s,g){return s+(g.entradas_7d||0)},0);
@@ -161,6 +165,8 @@ footer{max-width:960px;margin:0 auto 32px;padding:0 16px;color:var(--muted);font
     else{
       $('atend-sub').innerHTML = 'Conversas abertas por dia nas últimas '+Math.ceil(dias.length/7)+' semanas. '+(pctRobo!=null?'Nos últimos 7 dias, <b>'+pctRobo+'%</b> foram respondidas na hora, sem o cliente esperar.':'');
       window.__dias=dias;
+      var pn=(at.por_numero||[]);
+      if(pn.length>1){$('por-numero').innerHTML='<h3 style="font-size:15px;margin:18px 0 4px">Por número, últimos 7 dias</h3><table class="tabela"><tr><th>Número</th><th class="v">Conversas</th><th class="v">Respondidas na hora</th></tr>'+pn.map(function(x){return '<tr><td>'+esc(x.conta)+'</td><td class="v"><b>'+n(x.conversas)+'</b></td><td class="v">'+(x.conversas?Math.round(x.so_robo/x.conversas*100)+'%':'–')+'</td></tr>'}).join('')+'</table>'}
     }
 
     // comunidade
