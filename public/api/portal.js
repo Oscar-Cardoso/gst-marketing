@@ -20,6 +20,19 @@ module.exports = async (req, res) => {
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   const codigo = String((req.query && req.query.c) || '').trim();
   if (!/^[A-Za-z0-9]{8,32}$/.test(codigo)) return res.status(404).json({ ok: false, erro: 'Link inválido.' });
+  if (req.method === 'POST') { // Raio-X da loja: o cliente (ou a GST na reunião) salva as respostas pelo próprio link
+    let b = req.body;
+    if (typeof b === 'string') { try { b = JSON.parse(b); } catch { b = {}; } }
+    const resp = b && typeof b.respostas === 'object' && !Array.isArray(b.respostas) ? b.respostas : null;
+    if (!resp || JSON.stringify(resp).length > 40000) return res.status(400).json({ ok: false, erro: 'Respostas inválidas.' });
+    try {
+      const r = await rpc('gst_portal_raiox_salvar', { p_codigo: codigo, p_respostas: resp });
+      if (!r) return res.status(404).json({ ok: false, erro: 'Link não encontrado ou desativado.' });
+      return res.json({ ok: true, ...r });
+    } catch (e) {
+      return res.status(500).json({ ok: false, erro: 'Não consegui salvar agora. Tente de novo.' });
+    }
+  }
   try {
     // ?i=1 = aberto de dentro do escritório: não conta como visita do cliente
     const dados = await rpc('gst_portal_cliente', { p_codigo: codigo, p_contar: String(req.query.i || '') !== '1' });
