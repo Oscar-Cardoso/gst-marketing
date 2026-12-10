@@ -56,7 +56,7 @@ function papelDaSenha(digitada) {
   if (igual(digitada, process.env.ESCRITORIO_SENHA_EQUIPE || '')) return 'equipe';
   return null;
 }
-const SO_ADMIN = new Set(['portal_criar', 'financeiro', 'mensalidade', 'custo_pessoa', 'custo_fixo', 'whatsapp', 'whatsapp_ativar', 'crm', 'crm_salvar']);
+const SO_ADMIN = new Set(['portal_criar', 'portal_excluir', 'financeiro', 'mensalidade', 'custo_pessoa', 'custo_fixo', 'whatsapp', 'whatsapp_ativar', 'crm', 'crm_salvar']);
 
 // ---------- Supabase (REST) ----------
 async function sb(caminho, { method = 'GET', body, prefer } = {}) {
@@ -156,6 +156,13 @@ async function carregarPortais() {
   ]);
   const com = new Set((lista || []).map((x) => x.cliente_id));
   return { portais: lista || [], sem_portal: (clientes || []).filter((c) => !com.has(c.id)) };
+}
+async function excluirPortal(b) {
+  const cliente = idOuNulo(b.cliente_id);
+  if (!cliente) throw Object.assign(new Error('Cliente inválido'), { status: 400 });
+  // desativa o link (o cliente deixa de abrir); os números ficam guardados e o portal pode ser recriado
+  await sb('portal_acessos?ativo=eq.true&cliente_id=eq.' + cliente, { method: 'PATCH', body: { ativo: false }, prefer: 'return=minimal' });
+  return {};
 }
 async function registrarMarco(b) {
   const cliente = idOuNulo(b.cliente_id);
@@ -585,6 +592,7 @@ module.exports = async (req, res) => {
     if (acao === 'whatsapp_ativar') return res.json({ ok: true, ...(await whatsAtivar(req)) });
     if (acao === 'oferta') return res.json({ ok: true, ...(await registrarOferta(b)) });
     if (acao === 'portal_criar') return res.json({ ok: true, ...(await criarPortal(b)) });
+    if (acao === 'portal_excluir') return res.json({ ok: true, ...(await excluirPortal(b)) });
     if (acao === 'portal_marco') return res.json({ ok: true, ...(await registrarMarco(b)) });
     if (acao === 'portal_marco_ocultar') return res.json({ ok: true, ...(await ocultarMarco(b)) });
     if (acao === 'tarefa') return res.json({ ok: true, ...(await atualizarTarefa(b)) });

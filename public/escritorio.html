@@ -573,6 +573,10 @@ function verPortal(cod, nome) {
   d.showModal();
 }
 function copiarPortal(cod) { navigator.clipboard.writeText(linkPortal(cod)).then(() => toast('Link copiado. Pode mandar para o cliente.')); }
+async function excluirPortal(id, nome) {
+  if (!confirm('Excluir o portal de ' + nome + '?\n\nO link para de abrir para o cliente. Dá para criar de novo depois (com um link novo).')) return;
+  try { await api('portal_excluir', { cliente_id: id }); toast('Portal excluído'); carregarPortais(); } catch (e) { toast(e.message); }
+}
 async function criarPortalAba(id) { try { await api('portal_criar', { cliente_id: id }); toast('Portal criado'); carregarPortais(); } catch (e) { toast(e.message); } }
 function renderPortais() {
   if (!PT) return '<section class="sec"><p class="vazio">Carregando os portais…</p></section>';
@@ -591,6 +595,7 @@ function renderPortais() {
         <button class="btn pri peq" onclick="verPortal('${esc(x.codigo)}','${esc(x.nome).replace(/'/g, '')}')">Ver portal</button>
         <button class="btn fant peq" onclick="copiarPortal('${esc(x.codigo)}')">Copiar link para o cliente</button>
         <a class="btn fant peq" href="${esc(linkPortal(x.codigo))}&i=1" target="_blank" rel="noopener">Nova aba ↗</a>
+        ${ADMIN() ? `<button class="btn fant peq" title="Excluir portal" aria-label="Excluir portal de ${esc(x.nome)}" style="margin-left:auto;color:var(--verm)" onclick="excluirPortal('${x.cliente_id}','${esc(x.nome).replace(/'/g, '')}')"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>` : ''}
       </div></section>`).join('');
   const sem = PT.sem_portal.length ? `<section class="sec"><h2>Clientes sem portal <span class="n">${PT.sem_portal.length}</span></h2><p class="nota">O portal mostra anúncios e Grupo de Ofertas logo de cara; o atendimento no WhatsApp entra quando o cliente tiver o agente no BotConversa.</p>
       <div style="display:flex;flex-wrap:wrap;gap:8px">${PT.sem_portal.map((c) => ADMIN() ? `<button class="btn fant peq" onclick="criarPortalAba('${c.id}')">+ ${esc(c.nome)}</button>` : `<span class="tag">${esc(c.nome)}</span>`).join('')}</div></section>` : '';
