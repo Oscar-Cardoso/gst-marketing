@@ -33,14 +33,14 @@
     animation:gira 70s linear infinite}
   .orn{z-index:2;top:-1%;transform-origin:50% 0;animation:balanca 3.6s ease-in-out infinite alternate;filter:drop-shadow(0 6px 6px rgba(0,0,0,.35))}
   .o1{left:5%;width:11%}
-  .o2{left:19.5%;width:5.6%;animation-duration:4.6s;animation-delay:-1.3s}
+  .o2{left:23%;width:5.6%;animation-duration:4.6s;animation-delay:-1.3s}
   .o3{right:5%;width:11.5%;animation-duration:4.1s;animation-delay:-.7s}
-  .o4{right:20%;width:5%;animation-duration:5.2s;animation-delay:-2.4s}
-  .pers{z-index:2;width:27%;top:35%;transform-origin:50% 100%;filter:drop-shadow(0 8px 8px rgba(0,0,0,.4))}
-  .p-esq{left:.5%;animation:entra-esq .8s cubic-bezier(.2,1.2,.4,1) .35s both,espia 3.2s ease-in-out 1.2s infinite alternate}
-  .p-dir{right:.5%;animation:entra-dir .8s cubic-bezier(.2,1.2,.4,1) .5s both,espia 3.6s ease-in-out 1.35s infinite alternate-reverse}
-  .logo{z-index:3;left:17%;width:66%;top:5%;filter:drop-shadow(0 12px 14px rgba(0,0,0,.45));animation:pop .9s cubic-bezier(.25,1.5,.45,1) both,flutua 4s ease-in-out .9s infinite alternate}
-  .g2{z-index:4;left:33.5%;width:33%;top:73%;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4));animation:pop .7s cubic-bezier(.25,1.5,.45,1) .65s both,pulsa 2.8s ease-in-out 1.5s infinite alternate}
+  .o4{right:23.5%;width:5%;animation-duration:5.2s;animation-delay:-2.4s}
+  .pers{z-index:4;width:25%;top:31%;transform-origin:50% 100%;filter:drop-shadow(0 8px 8px rgba(0,0,0,.4))}
+  .p-esq{left:-1%;animation:entra-esq .8s cubic-bezier(.2,1.2,.4,1) .35s both,espia 3.2s ease-in-out 1.2s infinite alternate}
+  .p-dir{right:-1%;animation:entra-dir .8s cubic-bezier(.2,1.2,.4,1) .5s both,espia 3.6s ease-in-out 1.35s infinite alternate-reverse}
+  .logo{z-index:3;left:21.5%;width:57%;top:7%;filter:drop-shadow(0 12px 14px rgba(0,0,0,.45));animation:pop .9s cubic-bezier(.25,1.5,.45,1) both,flutua 4s ease-in-out .9s infinite alternate}
+  .g2{z-index:5;left:34%;width:32%;top:70%;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4));animation:pop .7s cubic-bezier(.25,1.5,.45,1) .65s both,pulsa 2.8s ease-in-out 1.5s infinite alternate}
   #brilho{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
   @keyframes gira{to{transform:rotate(360deg)}}
   @keyframes balanca{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
@@ -49,7 +49,7 @@
   @keyframes pulsa{from{transform:scale(1)}to{transform:scale(1.05)}}
   @keyframes entra-esq{from{transform:translateX(-120%) rotate(-14deg);opacity:0}to{transform:none;opacity:1}}
   @keyframes entra-dir{from{transform:translateX(120%) rotate(14deg);opacity:0}to{transform:none;opacity:1}}
-  @keyframes espia{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg) translateY(-2%)}}
+  @keyframes espia{from{transform:rotate(-2deg)}to{transform:rotate(2deg) translateY(-2.5%)}}
   @keyframes sobe{from{transform:translateY(34px);opacity:0}to{transform:none;opacity:1}}
   @keyframes brilho-btn{0%,55%{transform:translateX(-140%) skewX(-20deg)}100%{transform:translateX(420%) skewX(-20deg)}}
   .card{position:relative;z-index:3;animation:sobe .7s ease-out .45s both;margin:4px 16px 0;background:var(--creme);border-radius:22px;padding:22px 18px 20px;
