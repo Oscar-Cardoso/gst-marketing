@@ -586,6 +586,7 @@ function renderPortais() {
   const cards = PT.portais.map((x) => `<section class="sec pt-card" data-busca="${esc(semAc(x.nome))}" style="display:flex;flex-direction:column;gap:10px">
       <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><h3 style="margin:0;font-size:16px">${esc(x.nome)}</h3><small style="color:var(--muted)">${esc(quandoAbriu(x))}</small></div>
         ${x.whatsapp_ligado ? '<span class="tag" style="background:var(--verde-bg);color:var(--verde)">WhatsApp ligado</span>' : '<span class="tag" style="background:var(--cinza-bg);color:var(--muted)">sem WhatsApp</span>'}</div>
+      ${notaPortal(x.completude)}
       <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:12px;color:var(--muted)">
         <div>Conversas 7d<br><b style="font-size:18px;color:var(--fg)">${x.whatsapp_ligado ? n(x.conversas_7d) : '—'}</b>${x.whatsapp_ligado ? var7(x.conversas_7d, x.conversas_7d_ant) : ''}</div>
         <div>Grupo de ofertas<br><b style="font-size:18px;color:var(--fg)">${n(x.membros)}</b>${x.entradas_7d ? ` <small style="color:var(--verde)">+${n(x.entradas_7d)}</small>` : ''}</div>
@@ -605,6 +606,15 @@ function renderPortais() {
     <div style="margin-top:14px">${sem}</div>`;
 }
 let ptBusca = '';
+function notaPortal(c) {
+  if (!c) return '';
+  const nota = c.nota || 0, cor = nota >= 70 ? 'var(--verde)' : nota >= 45 ? 'var(--amar)' : 'var(--verm)';
+  const falta = (c.itens || []).filter((i) => i.pontos < i.max).map((i) => i.rotulo);
+  return `<div title="${esc((c.itens || []).map((i) => (i.pontos >= i.max ? '✓ ' : '✗ ') + i.rotulo + ' (' + i.pontos + '/' + i.max + ')').join('\n'))}">
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted)"><span>Dados do portal</span><b style="color:${cor};font-size:14px">${nota}/100</b></div>
+    <div style="height:7px;background:var(--cinza-bg);border-radius:99px;overflow:hidden;margin:4px 0 6px"><i style="display:block;height:100%;width:${nota}%;background:${cor}"></i></div>
+    ${falta.length ? `<small style="color:var(--muted)">Falta: ${esc(falta.join(' · '))}</small>` : '<small style="color:var(--verde)">Tudo preenchido</small>'}</div>`;
+}
 function filtrarPortais(v) {
   ptBusca = v; const q = semAc(v).trim(); let vis = 0, tot = 0;
   document.querySelectorAll('.pt-card').forEach((el) => { const ok = !q || el.dataset.busca.includes(q); el.style.display = ok ? '' : 'none'; if (el.tagName === 'SECTION') { tot++; if (ok) vis++; } });
