@@ -259,7 +259,7 @@ footer{max-width:960px;margin:0 auto 32px;padding:0 16px;color:var(--muted);font
       $('conc-sub').textContent = 'Quem disputa os seus clientes na região · atualizado em '+dataBR(rc.coletado_em)+'.';
       $('conc-manchete').textContent = rc.manchete||'';
       $('conc-leitura').innerHTML = (rc.leitura||[]).map(function(t){return '<li>'+esc(t)+'</li>'}).join('');
-      $('conc-tab').innerHTML = '<tr><th>Concorrente</th><th class="v">Anúncios no ar</th><th class="v">Nota Google</th><th>Encarte</th></tr>'+rc.concorrentes.map(function(c){
+      $('conc-tab').innerHTML = '<tr><th>Concorrente</th><th class="v">Anúncios no ar</th><th class="v">Nota Google</th><th style="padding-left:12px">Encarte</th></tr>'+rc.concorrentes.map(function(c){
         var enc=(c.encartes||[]).map(function(e){return esc(e.titulo)+(e.validade?' <span style="color:var(--muted)">('+esc(e.validade)+')</span>':'')}).join('<br>');
         return '<tr><td><b>'+esc(c.nome)+'</b>'+(c.distancia?'<br><small style="color:var(--muted)">'+esc(c.distancia)+'</small>':'')+'</td>'+
           '<td class="v">'+(c.anuncios_ativos==null?'–':n(c.anuncios_ativos))+(c.anuncios_novos_7d?'<br><small class="sobe">'+n(c.anuncios_novos_7d)+' novos na semana</small>':'')+'</td>'+
