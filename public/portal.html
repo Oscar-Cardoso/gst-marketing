@@ -111,6 +111,17 @@ footer{max-width:960px;margin:0 auto 32px;padding:0 16px;color:var(--muted);font
     <p class="sub" id="sem-fonte" style="margin:14px 0 0;font-size:12px"></p>
   </section>
 
+  <section class="card" id="c-conc" hidden>
+    <h2>Radar da concorrência</h2>
+    <p class="sub" id="conc-sub"></p>
+    <p id="conc-manchete" style="font-weight:600;margin:0 0 10px"></p>
+    <ul class="acoes" id="conc-leitura" style="list-style:disc"></ul>
+    <div style="overflow-x:auto;margin-top:14px"><table class="tabela" id="conc-tab"></table></div>
+    <div id="conc-precos"></div>
+    <div id="conc-acoes"></div>
+    <p class="sub" style="margin:14px 0 0;font-size:12px">Fonte: Biblioteca de Anúncios da Meta, notas do Google e encartes publicados pelos concorrentes. Monitoramento semanal da GST.</p>
+  </section>
+
   <section class="card" id="c-marcos">
     <h2>O que fizemos por você</h2>
     <p class="sub">As entregas mais recentes da GST para a sua loja.</p>
@@ -239,6 +250,25 @@ footer{max-width:960px;margin:0 auto 32px;padding:0 16px;color:var(--muted);font
       if((sd.procuram||[]).length) $('sem-procuram').innerHTML = '<h3 style="font-size:15px;margin:18px 0 4px">O que os clientes procuram</h3><table class="tabela"><tr><th>Assunto</th><th>Como é atendido</th></tr>'+sd.procuram.map(function(r){return '<tr><td>'+esc(r[0])+'</td><td style="color:var(--muted)">'+esc(r[1])+'</td></tr>'}).join('')+'</table>';
       if((sd.acoes||[]).length) $('sem-acoes').innerHTML = '<h3 style="font-size:15px;margin:18px 0 4px">Ações da semana</h3><ol class="acoes">'+sd.acoes.map(function(a){return '<li>'+esc(a)+'</li>'}).join('')+'</ol>';
       $('sem-fonte').textContent = sd.fonte? 'Fonte: '+sd.fonte : '';
+    }
+
+    // radar da concorrência
+    var rc = d.concorrencia;
+    if(rc && (rc.concorrentes||[]).length){
+      $('c-conc').hidden=false;
+      $('conc-sub').textContent = 'Quem disputa os seus clientes na região · atualizado em '+dataBR(rc.coletado_em)+'.';
+      $('conc-manchete').textContent = rc.manchete||'';
+      $('conc-leitura').innerHTML = (rc.leitura||[]).map(function(t){return '<li>'+esc(t)+'</li>'}).join('');
+      $('conc-tab').innerHTML = '<tr><th>Concorrente</th><th class="v">Anúncios no ar</th><th class="v">Nota Google</th><th>Encarte</th></tr>'+rc.concorrentes.map(function(c){
+        var enc=(c.encartes||[]).map(function(e){return esc(e.titulo)+(e.validade?' <span style="color:var(--muted)">('+esc(e.validade)+')</span>':'')}).join('<br>');
+        return '<tr><td><b>'+esc(c.nome)+'</b>'+(c.distancia?'<br><small style="color:var(--muted)">'+esc(c.distancia)+'</small>':'')+'</td>'+
+          '<td class="v">'+(c.anuncios_ativos==null?'–':n(c.anuncios_ativos))+(c.anuncios_novos_7d?'<br><small class="sobe">'+n(c.anuncios_novos_7d)+' novos na semana</small>':'')+'</td>'+
+          '<td class="v">'+(c.nota_google==null?'–':String(c.nota_google).replace('.',','))+(c.avaliacoes_google?'<br><small style="color:var(--muted)">'+n(c.avaliacoes_google)+' avaliações</small>':'')+'</td>'+
+          '<td style="font-size:13px;padding-left:12px">'+(enc||'<span style="color:var(--muted)">não publica</span>')+'</td></tr>';
+      }).join('');
+      var pr=[]; rc.concorrentes.forEach(function(c){(c.precos||[]).forEach(function(x){pr.push([c.nome,x.produto,x.preco])})});
+      if(pr.length) $('conc-precos').innerHTML='<h3 style="font-size:15px;margin:18px 0 4px">Preços que os concorrentes estão anunciando</h3><table class="tabela"><tr><th>Produto</th><th>Onde</th><th class="v">Preço</th></tr>'+pr.map(function(x){return '<tr><td>'+esc(x[1])+'</td><td style="color:var(--muted)">'+esc(x[0])+'</td><td class="v">R$ '+Number(x[2]).toFixed(2).replace('.',',')+'</td></tr>'}).join('')+'</table>';
+      if((rc.acoes||[]).length) $('conc-acoes').innerHTML='<h3 style="font-size:15px;margin:18px 0 4px">O que vamos fazer com isso</h3><ol class="acoes">'+rc.acoes.map(function(a){return '<li>'+esc(a)+'</li>'}).join('')+'</ol>';
     }
 
     // marcos

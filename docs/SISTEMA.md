@@ -34,9 +34,11 @@ Os valores ficam só na Vercel. Nunca no código, no chat ou em documento.
 - `tarefas` (gatilhos: validação, histórico, libera dependentes ao concluir, diário), `ofertas`, `reunioes`, `diario`.
 - `processos`: base de conhecimento e a "pasta" de cada cliente (fluxo de trabalho, ficha de tráfego).
 - `meta_snapshot` / view `meta_ultimo`: fotografia das contas de anúncio; função `gst_meta_registrar(jsonb)` grava e gera alertas.
-- `whatsapp_mensagens`, `whatsapp_fila` (destinos `oscar`, `jessica`, `grupo_interno`, `equipe` + `equipe_id`): tudo o que sai pelo WhatsApp passa pela fila; um gatilho com `pg_net` chama `/api/whatsapp?acao=despachar`.
+- `whatsapp_mensagens`, `whatsapp_fila` (destinos `oscar`, `jessica`, `grupo_interno`, `equipe` + `equipe_id`, `contato:<chave>` com o número em `configuracoes.contatos_externos`): tudo o que sai pelo WhatsApp passa pela fila; um gatilho com `pg_net` chama `/api/whatsapp?acao=despachar`.
 - `configuracoes` (chave/valor: grupo interno, ids do Fiscal, câmbio etc.), `notas_fiscais`, `verba_movimentos`.
 - `rotinas_agendadas`: **cópia das instruções de todas as rotinas agendadas** (ver abaixo).
+- Radar de Concorrência: `radar_concorrentes` (concorrentes de cada cliente: página da Meta, place_id do Google, slug do Tiendeo), `radar_coletas` (fotografia semanal de cada concorrente: anúncios ativos e novos, nota Google, encartes, preços) e `radar_relatorios` (leitura escrita para o cliente; com `publicado` = true aparece no portal, seção "Radar da concorrência", via `gst_portal_concorrencia`). Nada de observação interna em `radar_relatorios`: o cliente lê.
+- Sorteio Natal G2: `g2_sorteio_natal` (cadastros de cupom da página `/natalg2`, fotos no bucket privado `sorteio-g2`), configuração em `configuracoes.g2_sorteio_natal`; resumo diário às 20h por `gst_sorteio_g2_enviar_resumo()` (pg_cron) para o Oscar e para os contatos de `configuracoes.contatos_externos`.
 
 ## Rotinas agendadas
 
