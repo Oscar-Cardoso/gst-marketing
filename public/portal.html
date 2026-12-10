@@ -27,7 +27,16 @@ main{max-width:960px;margin:-52px auto 40px;padding:0 16px;display:flex;flex-dir
 .card h2{margin:0 0 4px;font-size:18px}
 .card .sub{margin:0 0 14px;color:var(--muted);font-size:13px}
 .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-@media(min-width:720px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:720px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.mini{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 16px}
+@media(min-width:720px){.mini{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.mini div{background:var(--bg);border-radius:12px;padding:10px 12px}.mini b{display:block;font-family:'Plus Jakarta Sans',Inter,sans-serif;font-size:20px}.mini small{color:var(--muted);font-size:12px}
+.listas{display:grid;gap:16px}@media(min-width:820px){.listas{grid-template-columns:1fr 1fr}}
+.lista h3{font-size:15px;margin:0 0 2px}.lista .nota{color:var(--muted);font-size:12px;margin:0 0 8px}
+.lin{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:13.5px;margin:5px 0}
+.lin .tr{height:10px;background:var(--bg);border-radius:99px;overflow:hidden}.lin .tr i{display:block;height:100%;background:var(--green);border-radius:99px}
+.lin span:last-child{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.acoes{margin:0;padding-left:20px}.acoes li{margin:6px 0}
 .kpi{background:var(--card);border-radius:14px;box-shadow:var(--sombra);padding:14px}
 .kpi .rot{font-size:12px;color:var(--muted);font-weight:500}
 .kpi .num{font-size:26px;font-weight:800;margin-top:2px;line-height:1.1}
@@ -90,6 +99,17 @@ footer{max-width:960px;margin:0 auto 32px;padding:0 16px;color:var(--muted);font
       <table class="tabela" id="anun-tab"></table>
     </section>
   </div>
+
+  <section class="card" id="c-sem" hidden>
+    <h2>Análise da semana</h2>
+    <p class="sub" id="sem-sub"></p>
+    <p id="sem-manchete" style="font-weight:600;margin:0 0 10px"></p>
+    <div class="mini" id="sem-ind"></div>
+    <div class="listas" id="sem-listas"></div>
+    <div id="sem-procuram"></div>
+    <div id="sem-acoes"></div>
+    <p class="sub" id="sem-fonte" style="margin:14px 0 0;font-size:12px"></p>
+  </section>
 
   <section class="card" id="c-marcos">
     <h2>O que fizemos por você</h2>
@@ -157,13 +177,18 @@ footer{max-width:960px;margin:0 auto 32px;padding:0 16px;color:var(--muted);font
     k.push(kpi('Respondidas na hora',pctRobo==null?'–':pctRobo+'%','pelo atendimento automático, a qualquer hora'));
     k.push(kpi('Pessoas no Grupo de Ofertas',n(membros),entradas||saidas?'<span class="sobe">+'+n(entradas)+'</span> entraram'+(saidas?' · '+n(saidas)+' saíram':'')+' em 7 dias':'clientes recebendo suas ofertas'));
     k.push(kpi('Alcance dos anúncios no mês',n(an.alcance_mes),an.conversas_mes!=null?n(an.conversas_mes)+' conversas iniciadas pelos anúncios':''));
+    var base = d.base;
+    if(base && base.novos_7d!=null) k.push(kpi('Contatos novos no WhatsApp',n(base.novos_7d),'em 7 dias · base total: '+n(base.total)+' contatos'));
+    if(an.conversas_mes && an.investido_mes!=null) k.push(kpi('Custo por conversa de anúncio',brl.format(an.investido_mes/an.conversas_mes),n(an.conversas_mes)+' conversas no mês'));
+    else if(d.publicacoes_7d) k.push(kpi('Ofertas publicadas no grupo',n(d.publicacoes_7d),'nos últimos 7 dias'));
     $('kpis').innerHTML = k.join('');
 
     // atendimento
     var dias = at.dias||[];
     if(!dias.length){$('c-atend').hidden=true}
     else{
-      $('atend-sub').innerHTML = 'Conversas abertas por dia nas últimas '+Math.ceil(dias.length/7)+' semanas. '+(pctRobo!=null?'Nos últimos 7 dias, <b>'+pctRobo+'%</b> foram respondidas na hora, sem o cliente esperar.':'');
+      var ult7 = dias.slice(-7), pico = ult7.reduce(function(m,x){return x.conversas>m.conversas?x:m}, ult7[0]||{conversas:0});
+      $('atend-sub').innerHTML = 'Conversas abertas por dia nas últimas '+Math.ceil(dias.length/7)+' semanas. '+(pctRobo!=null?'Nos últimos 7 dias, <b>'+pctRobo+'%</b> foram respondidas na hora, sem o cliente esperar.':'')+(pico&&pico.conversas?' O dia mais forte da semana foi <b>'+diaSemana(pico.dia)+' '+dataBR(pico.dia)+'</b>, com '+n(pico.conversas)+' conversas.':'');
       window.__dias=dias;
       var pn=(at.por_numero||[]);
       if(pn.length>1){$('por-numero').innerHTML='<h3 style="font-size:15px;margin:18px 0 4px">Por número, últimos 7 dias</h3><table class="tabela"><tr><th>Número</th><th class="v">Conversas</th><th class="v">Respondidas na hora</th></tr>'+pn.map(function(x){return '<tr><td>'+esc(x.conta)+'</td><td class="v"><b>'+n(x.conversas)+'</b></td><td class="v">'+(x.conversas?Math.round(x.so_robo/x.conversas*100)+'%':'–')+'</td></tr>'}).join('')+'</table>'}
@@ -174,7 +199,7 @@ footer{max-width:960px;margin:0 auto 32px;padding:0 16px;color:var(--muted);font
     else{
       var g0 = com[0];
       var cresc = g0.primeira_contagem!=null? (g0.membros - g0.primeira_contagem):null;
-      $('com-sub').innerHTML = n(membros)+' pessoas recebem suas ofertas'+(cresc>0?' · <span class="sobe">+'+n(cresc)+'</span> desde '+dataBR(g0.primeiro_dia):'')+'.';
+      $('com-sub').innerHTML = n(membros)+' pessoas recebem suas ofertas'+(cresc>0?' · <span class="sobe">+'+n(cresc)+'</span> desde '+dataBR(g0.primeiro_dia):'')+(d.publicacoes_7d?' · '+n(d.publicacoes_7d)+' ofertas publicadas em 7 dias':'')+'.';
       window.__serie=g0.serie||[];
       if(com.length>1){
         $('com-lista').innerHTML='<table class="tabela" style="margin-top:10px"><tr><th>Grupo</th><th class="v">Pessoas</th><th class="v">7 dias</th></tr>'+com.map(function(g){return '<tr><td>'+esc(g.nome)+'</td><td class="v">'+n(g.membros)+'</td><td class="v">+'+n(g.entradas_7d)+'</td></tr>'}).join('')+'</table>';
@@ -196,6 +221,24 @@ footer{max-width:960px;margin:0 auto 32px;padding:0 16px;color:var(--muted);font
       ];
       $('anun-tab').innerHTML = '<tr><th></th><th class="v">'+cap(mesNome)+' (até hoje)</th>'+(ma?'<th class="v">'+cap(antNome)+'</th>':'')+'</tr>'+
         linhas.map(function(l){return '<tr><td>'+l[0]+'</td><td class="v"><b>'+l[1]+'</b></td>'+(ma?'<td class="v" style="color:var(--muted)">'+(l[2]||'–')+'</td>':'')+'</tr>'}).join('');
+    }
+
+    // análise da semana
+    var sa = d.semana_analise;
+    if(sa && sa.dados){
+      var sd = sa.dados;
+      $('c-sem').hidden=false;
+      $('sem-sub').textContent = 'Semana de '+dataBR(sa.inicio)+' a '+dataBR(sa.fim)+'.';
+      $('sem-manchete').textContent = sd.manchete||'';
+      $('sem-ind').innerHTML = (sd.indicadores||[]).map(function(x){return '<div><small>'+esc(x.rotulo)+'</small><b>'+esc(x.valor)+'</b><small>'+esc(x.detalhe||'')+'</small></div>'}).join('');
+      if(!(sd.indicadores||[]).length) $('sem-ind').hidden=true;
+      $('sem-listas').innerHTML = (sd.listas||[]).map(function(l){
+        var mx = Math.max.apply(null,(l.itens||[]).map(function(i){return i[1]}).concat([1]));
+        return '<div class="lista"><h3>'+esc(l.titulo)+'</h3>'+(l.nota?'<p class="nota">'+esc(l.nota)+'</p>':'')+(l.itens||[]).map(function(i){return '<div class="lin"><span>'+esc(i[0])+'</span><div class="tr"><i style="width:'+(i[1]/mx*100)+'%"></i></div><span>'+n(i[1])+'</span></div>'}).join('')+'</div>';
+      }).join('');
+      if((sd.procuram||[]).length) $('sem-procuram').innerHTML = '<h3 style="font-size:15px;margin:18px 0 4px">O que os clientes procuram</h3><table class="tabela"><tr><th>Assunto</th><th>Como é atendido</th></tr>'+sd.procuram.map(function(r){return '<tr><td>'+esc(r[0])+'</td><td style="color:var(--muted)">'+esc(r[1])+'</td></tr>'}).join('')+'</table>';
+      if((sd.acoes||[]).length) $('sem-acoes').innerHTML = '<h3 style="font-size:15px;margin:18px 0 4px">Ações da semana</h3><ol class="acoes">'+sd.acoes.map(function(a){return '<li>'+esc(a)+'</li>'}).join('')+'</ol>';
+      $('sem-fonte').textContent = sd.fonte? 'Fonte: '+sd.fonte : '';
     }
 
     // marcos
