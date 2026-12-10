@@ -114,8 +114,8 @@ module.exports = async (req, res) => {
     nome: txt(b.nome, 120).replace(/\s+/g, ' '),
     whatsapp: dig(b.whatsapp),
     cpf: dig(b.cpf),
-    cupom: dig(b.cupom).replace(/^0+(?=\d)/, '').slice(0, 60),
-    valor: Number(String(b.valor || '').replace(/[^\d,.]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')),
+    cupom: '', // número e valor vêm da leitura da foto
+    valor: null,
     loja: txt(b.loja, 40),
   };
   if (d.whatsapp.startsWith('55') && d.whatsapp.length >= 12) d.whatsapp = d.whatsapp.slice(2);
@@ -124,9 +124,6 @@ module.exports = async (req, res) => {
   if (d.nome.split(' ').length < 2 || d.nome.length < 5) return erro('Digite seu nome completo.');
   if (d.whatsapp.length < 10 || d.whatsapp.length > 11) return erro('Confira o número de WhatsApp com DDD.');
   if (!cpfValido(d.cpf)) return erro('CPF inválido. Confira os números.');
-  if (!d.cupom || d.cupom.length < 3) return erro('Digite o número do cupom fiscal.');
-  if (!isFinite(d.valor) || d.valor < 150) return erro('A promoção vale para compras a partir de R$ 150,00.');
-  if (d.valor > 100000) return erro('Confira o valor da compra.');
   if (!LOJAS.includes(d.loja)) return erro('Escolha a loja G2 onde você comprou.');
   if (b.aceite_regulamento !== true) return erro('Para participar, aceite o regulamento.');
 
@@ -153,20 +150,22 @@ module.exports = async (req, res) => {
       return erro(msg);
     };
     let lido = null;
-    try { lido = await lerCupom(foto); } catch (e) { ia.ia_status = 'revisar'; obs.push('leitura falhou: ' + String(e.message || e).slice(0, 80)); }
-    if (lido) {
+    try { lido = await lerCupom(foto); } catch (e) {
+      return recusa('leitura falhou: ' + String(e.message || e).slice(0, 60), 'Não conseguimos conferir a foto agora. Tente de novo em instantes.');
+    }
+    {
       if (lido.e_cupom_fiscal === false) return recusa('não é cupom', 'A foto não parece um cupom fiscal. Fotografe o cupom inteiro, de perto e com boa luz.');
       const chave = dig(lido.chave_acesso);
       if (chaveValida(chave)) {
         ia.chave_nfce = chave;
         ia.ia_cnpj = chave.slice(6, 20);
         const numero = chave.slice(25, 34).replace(/^0+(?=\d)/, '');
-        if (numero !== d.cupom) obs.push('nº digitado ' + d.cupom + ', nº da nota ' + numero);
         d.cupom = numero;
       } else {
         ia.ia_cnpj = dig(lido.cnpj).length === 14 ? dig(lido.cnpj) : null;
         const numero = dig(lido.numero_nfce).replace(/^0+(?=\d)/, '');
-        if (numero && numero !== d.cupom) { obs.push('nº digitado ' + d.cupom + ', nº lido ' + numero); ia.ia_status = 'revisar'; }
+        if (!numero) return recusa('número ilegível', 'Não conseguimos ler o número da NFC-e na foto. Tire outra foto do cupom inteiro, de perto e com boa luz.');
+        d.cupom = numero; ia.ia_status = 'revisar';
         obs.push('chave de acesso não lida');
       }
       if (/^\d{4}-\d{2}-\d{2}$/.test(String(lido.data_emissao || ''))) ia.ia_data = lido.data_emissao;
@@ -175,7 +174,6 @@ module.exports = async (req, res) => {
       if (!isFinite(v) || v <= 0) return recusa('valor ilegível', 'Não conseguimos ler o valor na foto. Tire outra foto do cupom inteiro, de perto e com boa luz, mostrando o "Valor a Pagar".');
       ia.ia_valor = Math.round(v * 100) / 100;
       if (ia.ia_valor < 150) return recusa('abaixo de 150', `Este cupom é de ${reais(ia.ia_valor)}. A promoção vale para compras a partir de R$ 150,00 em um único cupom.`);
-      if (Math.abs(ia.ia_valor - d.valor) >= 0.01) obs.push('valor digitado ' + d.valor.toFixed(2));
       d.valor = ia.ia_valor;
 
       if (ia.ia_cnpj && !(cfg.cnpjs_raiz || ['23459215']).includes(ia.ia_cnpj.slice(0, 8))) {
@@ -238,7 +236,7 @@ module.exports = async (req, res) => {
     else if (p) berro = String(p.reason).slice(0, 300);
     await sb(`g2_sorteio_natal?id=eq.${novo.id}`, { method: 'PATCH', body: { botconversa_status: status, botconversa_erro: berro } }).catch(() => {});
 
-    return res.json({ ok: true, numero_sorte: novo.numero_sorte, numeros, nome: primeiroNome(d.nome), loja: d.loja });
+    return res.json({ ok: true, numero_sorte: novo.numero_sorte, numeros, nome: primeiroNome(d.nome), loja: d.loja, cupom: d.cupom, valor: reais(d.valor) });
   } catch (e) {
     return res.status(500).json({ ok: false, erro: 'Não conseguimos cadastrar agora. Tente de novo em instantes.' });
   }

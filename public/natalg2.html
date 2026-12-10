@@ -206,18 +206,7 @@
       <label class="l">Em qual loja G2 você comprou?</label>
       <div class="lojas" id="lojas"></div>
 
-      <div class="duas">
-        <div>
-          <label class="l" for="cupom">Nº da NFC-e <small>(no cupom: “NFC-e nº”)</small></label>
-          <input type="tel" id="cupom" name="cupom" inputmode="numeric" placeholder="Ex.: 000051579" maxlength="20" required>
-        </div>
-        <div>
-          <label class="l" for="valor">Valor da compra</label>
-          <input type="tel" id="valor" name="valor" inputmode="numeric" placeholder="R$ 150,00" maxlength="14" required>
-        </div>
-      </div>
-
-      <label class="l">Foto do cupom fiscal <small>(cupom inteiro, de perto: precisa aparecer o valor, a data e a chave de acesso)</small></label>
+      <label class="l">Foto do cupom fiscal <small>(o número e o valor da compra a gente lê direto da foto: fotografe o cupom inteiro, de perto e com boa luz)</small></label>
       <label class="foto" id="fotoBox">
         <input type="file" id="foto" accept="image/*" capture="environment">
         <span class="ico" id="fotoIco">📷</span>
@@ -249,7 +238,7 @@
 
   <section class="premios" id="premios" aria-label="Prêmios do sorteio">
     <h2>Olha o que você pode ganhar</h2>
-    <p class="lead">São 19 prêmios sorteados no dia 09/01/2027</p>
+    <p class="lead">São 19 prêmios sorteados no dia 05/01/2027</p>
 
     <figure class="buzios rev" style="margin:0 auto">
       <span class="fita">PRÊMIO PRINCIPAL</span>
@@ -311,8 +300,8 @@
     <ul>
       <li>Nas compras acima de R$ 150,00 você pode cadastrar o seu cupom fiscal no QR code da promoção e concorrer.</li>
       <li>Encontre o QR code no banner na entrada ou nos caixas e participe. Serão sorteados: 01 viagem com acompanhante para Búzios com tudo pago; 06 scooters elétricas (uma por loja); 05 carrinhos de rolimã; 02 PlayStation 5; 04 air fryers; e 01 secador Taiff.</li>
-      <li>Período da promoção: início 14 de dezembro de 2026, término 05 de janeiro de 2027.</li>
-      <li>O sorteio será realizado no dia 09 de janeiro de 2027.</li>
+      <li>Período da promoção: início 14 de dezembro de 2026, término 31 de dezembro de 2026.</li>
+      <li>O sorteio será realizado no dia 05 de janeiro de 2027.</li>
       <li>Promoção válida para todas as unidades do G2 Especialista em Bebidas.</li>
       <li>Os contemplados poderão autorizar, mediante consentimento específico e por escrito, a utilização de sua imagem e voz para divulgação institucional da promoção em nossas redes sociais, respeitados os direitos de personalidade e a legislação aplicável.</li>
       <li>O prêmio não poderá ser convertido em dinheiro, substituído por outro produto ou serviço por solicitação do ganhador, nem transferido a terceiros.</li>
@@ -346,8 +335,6 @@
   function mask(el,fn){el.addEventListener('input',function(){el.value=fn(dig(el.value));el.classList.remove('inval')})}
   mask($('whatsapp'),function(d){d=d.slice(0,11);if(d.length<=2)return d.length?'('+d:'';if(d.length<=6)return '('+d.slice(0,2)+') '+d.slice(2);if(d.length<=10)return '('+d.slice(0,2)+') '+d.slice(2,6)+'-'+d.slice(6);return '('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7)});
   mask($('cpf'),function(d){d=d.slice(0,11);return d.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})\.(\d{3})(\d)/,'$1.$2.$3').replace(/\.(\d{3})(\d{1,2})$/,'.$1-$2')});
-  mask($('cupom'),function(d){return d.slice(0,20)});
-  mask($('valor'),function(d){d=d.replace(/^0+/,'').slice(0,8);if(!d)return '';while(d.length<3)d='0'+d;var r=d.slice(0,-2),c=d.slice(-2);r=r.replace(/\B(?=(\d{3})+(?!\d))/g,'.');return 'R$ '+r+','+c});
   $('nome').addEventListener('input',function(){this.classList.remove('inval')});
 
   function cpfOk(c){if(c.length!==11||/^(\d)\1{10}$/.test(c))return false;for(var n=9;n<=10;n++){var s=0;for(var i=0;i<n;i++)s+=+c[i]*(n+1-i);if(((s*10)%11)%10!==+c[n])return false}return true}
@@ -382,25 +369,22 @@
   $('f').addEventListener('submit',function(ev){
     ev.preventDefault(); $('msg').style.display='none';
     var nome=$('nome').value.trim().replace(/\s+/g,' '), wa=dig($('whatsapp').value), cpf=dig($('cpf').value),
-        cupom=dig($('cupom').value), valorTxt=$('valor').value, valor=Number(dig(valorTxt))/100,
         lojaEl=document.querySelector('input[name=loja]:checked');
     if(nome.split(' ').length<2||nome.length<5)return erro('Digite seu nome completo.',$('nome'));
     if(wa.length<10||wa.length>11)return erro('Confira o WhatsApp com DDD.',$('whatsapp'));
     if(!cpfOk(cpf))return erro('CPF inválido. Confira os números.',$('cpf'));
     if(!lojaEl)return erro('Escolha a loja G2 onde você comprou.',$('lojas'));
-    if(cupom.length<3)return erro('Digite o número da NFC-e (no cupom, procure “NFC-e nº”).',$('cupom'));
-    if(!(valor>=150))return erro('A promoção vale para compras a partir de R$ 150,00.',$('valor'));
     if(!fotoData)return erro('Tire a foto do cupom fiscal.',$('fotoBox'));
     if(!$('aceite').checked)return erro('Para participar, aceite o regulamento.',$('aceite'));
     var btn=$('btn');btn.disabled=true;btn.textContent='CONFERINDO SEU CUPOM…';new Image().src='/img/natalg2/moldura.webp';
     fetch('/api/sorteio-g2',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
-      nome:nome,whatsapp:wa,cpf:cpf,cupom:cupom,valor:valor.toFixed(2),loja:lojaEl.value,foto:fotoData,
+      nome:nome,whatsapp:wa,cpf:cpf,loja:lojaEl.value,foto:fotoData,
       aceite_regulamento:true,aceite_ofertas:$('ofertas').checked,site:$('site').value,teste:teste
     })}).then(function(r){return r.json().catch(function(){return {ok:false}})}).then(function(j){
       btn.disabled=false;btn.textContent='CADASTRAR CUPOM';
       if(!j||!j.ok)return erro((j&&j.erro)||'Não conseguimos cadastrar agora. Tente de novo.');
       $('f').style.display='none';$('ok').style.display='block';
-      $('okNome').textContent='Boa sorte, '+(j.nome||'')+'! Seu cupom da loja '+j.loja+' já está concorrendo.';
+      $('okNome').textContent='Boa sorte, '+(j.nome||'')+'! Seu cupom da loja '+j.loja+(j.cupom?' (NFC-e '+j.cupom+', '+j.valor+')':'')+' já está concorrendo.';
       $('btnWa').href='https://wa.me/5511943227086?text='+encodeURIComponent('Natal Premiado: quero receber meu número da sorte '+(j.numeros&&j.numeros.length>1?j.numeros.join(', '):j.numero_sorte)+' 🎄');
       $('ok').classList.add('show');rolar($('okNum'),j.numero_sorte);confete();
       $('okTodos').textContent=j.numeros&&j.numeros.length>1?'Seus números da sorte: '+j.numeros.join(', '):'Este é o seu número da sorte.';
@@ -465,9 +449,9 @@
   })();
 
   $('outro').addEventListener('click',function(){
-    $('cupom').value='';$('valor').value='';fotoData='';$('foto').value='';
+    fotoData='';$('foto').value='';
     $('fotoIco').textContent='📷';$('fotoTxt').innerHTML='Tirar foto do cupom<small>Toque aqui para abrir a câmera</small>';
-    $('ok').classList.remove('show');$('ok').style.display='none';$('f').style.display='block';$('cupom').focus();
+    $('ok').classList.remove('show');$('ok').style.display='none';$('f').style.display='block';$('fotoBox').scrollIntoView({behavior:'smooth',block:'center'});
   });
 })();
 </script>
