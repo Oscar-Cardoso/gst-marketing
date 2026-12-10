@@ -56,7 +56,10 @@ module.exports = async (req, res) => {
   if (!cfg) return res.status(503).json({ ok: false, erro: 'Cadastro indisponível no momento.' });
   const agora = Date.now();
   const inicio = Date.parse(cfg.inicio), fim = Date.parse(cfg.fim);
-  const aberto = agora >= inicio && agora <= fim;
+  // Período de testes: abre antes do início oficial; tudo que entra antes de "inicio" fica marcado como teste
+  const abre = cfg.inicio_testes ? Math.min(Date.parse(cfg.inicio_testes), inicio) : inicio;
+  const aberto = agora >= abre && agora <= fim;
+  const preLancamento = agora < inicio;
 
   if (req.method === 'GET') return res.json({ ok: true, aberto, inicio: cfg.inicio, fim: cfg.fim, lojas: LOJAS });
   if (req.method !== 'POST') return res.status(405).json({ ok: false });
@@ -66,7 +69,7 @@ module.exports = async (req, res) => {
   b = b && typeof b === 'object' ? b : {};
   if (txt(b.site)) return res.json({ ok: true, numero_sorte: '-----' }); // campo-isca preenchido = robô
 
-  const teste = !!(cfg.chave_teste && txt(b.teste, 80) === cfg.chave_teste);
+  const teste = preLancamento || !!(cfg.chave_teste && txt(b.teste, 80) === cfg.chave_teste);
   if (!aberto && !teste) {
     const msg = agora < inicio ? 'Os cadastros começam no dia 14/12. Guarde seu cupom!' : 'A promoção já foi encerrada. Obrigado por participar!';
     return res.status(403).json({ ok: false, erro: msg });
@@ -134,7 +137,7 @@ module.exports = async (req, res) => {
       if (sj && (sj.signedURL || sj.signedUrl)) foto_url = SUPABASE_URL + '/storage/v1' + (sj.signedURL || sj.signedUrl);
     }
 
-    const todos = await sb(`g2_sorteio_natal?select=numero_sorte&cpf=eq.${d.cpf}&order=id`);
+    const todos = await sb(`g2_sorteio_natal?select=numero_sorte&cpf=eq.${d.cpf}&teste=eq.${teste}&order=id`);
     const numeros = todos.map((r) => r.numero_sorte);
 
     // Repassa ao BotConversa (G2 Central)
