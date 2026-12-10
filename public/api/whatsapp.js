@@ -285,9 +285,31 @@ async function guardarLamina(msg) {
   const caminho = `${g.cliente_id}/${new Date(msg.recebida_em || Date.now()).toISOString().slice(0, 10)}-${String(msg.msg_id).replace(/[^A-Za-z0-9]/g, '').slice(0, 40)}.${ext}`;
   const up = await fetch(`${SUPABASE_URL}/storage/v1/object/ofertas-agente/${caminho}`, { method: 'POST', headers: { ...cab(), 'Content-Type': tipo, 'x-upsert': 'true' }, body: buf });
   if (!up.ok) throw new Error('storage ' + up.status);
-  await sb('ofertas_midia?on_conflict=msg_id', { cliente_id: g.cliente_id, chat_id: msg.chat_id, msg_id: msg.msg_id, recebida_em: msg.recebida_em || new Date().toISOString(), url: `${SUPABASE_URL}/storage/v1/object/public/ofertas-agente/${caminho}` }, 'resolution=ignore-duplicates,return=minimal');
+  const url = `${SUPABASE_URL}/storage/v1/object/public/ofertas-agente/${caminho}`;
+  let lido = {};
+  try { lido = await lerLamina(url, msg.recebida_em); } catch (e) { lido = { observacao: 'não consegui ler: ' + String(e.message || e).slice(0, 100) }; }
+  await sb('ofertas_midia?on_conflict=msg_id', { cliente_id: g.cliente_id, chat_id: msg.chat_id, msg_id: msg.msg_id, recebida_em: msg.recebida_em || new Date().toISOString(), url, ...lido }, 'resolution=ignore-duplicates,return=minimal');
   return 'guardada';
 }
+// lê a lâmina com a OpenAI (visão): nome da oferta, validade e produtos. Data sem certeza = fica sem data (a rotina avisa o Oscar).
+async function lerLamina(url, recebida) {
+  if (!process.env.OPENAI_API_KEY) return { observacao: 'sem OPENAI_API_KEY' };
+  const dia = new Date(recebida || Date.now()).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+  const r = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST', headers: { Authorization: 'Bearer ' + process.env.OPENAI_API_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model: process.env.OPENAI_LAMINA_MODELO || 'gpt-4.1-mini', temperature: 0, response_format: { type: 'json_object' },
+      messages: [{ role: 'user', content: [
+        { type: 'text', text: `Esta imagem foi postada em ${dia} no grupo de ofertas de um supermercado. Responda só JSON: {"e_lamina": true se for uma lâmina/encarte de ofertas com preços, "oferta": nome da oferta escrito na arte (ex.: "Quinta da Carne"), "valido_de": "AAAA-MM-DD" ou null, "valido_ate": "AAAA-MM-DD" ou null, "produtos": "lista curta dos produtos, separados por vírgula"}. Use só a data escrita na arte; se ela disser um dia só, valido_de = valido_ate = esse dia; se não houver data escrita, use null. Não invente.` },
+        { type: 'image_url', image_url: { url } }] }] }),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error('visão ' + r.status);
+  let o = {}; try { o = JSON.parse(j.choices[0].message.content); } catch { return { observacao: 'resposta da visão ilegível' }; }
+  const data = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? v : null);
+  if (o.e_lamina === false) return { status: 'ignorada', oferta: String(o.oferta || '').slice(0, 120) || null, observacao: 'não é lâmina de oferta' };
+  return { oferta: String(o.oferta || '').slice(0, 120) || null, valido_de: data(o.valido_de), valido_ate: data(o.valido_ate) || data(o.valido_de), observacao: String(o.produtos || '').slice(0, 600) || null };
+}
+
 // recupera as lâminas dos últimos dias que ainda não foram guardadas (rodada manual ou se o webhook falhar)
 async function recuperarLaminas() {
   const grupos = await clientesComAgente();
