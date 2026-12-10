@@ -56,7 +56,7 @@ function papelDaSenha(digitada) {
   if (igual(digitada, process.env.ESCRITORIO_SENHA_EQUIPE || '')) return 'equipe';
   return null;
 }
-const SO_ADMIN = new Set(['financeiro', 'mensalidade', 'custo_pessoa', 'custo_fixo', 'whatsapp', 'whatsapp_ativar', 'crm', 'crm_salvar']);
+const SO_ADMIN = new Set(['portal_criar', 'financeiro', 'mensalidade', 'custo_pessoa', 'custo_fixo', 'whatsapp', 'whatsapp_ativar', 'crm', 'crm_salvar']);
 
 // ---------- Supabase (REST) ----------
 async function sb(caminho, { method = 'GET', body, prefer } = {}) {
@@ -128,13 +128,39 @@ async function carregarAnuncios(mes) {
 
 async function carregarPastaCliente(id, papel) {
   if (!/^[0-9a-f-]{36}$/i.test(String(id || ''))) throw Object.assign(new Error('cliente inválido'), { status: 400 });
-  const [processos, diario, grupos] = await Promise.all([
+  const [processos, diario, grupos, portal, marcos] = await Promise.all([
     sb('processos?select=slug,titulo,resumo,conteudo,area,tipo,updated_at&ativo=eq.true&cliente_id=eq.' + id + '&order=titulo'),
     sb('diario?select=dia,tipo,resumo,quem&cliente_id=eq.' + id + '&order=dia.desc,created_at.desc&limit=15'),
     sb('rpc/gst_grupo_oferta_resumo', { method: 'POST', body: { p_cliente: id } }).catch(() => []),
+    sb('portal_acessos?select=codigo,acessos,ultimo_acesso&ativo=eq.true&cliente_id=eq.' + id).catch(() => []),
+    sb('portal_marcos?select=id,dia,titulo,descricao&visivel=eq.true&cliente_id=eq.' + id + '&order=dia.desc,created_at.desc&limit=8').catch(() => []),
   ]);
   const fin = (d) => d.tipo === 'financeiro' || /R\$\s?\d|mensalidade|faturamento|receita|lucro|comiss/i.test(d.resumo || '');
-  return { processos, diario: papel === 'admin' ? diario : diario.filter((d) => !fin(d)), grupos: grupos || [] };
+  return { processos, diario: papel === 'admin' ? diario : diario.filter((d) => !fin(d)), grupos: grupos || [], portal: (portal || [])[0] || null, marcos: marcos || [] };
+}
+
+// ---------- portal do cliente ----------
+async function criarPortal(b) {
+  const cliente = idOuNulo(b.cliente_id);
+  if (!cliente) throw Object.assign(new Error('Cliente inválido'), { status: 400 });
+  const ja = await sb('portal_acessos?select=codigo&ativo=eq.true&cliente_id=eq.' + cliente);
+  if (ja && ja[0]) return { codigo: ja[0].codigo };
+  const codigo = crypto.randomBytes(9).toString('base64').replace(/[^A-Za-z0-9]/g, '').slice(0, 12).padEnd(12, 'x');
+  await sb('portal_acessos', { method: 'POST', body: { codigo, cliente_id: cliente }, prefer: 'return=minimal' });
+  return { codigo };
+}
+async function registrarMarco(b) {
+  const cliente = idOuNulo(b.cliente_id);
+  const titulo = texto(b.titulo, 140);
+  if (!cliente || !titulo) throw Object.assign(new Error('Escreva o que foi entregue'), { status: 400 });
+  await sb('portal_marcos', { method: 'POST', body: { cliente_id: cliente, titulo, descricao: texto(b.descricao, 400) || null }, prefer: 'return=minimal' });
+  return {};
+}
+async function ocultarMarco(b) {
+  const id = idOuNulo(b.id);
+  if (!id) throw Object.assign(new Error('Entrega inválida'), { status: 400 });
+  await sb('portal_marcos?id=eq.' + id, { method: 'PATCH', body: { visivel: false }, prefer: 'return=minimal' });
+  return {};
 }
 
 async function carregarDiario(papel) {
@@ -549,6 +575,9 @@ module.exports = async (req, res) => {
     if (eu) b.ator_id = eu.id; // quem está logado assina a mudança
     if (acao === 'whatsapp_ativar') return res.json({ ok: true, ...(await whatsAtivar(req)) });
     if (acao === 'oferta') return res.json({ ok: true, ...(await registrarOferta(b)) });
+    if (acao === 'portal_criar') return res.json({ ok: true, ...(await criarPortal(b)) });
+    if (acao === 'portal_marco') return res.json({ ok: true, ...(await registrarMarco(b)) });
+    if (acao === 'portal_marco_ocultar') return res.json({ ok: true, ...(await ocultarMarco(b)) });
     if (acao === 'tarefa') return res.json({ ok: true, ...(await atualizarTarefa(b)) });
     if (acao === 'nova') return res.json({ ok: true, ...(await criarTarefa(b)) });
     if (acao === 'mensalidade') return res.json({ ok: true, ...(await salvarMensalidade(b)) });

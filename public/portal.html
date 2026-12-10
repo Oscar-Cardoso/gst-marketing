@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Portal do cliente · GST</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0d1b2a;--navy-2:#14263b;--green:#00c46a;--green-d:#0a7a45;--green-t:#e3f9ee;--yellow:#f5b400;--yellow-t:#fff6dc;
+--bg:#eef2f6;--card:#fff;--fg:#0d1b2a;--muted:#5b6b7f;--line:#e2e8f0;--red:#c2410c;--sombra:0 1px 2px rgba(13,27,42,.06),0 6px 18px rgba(13,27,42,.06)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.num{font-family:'Plus Jakarta Sans',Inter,sans-serif}
+header{background:var(--navy);color:#fff;padding:20px 16px 72px}
+.topo{max-width:960px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.selo{width:38px;height:38px;border-radius:11px;background:var(--green);display:grid;place-items:center;color:var(--navy);font-weight:800;font-family:'Plus Jakarta Sans',sans-serif;flex:none}
+.topo small{display:block;color:#8ea3b8;font-size:12px}
+.topo b{font-size:15px}
+.hero{max-width:960px;margin:22px auto 0}
+.hero h1{margin:0;font-size:clamp(24px,5vw,34px);line-height:1.15}
+.hero p{margin:8px 0 0;color:#c7d3df;font-size:15px;max-width:640px}
+main{max-width:960px;margin:-52px auto 40px;padding:0 16px;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--card);border-radius:16px;box-shadow:var(--sombra);padding:18px}
+.card h2{margin:0 0 4px;font-size:18px}
+.card .sub{margin:0 0 14px;color:var(--muted);font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:720px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kpi{background:var(--card);border-radius:14px;box-shadow:var(--sombra);padding:14px}
+.kpi .rot{font-size:12px;color:var(--muted);font-weight:500}
+.kpi .num{font-size:26px;font-weight:800;margin-top:2px;line-height:1.1}
+.kpi .det{font-size:12px;color:var(--muted);margin-top:4px}
+.sobe{color:var(--green-d);font-weight:600}.desce{color:var(--red);font-weight:600}
+.grade{display:grid;gap:16px}
+@media(min-width:820px){.grade.dois{grid-template-columns:1fr 1fr}}
+svg{display:block;width:100%;height:auto}
+.eixo{fill:var(--muted);font-size:11px;font-family:Inter,sans-serif}
+.tabela{width:100%;border-collapse:collapse;font-size:14px}
+.tabela th{text-align:left;color:var(--muted);font-weight:500;font-size:12px;padding:6px 0;border-bottom:1px solid var(--line)}
+.tabela td{padding:9px 0;border-bottom:1px solid var(--line)}
+.tabela td.v,.tabela th.v{text-align:right;font-variant-numeric:tabular-nums;padding-left:12px;white-space:nowrap}
+.marcos{list-style:none;margin:0;padding:0}
+.marcos li{position:relative;padding:0 0 16px 22px}
+.marcos li:before{content:"";position:absolute;left:5px;top:7px;width:9px;height:9px;border-radius:50%;background:var(--green)}
+.marcos li:after{content:"";position:absolute;left:9px;top:18px;bottom:2px;width:1px;background:var(--line)}
+.marcos li:last-child:after{display:none}
+.marcos b{display:block;font-size:15px}
+.marcos span{color:var(--muted);font-size:13px}
+.marcos .dia{font-size:12px;color:var(--green-d);font-weight:600}
+.pilula{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--yellow-t);color:#8a5a00}
+.vazio{color:var(--muted);font-size:14px;margin:4px 0}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--green);color:var(--navy);font-weight:700;padding:10px 16px;border-radius:11px;text-decoration:none;font-size:14px}
+footer{max-width:960px;margin:0 auto 32px;padding:0 16px;color:var(--muted);font-size:12px;text-align:center}
+#erro{max-width:520px;margin:80px auto;padding:0 16px;text-align:center}
+.legenda{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px}
+.legenda i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<div id="carregando" style="text-align:center;padding:80px 16px;color:#5b6b7f">Carregando seus resultados…</div>
+<div id="erro" class="hidden" hidden><h1 style="font-size:22px">Não encontramos este link</h1><p style="color:#5b6b7f">Confira se o link está completo ou peça um novo para a equipe da GST.</p></div>
+<div id="app" hidden>
+<header>
+  <div class="topo"><div class="selo">G</div><div><small>Portal do cliente · GST Marketing</small><b id="cli"></b></div></div>
+  <div class="hero"><h1 id="manchete"></h1><p id="resumo"></p></div>
+</header>
+<main>
+  <section class="kpis" id="kpis"></section>
+
+  <section class="card" id="c-atend">
+    <h2>Atendimento no WhatsApp da loja</h2>
+    <p class="sub" id="atend-sub"></p>
+    <div id="graf-atend"></div>
+    <div class="legenda"><span><i style="background:var(--green)"></i>Respondidas na hora pelo atendimento automático</span><span><i style="background:#c9d4df"></i>Outras conversas</span></div>
+  </section>
+
+  <div class="grade dois">
+    <section class="card" id="c-com">
+      <h2>Grupo de Ofertas</h2>
+      <p class="sub" id="com-sub"></p>
+      <div id="graf-com"></div>
+      <div id="com-lista"></div>
+    </section>
+    <section class="card" id="c-anun">
+      <h2>Anúncios no Facebook e Instagram</h2>
+      <p class="sub" id="anun-sub"></p>
+      <table class="tabela" id="anun-tab"></table>
+    </section>
+  </div>
+
+  <section class="card" id="c-marcos">
+    <h2>O que fizemos por você</h2>
+    <p class="sub">As entregas mais recentes da GST para a sua loja.</p>
+    <ul class="marcos" id="marcos"></ul>
+  </section>
+
+  <section class="card" id="c-and">
+    <h2>Em andamento</h2>
+    <p class="sub">O que a equipe está preparando agora.</p>
+    <div id="andamento"></div>
+  </section>
+</main>
+<footer id="rodape"></footer>
+</div>
+<script>
+(function(){
+  var $ = function(id){return document.getElementById(id)};
+  var nf = new Intl.NumberFormat('pt-BR');
+  var brl = new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
+  function n(v){return v==null?'–':nf.format(Math.round(Number(v)))}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function dataBR(d){if(!d)return '';var p=String(d).slice(0,10).split('-');return p[2]+'/'+p[1]}
+  function diaSemana(d){var x=new Date(String(d).slice(0,10)+'T12:00:00');return ['dom','seg','ter','qua','qui','sex','sáb'][x.getDay()]}
+  function variacao(atual,antes){
+    if(!antes){return ''}
+    var p=Math.round((atual-antes)/antes*100);
+    if(p===0)return '<span>igual à semana anterior</span>';
+    return '<span class="'+(p>0?'sobe':'desce')+'">'+(p>0?'+':'')+p+'%</span> vs semana anterior';
+  }
+  var codigo = new URLSearchParams(location.search).get('c') || (location.hash||'').replace('#','');
+  if(!codigo){mostrarErro();return}
+  fetch('/api/portal?c='+encodeURIComponent(codigo)).then(function(r){return r.json()}).then(function(d){
+    if(!d||!d.ok){mostrarErro();return}
+    montar(d);
+  }).catch(mostrarErro);
+
+  function mostrarErro(){$('carregando').hidden=true;$('erro').hidden=false;$('erro').classList.remove('hidden')}
+
+  function montar(d){
+    document.title = 'Resultados · '+d.cliente;
+    $('cli').textContent = d.cliente;
+    var at = d.atendimento||{}, sem = at.semana||{}, ant = at.semana_anterior||{};
+    var com = (d.comunidade||[]);
+    var membros = com.reduce(function(s,g){return s+(g.membros||0)},0);
+    var entradas = com.reduce(function(s,g){return s+(g.entradas_7d||0)},0);
+    var saidas = com.reduce(function(s,g){return s+(g.saidas_7d||0)},0);
+    var an = d.anuncios||{}, ma = d.anuncios_mes_anterior||null;
+
+    // manchete
+    var frases=[];
+    if(sem.conversas){frases.push(n(sem.conversas)+' conversas no WhatsApp')}
+    if(entradas){frases.push(n(entradas)+' novas pessoas no Grupo de Ofertas')}
+    if(an.alcance_mes){frases.push(n(an.alcance_mes)+' pessoas viram seus anúncios este mês')}
+    $('manchete').textContent = 'Últimos 7 dias da sua loja';
+    $('resumo').textContent = frases.length? frases.join(' · ')+'.' : 'Seus números aparecem aqui assim que começarem a chegar.';
+
+    // KPIs
+    var pctRobo = sem.conversas? Math.round(sem.so_robo/sem.conversas*100) : null;
+    var k = [];
+    k.push(kpi('Conversas no WhatsApp',n(sem.conversas),variacao(sem.conversas||0,ant.conversas||0)||'últimos 7 dias'));
+    k.push(kpi('Respondidas na hora',pctRobo==null?'–':pctRobo+'%','pelo atendimento automático, a qualquer hora'));
+    k.push(kpi('Pessoas no Grupo de Ofertas',n(membros),entradas||saidas?'<span class="sobe">+'+n(entradas)+'</span> entraram'+(saidas?' · '+n(saidas)+' saíram':'')+' em 7 dias':'clientes recebendo suas ofertas'));
+    k.push(kpi('Alcance dos anúncios no mês',n(an.alcance_mes),an.conversas_mes!=null?n(an.conversas_mes)+' conversas iniciadas pelos anúncios':''));
+    $('kpis').innerHTML = k.join('');
+
+    // atendimento
+    var dias = at.dias||[];
+    if(!dias.length){$('c-atend').hidden=true}
+    else{
+      $('atend-sub').innerHTML = 'Conversas abertas por dia nas últimas '+Math.ceil(dias.length/7)+' semanas. '+(pctRobo!=null?'Nos últimos 7 dias, <b>'+pctRobo+'%</b> foram respondidas na hora, sem o cliente esperar.':'');
+      window.__dias=dias;
+    }
+
+    // comunidade
+    if(!com.length){$('c-com').hidden=true}
+    else{
+      var g0 = com[0];
+      var cresc = g0.primeira_contagem!=null? (g0.membros - g0.primeira_contagem):null;
+      $('com-sub').innerHTML = n(membros)+' pessoas recebem suas ofertas'+(cresc>0?' · <span class="sobe">+'+n(cresc)+'</span> desde '+dataBR(g0.primeiro_dia):'')+'.';
+      window.__serie=g0.serie||[];
+      if(com.length>1){
+        $('com-lista').innerHTML='<table class="tabela" style="margin-top:10px"><tr><th>Grupo</th><th class="v">Pessoas</th><th class="v">7 dias</th></tr>'+com.map(function(g){return '<tr><td>'+esc(g.nome)+'</td><td class="v">'+n(g.membros)+'</td><td class="v">+'+n(g.entradas_7d)+'</td></tr>'}).join('')+'</table>';
+      }
+    }
+
+    // anúncios
+    if(!d.anuncios){$('c-anun').hidden=true}
+    else{
+      var mesNome = new Date(d.hoje+'T12:00:00').toLocaleDateString('pt-BR',{month:'long'});
+      var antNome = ma? new Date(String(ma.mes).slice(0,10)+'T12:00:00').toLocaleDateString('pt-BR',{month:'long'}) : '';
+      $('anun-sub').textContent = 'Acumulado de '+mesNome+' até hoje'+(ma?', com '+antNome+' inteiro como referência':'')+'.';
+      var linhas = [
+        ['Pessoas alcançadas', n(an.alcance_mes), ma?n(ma.alcance):null],
+        ['Vezes que os anúncios apareceram', n(an.impressoes_mes), ma?n(ma.impressoes):null],
+        ['Cliques no link', n(an.cliques_mes), ma?n(ma.cliques_link):null],
+        ['Conversas iniciadas', n(an.conversas_mes), ma?n(ma.conversas):null],
+        ['Investido em anúncios', an.investido_mes!=null?brl.format(an.investido_mes):'–', ma&&ma.gasto!=null?brl.format(ma.gasto):null]
+      ];
+      $('anun-tab').innerHTML = '<tr><th></th><th class="v">'+cap(mesNome)+' (até hoje)</th>'+(ma?'<th class="v">'+cap(antNome)+'</th>':'')+'</tr>'+
+        linhas.map(function(l){return '<tr><td>'+l[0]+'</td><td class="v"><b>'+l[1]+'</b></td>'+(ma?'<td class="v" style="color:var(--muted)">'+(l[2]||'–')+'</td>':'')+'</tr>'}).join('');
+    }
+
+    // marcos
+    var marcos = d.marcos||[];
+    $('marcos').innerHTML = marcos.length? marcos.map(function(m){return '<li><div class="dia">'+dataBR(m.dia)+'</div><b>'+esc(m.titulo)+'</b>'+(m.descricao?'<span>'+esc(m.descricao)+'</span>':'')+'</li>'}).join('') : '<p class="vazio">As entregas aparecem aqui conforme forem concluídas.</p>';
+    if(!marcos.length)$('c-marcos').hidden=true;
+
+    // em andamento
+    var and = (d.entregas||[]).filter(function(t){return t.status!=='concluida'});
+    if(!and.length){$('c-and').hidden=true}
+    else $('andamento').innerHTML='<table class="tabela">'+and.map(function(t){return '<tr><td>'+esc(t.titulo.replace(/\s*·\s*[^·]+$/,''))+'</td><td class="v"><span class="pilula">'+({a_fazer:'na fila',em_andamento:'fazendo',em_conferencia:'conferindo'}[t.status]||'')+'</span></td></tr>'}).join('')+'</table>';
+
+    var quando = new Date(d.atualizado_em);
+    $('rodape').innerHTML = 'Atualizado em '+quando.toLocaleDateString('pt-BR')+' às '+quando.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'. Atendimento: até '+dataBR(at.ultimo_dia)+'. Anúncios: '+(an.coletado_em?new Date(an.coletado_em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'–')+'.<br>GST Marketing · marketing para supermercados';
+
+    $('carregando').hidden=true; $('app').hidden=false;
+    desenhar(); var tm; window.addEventListener('resize',function(){clearTimeout(tm);tm=setTimeout(desenhar,150)});
+  }
+  function desenhar(){if(window.__dias)$('graf-atend').innerHTML=barras(window.__dias);if(window.__serie)$('graf-com').innerHTML=linha(window.__serie)}
+  function cap(s){return s? s.charAt(0).toUpperCase()+s.slice(1):s}
+  function kpi(rot,num,det){return '<div class="kpi"><div class="rot">'+rot+'</div><div class="num">'+num+'</div><div class="det">'+(det||'')+'</div></div>'}
+
+  function barras(dias){
+    var W=Math.max(320,Math.min(900,(document.getElementById('graf-atend').clientWidth||420))),H=190,pl=24,pb=26,pt=10,pr=6;
+    var max=Math.max.apply(null,dias.map(function(x){return x.conversas}).concat([4]));
+    var passo=niceStep(max), topo=Math.ceil(max/passo)*passo;
+    var bw=(W-pl-pr)/dias.length, y=function(v){return pt+(H-pt-pb)*(1-v/topo)};
+    var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Conversas por dia">';
+    for(var v=0;v<=topo;v+=passo){s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#e2e8f0"/><text class="eixo" x="'+(pl-6)+'" y="'+(y(v)+3)+'" text-anchor="end">'+v+'</text>'}
+    dias.forEach(function(x,i){
+      var cx=pl+i*bw, w=Math.max(bw-3,2);
+      var outros=Math.max(x.conversas-x.so_robo,0);
+      s+='<rect x="'+(cx+1.5)+'" y="'+y(x.conversas)+'" width="'+w+'" height="'+(y(x.so_robo)-y(x.conversas))+'" fill="#c9d4df" rx="2"><title>'+dataBR(x.dia)+': '+x.conversas+' conversas</title></rect>';
+      s+='<rect x="'+(cx+1.5)+'" y="'+y(x.so_robo)+'" width="'+w+'" height="'+(y(0)-y(x.so_robo))+'" fill="#00c46a" rx="2"><title>'+dataBR(x.dia)+': '+x.so_robo+' respondidas na hora</title></rect>';
+      var st=Math.max(1,Math.round(dias.length/Math.max(3,Math.floor(W/70))));if((i%st===0&&dias.length-1-i>=st/2)||i===dias.length-1)s+='<text class="eixo" x="'+(cx+bw/2)+'" y="'+(H-8)+'" text-anchor="middle">'+dataBR(x.dia)+'</text>';
+    });
+    return s+'</svg>';
+  }
+  function linha(serie){
+    if(serie.length<2)return '';
+    var W=Math.max(300,Math.min(600,(document.getElementById('graf-com').clientWidth||360))),H=160,pl=34,pb=24,pt=12,pr=10;
+    var vals=serie.map(function(x){return x.membros});
+    var mn=Math.min.apply(null,vals), mx=Math.max.apply(null,vals);
+    var lo=Math.max(0,Math.floor((mn-(mx-mn||4)*.5))), hi=Math.ceil(mx+(mx-mn||4)*.3);
+    var x=function(i){return pl+(W-pl-pr)*i/(serie.length-1)}, y=function(v){return pt+(H-pt-pb)*(1-(v-lo)/(hi-lo))};
+    var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Pessoas no grupo por dia">';
+    [lo,Math.round((lo+hi)/2),hi].forEach(function(v){s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#e2e8f0"/><text class="eixo" x="'+(pl-6)+'" y="'+(y(v)+3)+'" text-anchor="end">'+v+'</text>'});
+    var path=serie.map(function(p,i){return (i?'L':'M')+x(i).toFixed(1)+' '+y(p.membros).toFixed(1)}).join(' ');
+    s+='<path d="'+path+' L'+x(serie.length-1)+' '+y(lo)+' L'+x(0)+' '+y(lo)+' Z" fill="#00c46a" opacity=".12"/>';
+    s+='<path d="'+path+'" fill="none" stroke="#00c46a" stroke-width="2.5" stroke-linejoin="round"/>';
+    var u=serie[serie.length-1];
+    s+='<circle cx="'+x(serie.length-1)+'" cy="'+y(u.membros)+'" r="4" fill="#0a7a45"/>';
+    s+='<text class="eixo" x="'+pl+'" y="'+(H-6)+'">'+dataBR(serie[0].dia)+'</text><text class="eixo" x="'+(W-pr)+'" y="'+(H-6)+'" text-anchor="end">'+dataBR(u.dia)+'</text>';
+    return s+'</svg>';
+  }
+  function niceStep(m){if(m<=5)return 1;if(m<=10)return 2;if(m<=25)return 5;if(m<=50)return 10;return Math.ceil(m/5/10)*10}
+})();
+</script>
+</body>
+</html>

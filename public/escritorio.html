@@ -678,6 +678,25 @@ function blocoLinks(c, gs) {
   gs.forEach((g) => { [g.link_comunidade, g.link].filter(Boolean).forEach((u) => { if (!itens.some((i) => i.includes(esc(u.replace(/^https?:\/\//, ''))))) itens.push(lk(u) + (gs.length > 1 ? ` <small style="color:var(--muted)">(${esc(g.nome || 'grupo')})</small>` : '')); }); });
   return `<p style="margin:12px 0 0"><b>Link da comunidade do ${esc(c.nome)}:</b> ${itens.length ? itens.join('<br>') : '<b style="color:var(--verm)">ainda não cadastrado</b>'}</p>`;
 }
+// portal do cliente: link que o supermercado abre para ver o resultado, e as entregas que aparecem lá
+function blocoPortal(c, P) {
+  const url = P.portal ? location.origin + '/portal?c=' + P.portal.codigo : '';
+  const link = P.portal
+    ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(url.replace(/^https?:\/\//, ''))}</a> <button class="btn fant peq" onclick="navigator.clipboard.writeText('${esc(url)}');toast('Link copiado')">Copiar</button>
+       <br><small style="color:var(--muted)">${P.portal.acessos ? 'Aberto ' + P.portal.acessos + ' vez(es)' + (P.portal.ultimo_acesso ? ', a última em ' + new Date(P.portal.ultimo_acesso).toLocaleDateString('pt-BR') : '') : 'O cliente ainda não abriu.'}</small>`
+    : (ADMIN() ? `<button class="btn pri peq" onclick="criarPortal('${c.id}')">Criar link do portal</button>` : '<span class="vazio">ainda não criado</span>');
+  const ms = (P.marcos || []).map((m) => `<div class="it" style="padding:6px 0"><b>${esc(m.titulo)}</b>${m.descricao ? '<br><small>' + esc(m.descricao) + '</small>' : ''}<br><small style="color:var(--muted)">${esc(m.dia.split('-').reverse().join('/'))} · <a href="#" onclick="ocultarMarco('${m.id}','${c.id}');return false">tirar do portal</a></small></div>`).join('');
+  return `<h4>Portal do cliente</h4><p style="margin:0 0 8px"><b>Link do portal do ${esc(c.nome)}:</b> ${link}</p>
+    <details style="margin:0 0 6px"><summary style="cursor:pointer;font-weight:600">Entregas que o cliente vê (${(P.marcos || []).length})</summary>
+    ${ms || '<p class="vazio">Nenhuma entrega registrada no portal.</p>'}
+    <form onsubmit="registrarMarco(event,'${c.id}')" style="display:flex;flex-direction:column;gap:6px;margin-top:8px">
+      <input name="titulo" maxlength="140" placeholder="O que foi entregue (ex.: Campanha de Natal no ar)" required style="padding:8px;border:1px solid var(--line);border-radius:8px">
+      <input name="descricao" maxlength="400" placeholder="Uma frase sobre o que muda para a loja (opcional)" style="padding:8px;border:1px solid var(--line);border-radius:8px">
+      <button class="btn pri peq" style="align-self:flex-start">Mostrar no portal</button></form></details>`;
+}
+async function criarPortal(id) { try { await api('portal_criar', { cliente_id: id }); toast('Link criado'); abrirPasta(id); } catch (e) { toast(e.message); } }
+async function registrarMarco(ev, id) { ev.preventDefault(); const f = ev.target; try { await api('portal_marco', { cliente_id: id, titulo: f.titulo.value, descricao: f.descricao.value }); toast('Entrega publicada no portal'); abrirPasta(id); } catch (e) { toast(e.message); } }
+async function ocultarMarco(mid, id) { try { await api('portal_marco_ocultar', { id: mid }); toast('Tirado do portal'); abrirPasta(id); } catch (e) { toast(e.message); } }
 function blocoGrupos(gs) {
   if (!gs.length) return '';
   const n = (v) => v == null ? '—' : Number(v).toLocaleString('pt-BR');
@@ -718,7 +737,7 @@ async function abrirPasta(id) {
   let P = { processos: [], diario: [] };
   try { P = await api('pasta_cliente&id=' + encodeURIComponent(id)); } catch (e) { toast(e.message); }
   const procs = P.processos.length ? P.processos.map((p) => `<div class="proc md">${md(p.conteudo)}<p class="nota" style="margin-top:10px">Atualizado em ${new Date(p.updated_at || Date.now()).toLocaleDateString('pt-BR')}</p></div>`).join('') : '<p class="vazio">Ainda não há fluxo de trabalho escrito para este cliente.</p>';
-  $('#pcCorpo').innerHTML = topo + blocoLinks(c, P.grupos || []) + blocoGrupos(P.grupos || []) + `<h4>Fluxo de trabalho</h4>${procs}
+  $('#pcCorpo').innerHTML = topo + blocoLinks(c, P.grupos || []) + blocoPortal(c, P) + blocoGrupos(P.grupos || []) + `<h4>Fluxo de trabalho</h4>${procs}
     <h4>Tarefas abertas (${ab.length})</h4>${ab.slice(0, 12).map((t) => itemTarefa(t)).join('') || '<p class="vazio">Nada aberto.</p>'}
     <h4>Últimos registros</h4>${P.diario.map((e) => `<div class="it">${esc(e.resumo)}<br><small>${esc(e.dia.split('-').reverse().join('/'))}${e.quem ? ' · ' + esc(e.quem) : ''}</small></div>`).join('') || '<p class="vazio">Sem registros.</p>'}`;
 }
