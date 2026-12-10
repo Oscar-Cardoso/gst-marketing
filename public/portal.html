@@ -58,6 +58,17 @@ svg{display:block;width:100%;height:auto}
 .marcos li:before{content:"";position:absolute;left:5px;top:7px;width:9px;height:9px;border-radius:50%;background:var(--green)}
 .marcos li:after{content:"";position:absolute;left:9px;top:18px;bottom:2px;width:1px;background:var(--line)}
 .marcos li:last-child:after{display:none}
+.pl-etapa{margin:16px 0 0}.pl-etapa h3{font-size:14px;margin:0 0 8px;color:var(--green-d);text-transform:uppercase;letter-spacing:.04em}
+.pl-itens{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.pl-itens li{background:var(--bg);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45}
+.pl-itens b{font-weight:600}.pl-itens p{margin:2px 0 0;color:var(--muted);font-size:13.5px}
+.pl-quem{display:inline-block;margin-top:6px;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:99px;background:#e8eef5;color:#33475b}
+.pl-quem.loja{background:#fff3d1;color:#7a5600}
+.pl-mais{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.pl-mais summary{cursor:pointer;font-weight:600;font-size:14px;padding:6px 0}
+.pl-mais .tw{overflow-x:auto}.pl-mais .tabela{min-width:460px;font-size:13px}.pl-mais .tabela td,.pl-mais .tabela th{padding:7px 8px 7px 0}
+.pl-mais ul{padding-left:18px;margin:8px 0;font-size:13.5px}.pl-mais li{margin:6px 0}
+.pl-ress{color:var(--muted);font-size:12px;margin:14px 0 0}
 .marcos b{display:block;font-size:15px}
 .marcos span{color:var(--muted);font-size:13px}
 .marcos .dia{font-size:12px;color:var(--green-d);font-weight:600}
@@ -113,6 +124,16 @@ footer{max-width:960px;margin:0 auto 32px;padding:0 16px;color:var(--muted);font
       <ul class="marcos" id="marcos"></ul>
     </section>
   </div>
+
+  <section class="card" id="c-plano" hidden>
+    <h2 id="pl-tit">Plano de ação</h2>
+    <p class="sub" id="pl-sub"></p>
+    <p id="pl-intro" style="margin:0;font-size:14.5px;line-height:1.5"></p>
+    <div id="pl-etapas"></div>
+    <details class="pl-mais" id="pl-num"><summary>O que os números mostram</summary><div id="pl-num-c"></div></details>
+    <details class="pl-mais" id="pl-diag"><summary>Diagnóstico</summary><ul id="pl-diag-c"></ul></details>
+    <p class="pl-ress" id="pl-ress"></p>
+  </section>
 
   <section class="card" id="c-atend">
     <h2>Atendimento no WhatsApp da loja</h2>
@@ -283,6 +304,7 @@ footer{max-width:960px;margin:0 auto 32px;padding:0 16px;color:var(--muted);font
 
     // raio-x da loja
     window.__hoje = d.hoje; window.__rx = (d.raio_x && d.raio_x.respostas) || {};
+    try{montarPlano(d.plano_acao)}catch(e){$('c-plano').hidden=true}
     montarRaioX(window.__rx, d.raio_x && d.raio_x.atualizado_em);
 
     // em andamento
@@ -315,6 +337,30 @@ footer{max-width:960px;margin:0 auto 32px;padding:0 16px;color:var(--muted);font
       {id:'nota', l:'De 0 a 10, quanto você recomendaria a GST?', tipo:'number'}]}
   ];
   function rxCampos(){var r=[],M=mesesRx();RX.forEach(function(g){g.q.forEach(function(q){if(q.duo)M.forEach(function(m){r.push(q.id+'_'+m.k)});else r.push(q.id)})});return r}
+  function montarPlano(p){
+    var box=$('c-plano'); if(!p||!p.dados||!p.dados.etapas){box.hidden=true;return}
+    var d=p.dados; box.hidden=false;
+    var mes=p.mes?nomeMes(p.mes+'-01'):'';
+    $('pl-tit').textContent='Plano de ação'+(mes?' de '+mes:'');
+    var f=p.feito_em?String(p.feito_em).slice(0,10).split('-').reverse().join('/'):'';
+    $('pl-sub').textContent='Preparado pela GST'+(p.autor?' ('+p.autor+')':'')+(f?' em '+f:'')+'. Os passos que dependem da loja estão marcados em amarelo.';
+    $('pl-intro').textContent=d.intro||'';
+    $('pl-etapas').innerHTML=(d.etapas||[]).map(function(e){
+      return '<div class="pl-etapa"><h3>'+esc(e.etapa)+'</h3><ul class="pl-itens">'+(e.itens||[]).map(function(it){
+        var q=it.quem?'<span class="pl-quem'+(/loja/i.test(it.quem)?' loja':'')+'">'+esc(it.quem.charAt(0).toUpperCase()+it.quem.slice(1))+'</span>':'';
+        return '<li><b>'+esc(it.titulo)+'</b>'+(it.texto?' '+esc(it.texto):'')+(q?'<br>'+q:'')+'</li>'}).join('')+'</ul></div>'}).join('');
+    var t=d.tabela;
+    if(t&&t.linhas&&t.linhas.length){
+      $('pl-num-c').innerHTML='<div class="tw"><table class="tabela"><tr>'+t.colunas.map(function(c,i){return '<th'+(i?' class="v"':'')+'>'+esc(c)+'</th>'}).join('')+'</tr>'+t.linhas.map(function(l){return '<tr>'+l.map(function(c,i){return '<td'+(i?' class="v"':'')+'>'+(i==1||i==2&&t.colunas.length>3?'<b>':'')+esc(c)+(i==1||i==2&&t.colunas.length>3?'</b>':'')+'</td>'}).join('')+'</tr>'}).join('')+'</table></div>'+(d.notas||[]).map(function(x){return '<p style="font-size:13px;color:var(--muted);margin:10px 0 0">'+esc(x)+'</p>'}).join('');
+      $('pl-num').hidden=false;
+    } else $('pl-num').hidden=true;
+    if(d.diagnostico&&d.diagnostico.length){
+      $('pl-diag-c').innerHTML=d.diagnostico.map(function(x){return '<li><b>'+esc(x.titulo)+'</b> '+esc(x.texto)+'</li>'}).join('');
+      $('pl-diag').hidden=false;
+    } else $('pl-diag').hidden=true;
+    $('pl-ress').textContent=d.ressalva?'Observação: '+d.ressalva:'';
+  }
+
   function montarRaioX(v,quando){
     var h='';
     RX.forEach(function(g){
