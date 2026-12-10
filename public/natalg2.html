@@ -208,8 +208,8 @@
 
       <div class="duas">
         <div>
-          <label class="l" for="cupom">Nº do cupom fiscal</label>
-          <input type="tel" id="cupom" name="cupom" inputmode="numeric" placeholder="Ex.: 123456" maxlength="20" required>
+          <label class="l" for="cupom">Nº da NFC-e <small>(no cupom: “NFC-e nº”)</small></label>
+          <input type="tel" id="cupom" name="cupom" inputmode="numeric" placeholder="Ex.: 000051579" maxlength="20" required>
         </div>
         <div>
           <label class="l" for="valor">Valor da compra</label>
@@ -217,7 +217,7 @@
         </div>
       </div>
 
-      <label class="l">Foto do cupom fiscal <small>(precisa aparecer o número e o valor)</small></label>
+      <label class="l">Foto do cupom fiscal <small>(cupom inteiro, de perto: precisa aparecer o valor, a data e a chave de acesso)</small></label>
       <label class="foto" id="fotoBox">
         <input type="file" id="foto" accept="image/*" capture="environment">
         <span class="ico" id="fotoIco">📷</span>
@@ -357,10 +357,10 @@
     $('fotoTxt').innerHTML='Preparando a foto…';
     var img=new Image(), url=URL.createObjectURL(f);
     img.onload=function(){
-      var max=1100, w=img.naturalWidth, h=img.naturalHeight, k=Math.min(1,max/Math.max(w,h));
+      var max=1600, w=img.naturalWidth, h=img.naturalHeight, k=Math.min(1,max/Math.max(w,h));
       var cv=document.createElement('canvas');cv.width=Math.round(w*k);cv.height=Math.round(h*k);
       cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
-      fotoData=cv.toDataURL('image/jpeg',0.6);URL.revokeObjectURL(url);
+      fotoData=cv.toDataURL('image/jpeg',0.72);URL.revokeObjectURL(url);
       $('fotoIco').innerHTML='<img alt="" src="'+fotoData+'">';
       $('fotoTxt').innerHTML='Foto anexada ✓<small>Toque para trocar a foto</small>';
       $('fotoBox').classList.remove('inval');
@@ -388,11 +388,11 @@
     if(wa.length<10||wa.length>11)return erro('Confira o WhatsApp com DDD.',$('whatsapp'));
     if(!cpfOk(cpf))return erro('CPF inválido. Confira os números.',$('cpf'));
     if(!lojaEl)return erro('Escolha a loja G2 onde você comprou.',$('lojas'));
-    if(cupom.length<3)return erro('Digite o número do cupom fiscal.',$('cupom'));
+    if(cupom.length<3)return erro('Digite o número da NFC-e (no cupom, procure “NFC-e nº”).',$('cupom'));
     if(!(valor>=150))return erro('A promoção vale para compras a partir de R$ 150,00.',$('valor'));
     if(!fotoData)return erro('Tire a foto do cupom fiscal.',$('fotoBox'));
     if(!$('aceite').checked)return erro('Para participar, aceite o regulamento.',$('aceite'));
-    var btn=$('btn');btn.disabled=true;btn.textContent='CADASTRANDO…';new Image().src='/img/natalg2/moldura.webp';
+    var btn=$('btn');btn.disabled=true;btn.textContent='CONFERINDO SEU CUPOM…';new Image().src='/img/natalg2/moldura.webp';
     fetch('/api/sorteio-g2',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
       nome:nome,whatsapp:wa,cpf:cpf,cupom:cupom,valor:valor.toFixed(2),loja:lojaEl.value,foto:fotoData,
       aceite_regulamento:true,aceite_ofertas:$('ofertas').checked,site:$('site').value,teste:teste

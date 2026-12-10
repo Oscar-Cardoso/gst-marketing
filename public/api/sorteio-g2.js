@@ -47,6 +47,41 @@ function primeiroNome(n) {
   return p.charAt(0).toUpperCase() + p.slice(1).toLowerCase();
 }
 
+
+// Chave de acesso da NFC-e (44 dígitos): o último dígito confere os outros (módulo 11).
+// Se a chave lida confere, dela saem CNPJ, série, número e mês da nota sem depender da leitura do resto.
+function chaveValida(c) {
+  if (!/^\d{44}$/.test(c)) return false;
+  let s = 0, p = 2;
+  for (let i = 42; i >= 0; i--) { s += Number(c[i]) * p; p = p === 9 ? 2 : p + 1; }
+  const dv = 11 - (s % 11);
+  return (dv >= 10 ? 0 : dv) === Number(c[43]);
+}
+
+// Lê a foto do cupom com a OpenAI (visão): valor, chave, número da NFC-e, data e CNPJ.
+async function lerCupom(dataUrl) {
+  if (!process.env.OPENAI_API_KEY) throw new Error('sem OPENAI_API_KEY');
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), 25000);
+  try {
+    const r = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST', signal: ctl.signal,
+      headers: { Authorization: 'Bearer ' + process.env.OPENAI_API_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: process.env.OPENAI_CUPOM_MODELO || 'gpt-4.1-mini', temperature: 0, response_format: { type: 'json_object' },
+        messages: [{ role: 'user', content: [
+          { type: 'text', text: 'Esta foto deveria ser um cupom fiscal (NFC-e, DANFE NFC-e) de um supermercado brasileiro. Responda só JSON: {"e_cupom_fiscal": true/false, "valor_total": número em reais do campo "Valor a Pagar" ou "Valor total" (ex.: 187.40) ou null se não der para ler com certeza, "chave_acesso": os 44 dígitos da chave de acesso só com números ou null, "numero_nfce": o número após "NFC-e nº" só com números ou null, "data_emissao": "AAAA-MM-DD" da data de emissão ou null, "cnpj": CNPJ do emitente (topo do cupom) só números ou null}. Copie exatamente o que está impresso. Se algum campo estiver ilegível, cortado ou borrado, use null. Não invente nem deduza.' },
+          { type: 'image_url', image_url: { url: dataUrl, detail: 'high' } }] }] }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error('visão ' + r.status);
+    return JSON.parse(j.choices[0].message.content);
+  } finally { clearTimeout(t); }
+}
+
+const diaSP = (ms) => new Date(ms).toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
+const br = (iso) => iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4);
+const reais = (v) => 'R$ ' + v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if (!CHAVE()) return res.status(503).json({ ok: false, erro: 'Cadastro indisponível no momento.' });
@@ -110,14 +145,59 @@ module.exports = async (req, res) => {
       if (rec.length >= 15) return res.status(429).json({ ok: false, erro: 'Muitos cadastros seguidos. Tente de novo mais tarde.' });
     }
 
+    // Confere a foto do cupom antes de gerar o número da sorte
+    const ia = { ia_status: 'ok', ia_obs: null, ia_valor: null, ia_data: null, ia_cnpj: null, chave_nfce: null };
+    const obs = [];
+    const recusa = async (motivo, msg) => {
+      await sb('g2_sorteio_recusas', { method: 'POST', body: { loja: d.loja, cupom: d.cupom, valor_digitado: d.valor, ia_valor: ia.ia_valor, ia_data: ia.ia_data, ia_cnpj: ia.ia_cnpj, chave_nfce: ia.chave_nfce, motivo, teste } }).catch(() => {});
+      return erro(msg);
+    };
+    let lido = null;
+    try { lido = await lerCupom(foto); } catch (e) { ia.ia_status = 'revisar'; obs.push('leitura falhou: ' + String(e.message || e).slice(0, 80)); }
+    if (lido) {
+      if (lido.e_cupom_fiscal === false) return recusa('não é cupom', 'A foto não parece um cupom fiscal. Fotografe o cupom inteiro, de perto e com boa luz.');
+      const chave = dig(lido.chave_acesso);
+      if (chaveValida(chave)) {
+        ia.chave_nfce = chave;
+        ia.ia_cnpj = chave.slice(6, 20);
+        const numero = chave.slice(25, 34).replace(/^0+(?=\d)/, '');
+        if (numero !== d.cupom) obs.push('nº digitado ' + d.cupom + ', nº da nota ' + numero);
+        d.cupom = numero;
+      } else {
+        ia.ia_cnpj = dig(lido.cnpj).length === 14 ? dig(lido.cnpj) : null;
+        const numero = dig(lido.numero_nfce).replace(/^0+(?=\d)/, '');
+        if (numero && numero !== d.cupom) { obs.push('nº digitado ' + d.cupom + ', nº lido ' + numero); ia.ia_status = 'revisar'; }
+        obs.push('chave de acesso não lida');
+      }
+      if (/^\d{4}-\d{2}-\d{2}$/.test(String(lido.data_emissao || ''))) ia.ia_data = lido.data_emissao;
+
+      const v = Number(lido.valor_total);
+      if (!isFinite(v) || v <= 0) return recusa('valor ilegível', 'Não conseguimos ler o valor na foto. Tire outra foto do cupom inteiro, de perto e com boa luz, mostrando o "Valor a Pagar".');
+      ia.ia_valor = Math.round(v * 100) / 100;
+      if (ia.ia_valor < 150) return recusa('abaixo de 150', `Este cupom é de ${reais(ia.ia_valor)}. A promoção vale para compras a partir de R$ 150,00 em um único cupom.`);
+      if (Math.abs(ia.ia_valor - d.valor) >= 0.01) obs.push('valor digitado ' + d.valor.toFixed(2));
+      d.valor = ia.ia_valor;
+
+      if (ia.ia_cnpj && !(cfg.cnpjs_raiz || ['23459215']).includes(ia.ia_cnpj.slice(0, 8))) {
+        if (cfg.bloquear_cnpj) return recusa('cnpj de fora', 'Este cupom não é de uma loja G2. Cadastre um cupom de compra feita na G2.');
+        ia.ia_status = 'revisar'; obs.push('CNPJ fora da lista: ' + ia.ia_cnpj);
+      }
+      if (!teste && ia.ia_data) {
+        const ini = diaSP(inicio), fimD = diaSP(fim);
+        if (ia.ia_data < ini || ia.ia_data > fimD) return recusa('fora do período', `Este cupom é de ${br(ia.ia_data)}. Valem compras de ${br(ini).slice(0, 5)} a ${br(fimD)}.`);
+      }
+      if (!ia.ia_data) { ia.ia_status = 'revisar'; obs.push('data não lida'); }
+    }
+    ia.ia_obs = obs.join('; ') || null;
+
     let novo;
     try {
       [novo] = await sb('g2_sorteio_natal', {
         method: 'POST', prefer: 'return=representation',
-        body: { ...d, aceite_regulamento: true, aceite_ofertas: b.aceite_ofertas === true, origem_ip, teste },
+        body: { ...d, ...ia, aceite_regulamento: true, aceite_ofertas: b.aceite_ofertas === true, origem_ip, teste },
       });
     } catch (e) {
-      if (e.status === 409) return erro(`Este cupom da loja ${d.loja} já foi cadastrado.`);
+      if (e.status === 409) return recusa('repetido', 'Este cupom já foi cadastrado na promoção.');
       throw e;
     }
 
