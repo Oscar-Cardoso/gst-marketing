@@ -74,6 +74,8 @@ footer{max-width:960px;margin:0 auto 32px;padding:0 16px;color:var(--muted);font
 .abas{display:inline-flex;background:var(--bg);border-radius:11px;padding:3px;gap:3px}
 .abas button{border:0;background:none;font:600 13px Inter,sans-serif;color:var(--muted);padding:7px 12px;border-radius:9px;cursor:pointer}
 .abas button.on{background:var(--card);color:var(--fg);box-shadow:var(--sombra)}
+.filtro{display:flex;align-items:center;gap:8px;font:600 13px Inter,sans-serif;color:var(--muted)}
+.filtro select{font:600 14px Inter,sans-serif;color:var(--fg);background:var(--card);border:1px solid var(--linha,rgba(127,127,127,.3));border-radius:10px;padding:8px 32px 8px 12px;cursor:pointer;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 16px) 55%,calc(100% - 11px) 55%;background-size:5px 5px;background-repeat:no-repeat;max-width:100%}
 @media(min-width:720px){.mini.ads-k{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .ads-k small.var.sobe{color:var(--green-d)}.ads-k small.var.desce{color:var(--red)}
 .ads-k small.var{display:block;font-size:11.5px;margin-top:2px}
@@ -117,7 +119,7 @@ footer{max-width:960px;margin:0 auto 32px;padding:0 16px;color:var(--muted);font
   <section class="card" id="c-ads" hidden>
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
       <div><h2>Anúncios no Facebook e Instagram</h2><p class="sub" id="ads-sub"></p></div>
-      <div class="abas" id="ads-abas"></div>
+      <div id="ads-abas"></div>
     </div>
     <div class="mini ads-k" id="ads-kpis"></div>
     <div class="grade dois">
@@ -275,13 +277,15 @@ footer{max-width:960px;margin:0 auto 32px;padding:0 16px;color:var(--muted);font
 
     // anúncios em detalhe (espelho do dashboard)
     var ad = d.anuncios_detalhe||{}, adPer = [];
-    if(ad.mes_atual) adPer.push(['mes_atual', 'Este mês', ad.mes_atual]);
-    if(ad.mes_anterior) adPer.push(['mes_anterior', cap(ad.mes_anterior.periodo.rotulo), ad.mes_anterior]);
+    var nomesP={ultimos_7:'Últimos 7 dias',ultimos_30:'Últimos 30 dias',mes_atual:'Este mês'};
+    if(ad.periodos&&ad.periodos.length){ad.periodos.forEach(function(p){var m=/^(\d{4})-(\d{2})$/.exec(p.id);adPer.push([p.id, nomesP[p.id]||(m?cap(new Date(+m[1],+m[2]-1,15).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})):p.id), p])})}
+    else{if(ad.mes_atual) adPer.push(['mes_atual','Este mês',ad.mes_atual]); if(ad.mes_anterior) adPer.push(['mes_anterior',cap(ad.mes_anterior.periodo.rotulo),ad.mes_anterior]);}
     if(adPer.length){
       $('c-ads').hidden=false; $('c-anun').hidden=true;
-      $('ads-abas').innerHTML = adPer.length>1? adPer.map(function(p,i){return '<button data-p="'+i+'"'+(i?'':' class="on"')+'>'+esc(p[1])+'</button>'}).join('') : '';
-      window.__ads = adPer; mostrarAds(0);
-      $('ads-abas').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;[].forEach.call(this.children,function(x){x.className=''});b.className='on';mostrarAds(+b.dataset.p)});
+      var ini=0; adPer.forEach(function(p,i){if(p[0]==='mes_atual')ini=i});
+      $('ads-abas').innerHTML = adPer.length>1? '<label class="filtro"><span>Período</span><select id="ads-per">'+adPer.map(function(p,i){return '<option value="'+i+'"'+(i===ini?' selected':'')+'>'+esc(p[1])+'</option>'}).join('')+'</select></label>' : '';
+      window.__ads = adPer; mostrarAds(ini);
+      if($('ads-per')) $('ads-per').addEventListener('change',function(){mostrarAds(+this.value)});
     }
 
     // análise da semana
