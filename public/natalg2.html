@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Natal Premiado G2 · Cadastre seu cupom</title>
+<meta name="description" content="Compras a partir de R$ 150 em qualquer loja G2 Especialista em Bebidas valem participação no sorteio do Natal Premiado. Cadastre seu cupom fiscal.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#5c0a0c">
+<meta property="og:title" content="Natal Premiado G2">
+<meta property="og:description" content="Cadastre seu cupom e concorra a uma viagem para Búzios, scooters elétricas, PS5 e muito mais.">
+<meta property="og:image" content="https://agenciagst.com.br/img/natalg2-hero.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --vinho:#5c0a0c; --vinho2:#7d1114; --verm:#b3171c; --ouro:#f2c14e; --ouro2:#c98a17;
+    --verde:#1e6b34; --creme:#fffaf0; --tinta:#2b1a12; --cinza:#6d5a4f; --linha:#ead9c0; --erro:#b3171c;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;font-family:Poppins,system-ui,sans-serif;color:var(--tinta);
+    background:radial-gradient(120% 60% at 50% 0%, #8e1518 0%, var(--vinho) 55%, #3f0608 100%) fixed;background-color:var(--vinho);min-height:100vh}
+  .wrap{max-width:560px;margin:0 auto;position:relative}
+  .hero{display:block;width:100%;height:auto;-webkit-mask-image:linear-gradient(#000 94%,transparent);mask-image:linear-gradient(#000 94%,transparent)}
+  .card{position:relative;margin:4px 16px 0;background:var(--creme);border-radius:22px;padding:22px 18px 20px;
+    box-shadow:0 0 0 3px var(--ouro),0 0 0 6px rgba(242,193,78,.25),0 18px 40px rgba(0,0,0,.45)}
+  .card h1{margin:0;text-align:center;font-size:22px;line-height:1.2;font-weight:800;color:var(--verm)}
+  .card .sub{margin:6px 0 16px;text-align:center;font-size:14px;color:var(--cinza)}
+  .sub b{color:var(--verde)}
+  .aviso{display:none;margin:0 0 14px;padding:12px 14px;border-radius:12px;background:#fff1cc;border:1px solid var(--ouro);font-size:14px;text-align:center}
+  label.l{display:block;font-size:13px;font-weight:600;margin:14px 0 6px}
+  label.l small{font-weight:400;color:var(--cinza)}
+  input[type=text],input[type=tel],input[type=email]{width:100%;font:inherit;font-size:16px;padding:13px 14px;border:1.5px solid var(--linha);border-radius:12px;background:#fff;color:var(--tinta);outline:none;transition:border-color .15s}
+  input:focus{border-color:var(--ouro2);box-shadow:0 0 0 3px rgba(242,193,78,.3)}
+  .inval{border-color:var(--erro)!important}
+  .duas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .duas label.l{margin-top:14px}
+  .lojas{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .lojas input{position:absolute;opacity:0;pointer-events:none}
+  .lojas label{display:flex;align-items:center;justify-content:center;min-height:46px;padding:8px;border:1.5px solid var(--linha);border-radius:12px;background:#fff;font-size:14px;font-weight:600;text-align:center;cursor:pointer;transition:all .15s;user-select:none}
+  .lojas input:checked+label{background:var(--verm);border-color:var(--verm);color:#fff;box-shadow:0 4px 12px rgba(179,23,28,.35)}
+  .lojas input:focus-visible+label{outline:3px solid var(--ouro)}
+  .foto{position:relative;display:flex;align-items:center;gap:12px;padding:12px;border:1.5px dashed var(--ouro2);border-radius:12px;background:#fffdf6;cursor:pointer}
+  .foto input{position:absolute;inset:0;opacity:0;cursor:pointer}
+  .foto .ico{flex:none;width:46px;height:46px;border-radius:10px;background:var(--ouro);display:grid;place-items:center;font-size:22px;overflow:hidden}
+  .foto .ico img{width:100%;height:100%;object-fit:cover}
+  .foto .t{font-size:14px;font-weight:600}
+  .foto .t small{display:block;font-weight:400;color:var(--cinza);font-size:12px}
+  .check{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:13px;line-height:1.4;cursor:pointer}
+  .check input{flex:none;width:20px;height:20px;margin:1px 0 0;accent-color:var(--verde)}
+  .check a{color:var(--verm);font-weight:600}
+  .isca{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  .btn{display:block;width:100%;margin-top:18px;padding:16px;border:0;border-radius:14px;font:inherit;font-size:18px;font-weight:800;letter-spacing:.5px;color:var(--vinho);
+    background:linear-gradient(180deg,#ffe08a 0%,var(--ouro) 45%,var(--ouro2) 100%);box-shadow:0 6px 0 #8a5a0c,0 10px 20px rgba(0,0,0,.25);cursor:pointer;transition:transform .08s,box-shadow .08s}
+  .btn:active{transform:translateY(4px);box-shadow:0 2px 0 #8a5a0c}
+  .btn[disabled]{opacity:.6;cursor:default}
+  .msg{display:none;margin-top:12px;padding:10px 12px;border-radius:10px;background:#fde8e8;color:var(--erro);font-size:14px;font-weight:600;text-align:center}
+  .ok{display:none;text-align:center;padding:6px 0}
+  .ok .estrela{font-size:44px;line-height:1}
+  .ok h2{margin:6px 0 4px;font-size:24px;font-weight:800;color:var(--verde)}
+  .ok p{margin:4px 0;font-size:15px}
+  .num{margin:14px auto 6px;display:inline-block;padding:10px 22px;border-radius:14px;background:var(--vinho);color:var(--ouro);font-size:30px;font-weight:800;letter-spacing:3px;box-shadow:inset 0 0 0 2px var(--ouro)}
+  .ok .todos{font-size:13px;color:var(--cinza)}
+  .ok .btn{font-size:16px}
+  .premios{display:block;width:100%;height:auto;margin-top:26px}
+  .reg{margin:6px 16px 0;background:#fff;border-radius:18px;padding:20px 18px;font-size:13px;line-height:1.55}
+  .reg h2{margin:0 0 10px;text-align:center;color:var(--verde);font-size:20px;font-weight:800;letter-spacing:.5px}
+  .reg ul{margin:0;padding-left:18px}
+  .reg li{margin:4px 0}
+  .reg .lgpd{margin-top:12px;padding-top:12px;border-top:1px solid var(--linha);color:var(--cinza);font-size:12px}
+  footer{padding:22px 16px calc(28px + env(safe-area-inset-bottom));text-align:center;color:#f5d9a8;font-size:12px;opacity:.85}
+  @media (min-width:600px){.card{padding:28px 26px 24px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <img class="hero" src="/img/natalg2-hero.jpg" alt="Natal Premiado G2 Especialista em Bebidas" width="1080" height="532">
+
+  <section class="card" id="card">
+    <form id="f" novalidate>
+      <h1>Cadastre seu cupom e concorra! 🎄</h1>
+      <p class="sub">Compras a partir de <b>R$ 150,00</b> em qualquer loja G2. Cada cupom é um número da sorte.</p>
+      <div class="aviso" id="aviso"></div>
+
+      <label class="l" for="nome">Nome completo</label>
+      <input type="text" id="nome" name="nome" autocomplete="name" placeholder="Seu nome e sobrenome" maxlength="120" required>
+
+      <div class="duas">
+        <div>
+          <label class="l" for="whatsapp">WhatsApp</label>
+          <input type="tel" id="whatsapp" name="whatsapp" autocomplete="tel-national" inputmode="numeric" placeholder="DDD + número" maxlength="16" required>
+        </div>
+        <div>
+          <label class="l" for="cpf">CPF</label>
+          <input type="tel" id="cpf" name="cpf" inputmode="numeric" placeholder="000.000.000-00" maxlength="14" required>
+        </div>
+      </div>
+
+      <label class="l">Em qual loja G2 você comprou?</label>
+      <div class="lojas" id="lojas"></div>
+
+      <div class="duas">
+        <div>
+          <label class="l" for="cupom">Nº do cupom fiscal</label>
+          <input type="tel" id="cupom" name="cupom" inputmode="numeric" placeholder="Ex.: 123456" maxlength="20" required>
+        </div>
+        <div>
+          <label class="l" for="valor">Valor da compra</label>
+          <input type="tel" id="valor" name="valor" inputmode="numeric" placeholder="R$ 150,00" maxlength="14" required>
+        </div>
+      </div>
+
+      <label class="l">Foto do cupom fiscal <small>(precisa aparecer o número e o valor)</small></label>
+      <label class="foto" id="fotoBox">
+        <input type="file" id="foto" accept="image/*" capture="environment">
+        <span class="ico" id="fotoIco">📷</span>
+        <span class="t" id="fotoTxt">Tirar foto do cupom<small>Toque aqui para abrir a câmera</small></span>
+      </label>
+
+      <label class="check"><input type="checkbox" id="aceite"> <span>Li e aceito o <a href="#regulamento">regulamento</a> e autorizo a G2 a usar meus dados para esta promoção.</span></label>
+      <label class="check"><input type="checkbox" id="ofertas"> <span>Quero receber as ofertas da G2 no meu WhatsApp.</span></label>
+
+      <div class="isca" aria-hidden="true"><label>Site <input type="text" id="site" tabindex="-1" autocomplete="off"></label></div>
+
+      <button class="btn" id="btn" type="submit">CADASTRAR CUPOM</button>
+      <div class="msg" id="msg" role="alert"></div>
+    </form>
+
+    <div class="ok" id="ok" aria-live="polite">
+      <div class="estrela">🎉</div>
+      <h2>Cupom cadastrado!</h2>
+      <p id="okNome">Boa sorte!</p>
+      <div class="num" id="okNum">00000</div>
+      <p class="todos" id="okTodos"></p>
+      <p>Guarde o seu cupom fiscal: o ganhador precisa apresentá-lo na retirada do prêmio.</p>
+      <button class="btn" id="outro" type="button">CADASTRAR OUTRO CUPOM</button>
+    </div>
+  </section>
+
+  <img class="premios" src="/img/natalg2-premios.jpg" alt="Prêmios: viagem para Búzios com acompanhante, scooters elétricas, PlayStation 5, air fryers, carrinhos de rolimã e secador Taiff" width="1080" height="688" loading="lazy">
+
+  <section class="reg" id="regulamento">
+    <h2>REGULAMENTO DA PROMOÇÃO</h2>
+    <ul>
+      <li>Nas compras acima de R$ 150,00 você pode cadastrar o seu cupom fiscal no QR code da promoção e concorrer.</li>
+      <li>Encontre o QR code no banner na entrada ou nos caixas e participe. Serão sorteados: 01 viagem com acompanhante para Búzios com tudo pago; 06 scooters elétricas (uma por loja); 05 carrinhos de rolimã; 02 PlayStation 5; 04 air fryers; e 01 secador Taiff.</li>
+      <li>Período da promoção: início 14 de dezembro de 2026, término 05 de janeiro de 2027.</li>
+      <li>O sorteio será realizado no dia 09 de janeiro de 2027.</li>
+      <li>Promoção válida para todas as unidades do G2 Especialista em Bebidas.</li>
+      <li>Os contemplados poderão autorizar, mediante consentimento específico e por escrito, a utilização de sua imagem e voz para divulgação institucional da promoção em nossas redes sociais, respeitados os direitos de personalidade e a legislação aplicável.</li>
+      <li>O prêmio não poderá ser convertido em dinheiro, substituído por outro produto ou serviço por solicitação do ganhador, nem transferido a terceiros.</li>
+      <li>A retirada deverá seguir os procedimentos de identificação definidos no regulamento, com apresentação do cupom fiscal cadastrado.</li>
+      <li>Os prêmios não poderão ser trocados por dinheiro ou por outros produtos, ressalvados os direitos assegurados pela legislação vigente.</li>
+    </ul>
+    <p class="lgpd">Seus dados (nome, WhatsApp, CPF e cupom) são usados pela G2 Especialista em Bebidas para validar a participação e contatar os ganhadores, conforme a LGPD. O envio de ofertas no WhatsApp só acontece se você marcar essa opção, e você pode pedir para sair a qualquer momento.</p>
+  </section>
+
+  <footer>G2 Especialista em Bebidas · Promoção válida em todas as unidades</footer>
+</div>
+
+<script>
+(function(){
+  var LOJAS=['Santo André','Diadema','Penha','Zona Norte','São Mateus','Sapopemba'];
+  var $=function(id){return document.getElementById(id)};
+  var params=new URLSearchParams(location.search);
+  var teste=params.get('teste')||'';
+  var fotoData='';
+
+  var box=$('lojas');
+  LOJAS.forEach(function(l,i){
+    var id='lj'+i, inp=document.createElement('input'), lb=document.createElement('label');
+    inp.type='radio';inp.name='loja';inp.id=id;inp.value=l;lb.htmlFor=id;lb.textContent=l;
+    box.appendChild(inp);box.appendChild(lb);
+  });
+  var lojaUrl=params.get('loja');
+  if(lojaUrl){LOJAS.forEach(function(l,i){if(l.normalize('NFD').replace(/[^\w]/g,'').toLowerCase()===lojaUrl.normalize('NFD').replace(/[^\w]/g,'').toLowerCase())$('lj'+i).checked=true;});}
+
+  function dig(v){return (v||'').replace(/\D/g,'')}
+  function mask(el,fn){el.addEventListener('input',function(){el.value=fn(dig(el.value));el.classList.remove('inval')})}
+  mask($('whatsapp'),function(d){d=d.slice(0,11);if(d.length<=2)return d.length?'('+d:'';if(d.length<=6)return '('+d.slice(0,2)+') '+d.slice(2);if(d.length<=10)return '('+d.slice(0,2)+') '+d.slice(2,6)+'-'+d.slice(6);return '('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7)});
+  mask($('cpf'),function(d){d=d.slice(0,11);return d.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})\.(\d{3})(\d)/,'$1.$2.$3').replace(/\.(\d{3})(\d{1,2})$/,'.$1-$2')});
+  mask($('cupom'),function(d){return d.slice(0,20)});
+  mask($('valor'),function(d){d=d.replace(/^0+/,'').slice(0,8);if(!d)return '';while(d.length<3)d='0'+d;var r=d.slice(0,-2),c=d.slice(-2);r=r.replace(/\B(?=(\d{3})+(?!\d))/g,'.');return 'R$ '+r+','+c});
+  $('nome').addEventListener('input',function(){this.classList.remove('inval')});
+
+  function cpfOk(c){if(c.length!==11||/^(\d)\1{10}$/.test(c))return false;for(var n=9;n<=10;n++){var s=0;for(var i=0;i<n;i++)s+=+c[i]*(n+1-i);if(((s*10)%11)%10!==+c[n])return false}return true}
+
+  $('foto').addEventListener('change',function(){
+    var f=this.files&&this.files[0]; if(!f)return;
+    $('fotoTxt').innerHTML='Preparando a foto…';
+    var img=new Image(), url=URL.createObjectURL(f);
+    img.onload=function(){
+      var max=1400, w=img.naturalWidth, h=img.naturalHeight, k=Math.min(1,max/Math.max(w,h));
+      var cv=document.createElement('canvas');cv.width=Math.round(w*k);cv.height=Math.round(h*k);
+      cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+      fotoData=cv.toDataURL('image/jpeg',0.72);URL.revokeObjectURL(url);
+      $('fotoIco').innerHTML='<img alt="" src="'+fotoData+'">';
+      $('fotoTxt').innerHTML='Foto anexada ✓<small>Toque para trocar a foto</small>';
+      $('fotoBox').classList.remove('inval');
+    };
+    img.onerror=function(){$('fotoTxt').innerHTML='Não abriu essa foto<small>Tente tirar outra foto</small>';fotoData=''};
+    img.src=url;
+  });
+
+  function erro(m,el){var b=$('msg');b.textContent=m;b.style.display='block';if(el){el.classList.add('inval');el.scrollIntoView({behavior:'smooth',block:'center'});if(el.focus&&el.tagName==='INPUT'&&el.type!=='file')el.focus({preventScroll:true})}}
+
+  fetch('/api/sorteio-g2').then(function(r){return r.json()}).then(function(s){
+    if(!s||s.aberto||teste)return;
+    var a=$('aviso');a.style.display='block';
+    var antes=Date.now()<Date.parse(s.inicio);
+    a.innerHTML=antes?'🎁 Os cadastros começam no dia <b>14/12</b>. Compre a partir de R$ 150 e guarde seu cupom!':'A promoção foi encerrada. Obrigado por participar!';
+    $('btn').disabled=true;
+  }).catch(function(){});
+
+  $('f').addEventListener('submit',function(ev){
+    ev.preventDefault(); $('msg').style.display='none';
+    var nome=$('nome').value.trim().replace(/\s+/g,' '), wa=dig($('whatsapp').value), cpf=dig($('cpf').value),
+        cupom=dig($('cupom').value), valorTxt=$('valor').value, valor=Number(dig(valorTxt))/100,
+        lojaEl=document.querySelector('input[name=loja]:checked');
+    if(nome.split(' ').length<2||nome.length<5)return erro('Digite seu nome completo.',$('nome'));
+    if(wa.length<10||wa.length>11)return erro('Confira o WhatsApp com DDD.',$('whatsapp'));
+    if(!cpfOk(cpf))return erro('CPF inválido. Confira os números.',$('cpf'));
+    if(!lojaEl)return erro('Escolha a loja G2 onde você comprou.',$('lojas'));
+    if(cupom.length<3)return erro('Digite o número do cupom fiscal.',$('cupom'));
+    if(!(valor>=150))return erro('A promoção vale para compras a partir de R$ 150,00.',$('valor'));
+    if(!fotoData)return erro('Tire a foto do cupom fiscal.',$('fotoBox'));
+    if(!$('aceite').checked)return erro('Para participar, aceite o regulamento.',$('aceite'));
+    var btn=$('btn');btn.disabled=true;btn.textContent='CADASTRANDO…';
+    fetch('/api/sorteio-g2',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      nome:nome,whatsapp:wa,cpf:cpf,cupom:cupom,valor:valor.toFixed(2),loja:lojaEl.value,foto:fotoData,
+      aceite_regulamento:true,aceite_ofertas:$('ofertas').checked,site:$('site').value,teste:teste
+    })}).then(function(r){return r.json().catch(function(){return {ok:false}})}).then(function(j){
+      btn.disabled=false;btn.textContent='CADASTRAR CUPOM';
+      if(!j||!j.ok)return erro((j&&j.erro)||'Não conseguimos cadastrar agora. Tente de novo.');
+      $('f').style.display='none';$('ok').style.display='block';
+      $('okNome').textContent='Boa sorte, '+(j.nome||'')+'! Seu cupom da loja '+j.loja+' já está concorrendo.';
+      $('okNum').textContent=j.numero_sorte;
+      $('okTodos').textContent=j.numeros&&j.numeros.length>1?'Seus números da sorte: '+j.numeros.join(', '):'Este é o seu número da sorte.';
+      $('card').scrollIntoView({behavior:'smooth',block:'start'});
+    }).catch(function(){btn.disabled=false;btn.textContent='CADASTRAR CUPOM';erro('Sem conexão. Confira a internet e tente de novo.')});
+  });
+
+  $('outro').addEventListener('click',function(){
+    $('cupom').value='';$('valor').value='';fotoData='';$('foto').value='';
+    $('fotoIco').textContent='📷';$('fotoTxt').innerHTML='Tirar foto do cupom<small>Toque aqui para abrir a câmera</small>';
+    $('ok').style.display='none';$('f').style.display='block';$('cupom').focus();
+  });
+})();
+</script>
+</body>
+</html>
