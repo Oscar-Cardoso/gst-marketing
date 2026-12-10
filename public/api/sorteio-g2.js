@@ -187,6 +187,9 @@ module.exports = async (req, res) => {
       if (!ia.ia_data) { ia.ia_status = 'revisar'; obs.push('data não lida'); }
     }
     ia.ia_obs = obs.join('; ') || null;
+    // Mesmo número de NFC-e com o mesmo valor em qualquer loja = mesmo cupom (pega a foto sem chave legível cadastrada em outra loja)
+    const igual = await sb(`g2_sorteio_natal?select=id&cupom=eq.${d.cupom}&valor=eq.${d.valor.toFixed(2)}&teste=eq.${teste}&limit=1`);
+    if (igual.length) return recusa('repetido', 'Este cupom já foi cadastrado na promoção.');
 
     let novo;
     try {
