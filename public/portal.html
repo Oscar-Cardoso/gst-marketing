@@ -69,7 +69,7 @@ footer{max-width:960px;margin:0 auto 32px;padding:0 16px;color:var(--muted);font
 .rx-grupo{margin:18px 0 0}.rx-grupo h3{font-size:15px;margin:0 0 2px}.rx-grupo .nota{color:var(--muted);font-size:12px;margin:0 0 8px}
 .rx-q{margin:12px 0}.rx-q label{display:block;font-size:14px;font-weight:600;margin-bottom:5px}.rx-q small{display:block;color:var(--muted);font-weight:400;font-size:12px}
 .rx-q input,.rx-q textarea{width:100%;font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fbfcfd;color:var(--fg)}
-.rx-q textarea{min-height:70px;resize:vertical}.rx-trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.rx-trio span{font-size:11px;color:var(--muted)}
+.rx-q textarea{min-height:70px;resize:vertical}.rx-trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.rx-duo{grid-template-columns:repeat(2,minmax(0,1fr))}.rx-trio span{font-size:11px;color:var(--muted)}
 .rx-rodape{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;position:sticky;bottom:0;background:var(--card);padding:10px 0}
 .rx-ok{color:var(--green-d);font-size:13px;font-weight:600}.rx-err{color:var(--red);font-size:13px;font-weight:600}
 .rx-prog{height:8px;background:var(--bg);border-radius:99px;overflow:hidden;margin:6px 0 0}.rx-prog i{display:block;height:100%;background:var(--green)}
@@ -167,7 +167,7 @@ footer{max-width:960px;margin:0 auto 32px;padding:0 16px;color:var(--muted);font
 
   <section class="card" id="c-rx">
     <h2>Raio-X da sua loja</h2>
-    <p class="sub" id="rx-sub">Responda com calma (pode ser aos poucos, tudo fica salvo). Com esses dados a GST monta o plano de ação da sua loja e mede o resultado mês a mês.</p>
+    <p class="sub" id="rx-sub">São só 10 perguntas, uns 3 minutos. Pode responder aos poucos: tudo fica salvo. Com isso a GST mede o resultado da sua loja mês a mês.</p>
     <div class="rx-prog"><i id="rx-barra" style="width:0"></i></div>
     <form id="rx-form" novalidate></form>
     <div class="rx-rodape"><button class="btn" id="rx-salvar" type="button" style="border:0;cursor:pointer">Salvar respostas</button><span id="rx-msg"></span></div>
@@ -282,7 +282,7 @@ footer{max-width:960px;margin:0 auto 32px;padding:0 16px;color:var(--muted);font
     }
 
     // raio-x da loja
-    window.__rx = (d.raio_x && d.raio_x.respostas) || {};
+    window.__hoje = d.hoje; window.__rx = (d.raio_x && d.raio_x.respostas) || {};
     montarRaioX(window.__rx, d.raio_x && d.raio_x.atualizado_em);
 
     // em andamento
@@ -296,50 +296,32 @@ footer{max-width:960px;margin:0 auto 32px;padding:0 16px;color:var(--muted);font
     $('carregando').hidden=true; $('app').hidden=false;
     desenhar(); var tm; window.addEventListener('resize',function(){clearTimeout(tm);tm=setTimeout(desenhar,150)});
   }
-  var MESES = (function(){var r=[],h=new Date();for(var i=3;i>=1;i--){var x=new Date(h.getFullYear(),h.getMonth()-i,1);r.push(x.toLocaleDateString('pt-BR',{month:'short'}).replace('.',''))}return r})();
+  // Raio-X enxuto (80/20). Os números ficam guardados por mês (ex.: cupons_2026_11), então o histórico cresce sozinho.
+  function mesesRx(){var h=new Date((window.__hoje||new Date().toISOString().slice(0,10))+'T12:00:00'),r=[];[1,0].forEach(function(i){var x=new Date(h.getFullYear(),h.getMonth()-i,1);r.push({k:x.getFullYear()+'_'+String(x.getMonth()+1).padStart(2,'0'),nome:cap(x.toLocaleDateString('pt-BR',{month:'long'}))+(i===0?' (até agora)':'')})});return r}
   var RX = [
-    {t:'Números da loja', n:'Os últimos 3 meses. Pode ser aproximado: o importante é termos a base para comparar.', q:[
-      {id:'cupons', l:'Quantidade de cupons (vendas) por mês', trio:true},
-      {id:'ticket', l:'Ticket médio por mês (R$)', trio:true},
-      {id:'faturamento', l:'Faturamento por mês (R$)', s:'Opcional', trio:true},
-      {id:'estrutura', l:'Tamanho da loja, número de caixas e de funcionários', s:'Ex.: 400 m², 5 caixas, 32 funcionários'},
-      {id:'setores', l:'Quais setores puxam o movimento?', s:'Açougue, padaria, hortifrúti, bebidas…'}]},
-    {t:'Ofertas e calendário', q:[
-      {id:'oferta_dias', l:'Em quais dias a loja faz oferta?'},
-      {id:'oferta_envio', l:'Até que horas vocês mandam a lista de ofertas para a GST?'},
-      {id:'oferta_recebe', l:'Até que horas precisam receber as artes prontas?'},
-      {id:'oferta_aprova', l:'Quem aprova as ofertas e as artes?'},
-      {id:'calendario', l:'O que está planejado no calendário comercial de dezembro e janeiro?', s:'Natal, Ano Novo, dias especiais, aniversário da loja…', area:true}]},
-    {t:'Grupo de Ofertas (comunidade)', q:[
-      {id:'com_divulgacao', l:'Como o grupo é divulgado dentro da loja hoje?', s:'Cartaz, QR code no caixa, os operadores falam…', area:true},
-      {id:'com_sorteio', l:'Topa fazer um sorteio para quem entrar no grupo? Que prêmio a loja pode oferecer?'}]},
-    {t:'Humanização', q:[
-      {id:'hum_pessoa', l:'Quem da equipe pode aparecer nos vídeos da loja?', s:'Nome, função e melhor dia/horário para gravar'},
-      {id:'hum_historia', l:'Qual é a história da loja que os clientes deveriam conhecer?', area:true}]},
-    {t:'Concorrência', q:[
-      {id:'concorrentes', l:'Quais são os 3 concorrentes que mais incomodam vocês?', s:'A GST monitora os anúncios e as ofertas deles para você'}]},
-    {t:'Satisfação e próximos passos', q:[
-      {id:'nota', l:'De 0 a 10, quanto você recomendaria a GST?', tipo:'number'},
-      {id:'nota_10', l:'O que faria essa nota virar 10?', area:true},
-      {id:'colaborar', l:'Em que mais a GST pode ajudar a sua loja agora?', area:true},
+    {t:'Números da loja', n:'Mês passado e este mês, até agora. Pode ser aproximado: todo mês a gente atualiza e monta o seu histórico.', q:[
+      {id:'cupons', l:'Quantidade de cupons (vendas)', duo:true},
+      {id:'ticket', l:'Ticket médio (R$)', duo:true},
+      {id:'faturamento', l:'Faturamento (R$)', s:'Opcional', duo:true}]},
+    {t:'Sobre a loja', q:[
+      {id:'setores', l:'Quais setores puxam o movimento?', s:'Açougue, padaria, hortifrúti, bebidas…'},
+      {id:'concorrentes', l:'Quais são os concorrentes que mais incomodam?', s:'A GST acompanha os anúncios e as ofertas deles para você'},
       {id:'dor', l:'Qual é a maior dificuldade da loja hoje?', area:true}]},
-    {t:'Sua história com a GST', n:'Suas respostas podem virar um case da GST, só com a sua autorização.', q:[
-      {id:'case_antes', l:'Como era o marketing e o movimento da loja antes da GST?', area:true},
-      {id:'case_porque', l:'Por que decidiu contratar a GST?', area:true},
-      {id:'case_mudou', l:'O que mudou desde que começamos? Se puder, com números.', area:true},
-      {id:'case_acao', l:'Qual oferta ou ação deu mais resultado? O que aconteceu na loja?', area:true},
-      {id:'case_clientes', l:'O que os clientes comentam no caixa sobre as ofertas, o grupo ou as redes?', area:true},
-      {id:'case_indica', l:'Para quem você indicaria a GST, e por quê?', area:true},
-      {id:'case_autoriza', l:'Autoriza a GST a usar o nome da loja e estes resultados como case?', s:'Responda sim ou não'}]}
+    {t:'Ofertas', q:[
+      {id:'oferta_dias', l:'Em quais dias a loja faz oferta?'},
+      {id:'oferta_envio', l:'Até quando vocês mandam a lista de ofertas para a GST?', s:'Ex.: no dia anterior, até 14h'},
+      {id:'oferta_aprova', l:'Quem aprova as ofertas e as artes?'}]},
+    {t:'Sua opinião', q:[
+      {id:'nota', l:'De 0 a 10, quanto você recomendaria a GST?', tipo:'number'}]}
   ];
-  function rxCampos(){var r=[];RX.forEach(function(g){g.q.forEach(function(q){if(q.trio)MESES.forEach(function(m,i){r.push(q.id+'_m'+(i+1))});else r.push(q.id)})});return r}
+  function rxCampos(){var r=[],M=mesesRx();RX.forEach(function(g){g.q.forEach(function(q){if(q.duo)M.forEach(function(m){r.push(q.id+'_'+m.k)});else r.push(q.id)})});return r}
   function montarRaioX(v,quando){
     var h='';
     RX.forEach(function(g){
       h+='<div class="rx-grupo"><h3>'+esc(g.t)+'</h3>'+(g.n?'<p class="nota">'+esc(g.n)+'</p>':'');
       g.q.forEach(function(q){
         h+='<div class="rx-q"><label>'+esc(q.l)+(q.s?'<small>'+esc(q.s)+'</small>':'')+'</label>';
-        if(q.trio){h+='<div class="rx-trio">'+MESES.map(function(m,i){var k=q.id+'_m'+(i+1);return '<div><span>'+esc(m)+'</span><input name="'+k+'" inputmode="decimal" value="'+esc(v[k]||'')+'"></div>'}).join('')+'</div>';}
+        if(q.duo){h+='<div class="rx-trio rx-duo">'+mesesRx().map(function(m){var k=q.id+'_'+m.k;return '<div><span>'+esc(m.nome)+'</span><input name="'+k+'" inputmode="decimal" value="'+esc(v[k]||'')+'"></div>'}).join('')+'</div>';}
         else if(q.area){h+='<textarea name="'+q.id+'">'+esc(v[q.id]||'')+'</textarea>';}
         else{h+='<input name="'+q.id+'"'+(q.tipo==='number'?' inputmode="numeric"':'')+' value="'+esc(v[q.id]||'')+'">';}
         h+='</div>';
