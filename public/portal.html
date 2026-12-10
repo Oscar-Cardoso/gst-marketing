@@ -121,7 +121,7 @@ footer{max-width:960px;margin:0 auto 32px;padding:0 16px;color:var(--muted);font
   }
   var codigo = new URLSearchParams(location.search).get('c') || (location.hash||'').replace('#','');
   if(!codigo){mostrarErro();return}
-  fetch('/api/portal?c='+encodeURIComponent(codigo)).then(function(r){return r.json()}).then(function(d){
+  fetch('/api/portal?c='+encodeURIComponent(codigo)+(new URLSearchParams(location.search).get('i')==='1'?'&i=1':'')).then(function(r){return r.json()}).then(function(d){
     if(!d||!d.ok){mostrarErro();return}
     montar(d);
   }).catch(mostrarErro);

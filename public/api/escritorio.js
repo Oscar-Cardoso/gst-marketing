@@ -149,6 +149,14 @@ async function criarPortal(b) {
   await sb('portal_acessos', { method: 'POST', body: { codigo, cliente_id: cliente }, prefer: 'return=minimal' });
   return { codigo };
 }
+async function carregarPortais() {
+  const [lista, clientes] = await Promise.all([
+    sb('rpc/gst_portais_resumo', { method: 'POST', body: {} }),
+    sb('clientes?select=id,nome&status=eq.ativo&order=nome'),
+  ]);
+  const com = new Set((lista || []).map((x) => x.cliente_id));
+  return { portais: lista || [], sem_portal: (clientes || []).filter((c) => !com.has(c.id)) };
+}
 async function registrarMarco(b) {
   const cliente = idOuNulo(b.cliente_id);
   const titulo = texto(b.titulo, 140);
@@ -570,6 +578,7 @@ module.exports = async (req, res) => {
     if (acao === 'whatsapp' && req.method === 'GET') return res.json({ ok: true, ...(await whatsStatus()) });
     if (acao === 'financeiro' && req.method === 'GET') return res.json({ ok: true, ...(await carregarFinanceiro()) });
     if (acao === 'crm' && req.method === 'GET') return res.json({ ok: true, ...(await carregarCrm()) });
+    if (acao === 'portais' && req.method === 'GET') return res.json({ ok: true, ...(await carregarPortais()) });
     if (req.method !== 'POST') return res.status(405).json({ ok: false });
     const b = await lerCorpo(req);
     if (eu) b.ator_id = eu.id; // quem está logado assina a mudança

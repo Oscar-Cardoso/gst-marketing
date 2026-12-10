@@ -21,7 +21,8 @@ module.exports = async (req, res) => {
   const codigo = String((req.query && req.query.c) || '').trim();
   if (!/^[A-Za-z0-9]{8,32}$/.test(codigo)) return res.status(404).json({ ok: false, erro: 'Link inválido.' });
   try {
-    const dados = await rpc('gst_portal_cliente', { p_codigo: codigo });
+    // ?i=1 = aberto de dentro do escritório: não conta como visita do cliente
+    const dados = await rpc('gst_portal_cliente', { p_codigo: codigo, p_contar: String(req.query.i || '') !== '1' });
     if (!dados) return res.status(404).json({ ok: false, erro: 'Link não encontrado ou desativado.' });
     return res.json({ ok: true, v: 'portal-1', ...dados });
   } catch (e) {
