@@ -583,7 +583,7 @@ function renderPortais() {
   const n = (v) => v == null ? '—' : Number(v).toLocaleString('pt-BR');
   const var7 = (a, b) => { if (!b) return ''; const p = Math.round((a - b) / b * 100); return ` <small title="contra a média semanal das 4 semanas anteriores" style="color:${p >= 0 ? 'var(--verde)' : 'var(--verm)'}">${p >= 0 ? '+' : ''}${p}%</small>`; };
   const quandoAbriu = (x) => x.acessos ? `Cliente abriu ${x.acessos}x · última ${new Date(x.ultimo_acesso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}` : 'Cliente ainda não abriu';
-  const cards = PT.portais.map((x) => `<section class="sec" style="display:flex;flex-direction:column;gap:10px">
+  const cards = PT.portais.map((x) => `<section class="sec pt-card" data-busca="${esc(semAc(x.nome))}" style="display:flex;flex-direction:column;gap:10px">
       <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><h3 style="margin:0;font-size:16px">${esc(x.nome)}</h3><small style="color:var(--muted)">${esc(quandoAbriu(x))}</small></div>
         ${x.whatsapp_ligado ? '<span class="tag" style="background:var(--verde-bg);color:var(--verde)">WhatsApp ligado</span>' : '<span class="tag" style="background:var(--cinza-bg);color:var(--muted)">sem WhatsApp</span>'}</div>
       <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:12px;color:var(--muted)">
@@ -598,10 +598,17 @@ function renderPortais() {
         ${ADMIN() ? `<button class="btn fant peq" title="Excluir portal" aria-label="Excluir portal de ${esc(x.nome)}" style="margin-left:auto;color:var(--verm)" onclick="excluirPortal('${x.cliente_id}','${esc(x.nome).replace(/'/g, '')}')"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>` : ''}
       </div></section>`).join('');
   const sem = PT.sem_portal.length ? `<section class="sec"><h2>Clientes sem portal <span class="n">${PT.sem_portal.length}</span></h2><p class="nota">O portal mostra anúncios e Grupo de Ofertas logo de cara; o atendimento no WhatsApp entra quando o cliente tiver o agente no BotConversa.</p>
-      <div style="display:flex;flex-wrap:wrap;gap:8px">${PT.sem_portal.map((c) => ADMIN() ? `<button class="btn fant peq" onclick="criarPortalAba('${c.id}')">+ ${esc(c.nome)}</button>` : `<span class="tag">${esc(c.nome)}</span>`).join('')}</div></section>` : '';
-  return `<section class="sec"><h2>Portal clientes <span class="n">${PT.portais.length}</span></h2><p class="nota">Cada supermercado tem um link próprio com os resultados: atendimento no WhatsApp, Grupo de Ofertas, anúncios e o que a GST entregou. Abra para acompanhar ou copie o link para mandar ao cliente.</p></section>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">${PT.sem_portal.map((c) => ADMIN() ? `<button class="btn fant peq pt-card" data-busca="${esc(semAc(c.nome))}" onclick="criarPortalAba('${c.id}')">+ ${esc(c.nome)}</button>` : `<span class="tag pt-card" data-busca="${esc(semAc(c.nome))}">${esc(c.nome)}</span>`).join('')}</div></section>` : '';
+  return `<section class="sec"><h2>Portal clientes <span class="n">${PT.portais.length}</span></h2><p class="nota">Cada supermercado tem um link próprio com os resultados: atendimento no WhatsApp, Grupo de Ofertas, anúncios e o que a GST entregou. Abra para acompanhar ou copie o link para mandar ao cliente.</p>
+      <div class="t-busca" style="margin-top:10px"><input class="busca" id="buscaPt" type="search" placeholder="Pesquisar cliente (ex.: Cassiano)" value="${esc(ptBusca)}" oninput="filtrarPortais(this.value)" autocomplete="off"><span class="nota" id="ptAchados"></span></div></section>
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:14px">${cards || '<p class="vazio">Nenhum portal criado ainda.</p>'}</div>
     <div style="margin-top:14px">${sem}</div>`;
+}
+let ptBusca = '';
+function filtrarPortais(v) {
+  ptBusca = v; const q = semAc(v).trim(); let vis = 0, tot = 0;
+  document.querySelectorAll('.pt-card').forEach((el) => { const ok = !q || el.dataset.busca.includes(q); el.style.display = ok ? '' : 'none'; if (el.tagName === 'SECTION') { tot++; if (ok) vis++; } });
+  const a = $('#ptAchados'); if (a) a.textContent = q ? (vis ? vis + ' de ' + tot + ' portais' : 'Nenhum portal com esse nome') : '';
 }
 // ---------- anúncios (fotografia do Meta Ads, 4x por dia) ----------
 let A = null, anFiltro = null, anBusca = '', anMes = '';
@@ -1320,6 +1327,7 @@ function render() {
   if (bt) { bt.oninput = (e) => { tBusca = e.target.value; const pos = e.target.selectionStart; render(); const nb = $('#buscaT'); nb.focus(); nb.setSelectionRange(pos, pos); }; }
   const limpa = document.querySelector('[data-limpabusca]'); if (limpa) limpa.onclick = () => { tBusca = ''; render(); };
   const busca = $('#buscaCli');
+  if (aba === 'portal' && ptBusca) filtrarPortais(ptBusca);
   const ba = $('#buscaAn');
   if (ba) { ba.oninput = (e) => { anBusca = e.target.value; const pos = e.target.selectionStart; render(); const nb = $('#buscaAn'); nb.focus(); nb.setSelectionRange(pos, pos); }; }
   if (busca) { busca.oninput = (e) => { filtroCli = e.target.value; const pos = e.target.selectionStart; render(); const nb = $('#buscaCli'); nb.focus(); nb.setSelectionRange(pos, pos); }; }
