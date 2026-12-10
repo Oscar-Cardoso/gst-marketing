@@ -257,6 +257,48 @@ async function linksDoGrupo(id, pai) {
   return { link: atual.link || mudou.link, link_comunidade: atual.link_comunidade || mudou.link_comunidade };
 }
 
+// ---------- lâminas dos grupos de oferta → agente de IA do cliente no BotConversa ----------
+// Clientes com agente: configuracoes.agente_ofertas. Aqui só baixamos a imagem e guardamos (bucket público ofertas-agente
+// + tabela ofertas_midia). Quem lê a validade e coloca na biblioteca do agente é a rotina "Lâminas no agente" (Claude + BotConversa).
+async function clientesComAgente() {
+  const cfg = (await lerConfig('agente_ofertas')) || [];
+  const ids = cfg.map((c) => c.cliente_id).filter(Boolean);
+  if (!ids.length) return [];
+  return sbGet(`grupos_oferta?select=chat_id,cliente_id&cliente_id=in.(${ids.join(',')})`);
+}
+async function guardarLamina(msg) {
+  if (!msg || !msg.msg_id || !/image/i.test(String(msg.tipo || ''))) return null;
+  const grupos = await clientesComAgente();
+  const g = grupos.find((x) => x.chat_id === msg.chat_id);
+  if (!g) return null;
+  const ja = await sbGet('ofertas_midia?select=id&msg_id=eq.' + encodeURIComponent(msg.msg_id));
+  if (ja.length) return 'já guardada';
+  const d = await uaz('/message/download', { method: 'POST', body: { id: msg.msg_id, return_base64: true } });
+  let b64 = d && (d.base64Data || d.base64 || d.data || (d.file && d.file.base64));
+  let tipo = (d && (d.mimetype || d.mimeType)) || 'image/jpeg';
+  let buf;
+  if (b64) buf = Buffer.from(String(b64).replace(/^data:[^,]+,/, ''), 'base64');
+  else if (d && (d.fileURL || d.url)) { const r = await fetch(d.fileURL || d.url); if (!r.ok) throw new Error('download ' + r.status); buf = Buffer.from(await r.arrayBuffer()); tipo = r.headers.get('content-type') || tipo; }
+  else throw new Error('a Uazapi não devolveu a imagem');
+  if (!/^image\/(jpeg|png|webp)/.test(tipo)) tipo = 'image/jpeg';
+  const ext = tipo.includes('png') ? 'png' : tipo.includes('webp') ? 'webp' : 'jpg';
+  const caminho = `${g.cliente_id}/${new Date(msg.recebida_em || Date.now()).toISOString().slice(0, 10)}-${String(msg.msg_id).replace(/[^A-Za-z0-9]/g, '').slice(0, 40)}.${ext}`;
+  const up = await fetch(`${SUPABASE_URL}/storage/v1/object/ofertas-agente/${caminho}`, { method: 'POST', headers: { ...cab(), 'Content-Type': tipo, 'x-upsert': 'true' }, body: buf });
+  if (!up.ok) throw new Error('storage ' + up.status);
+  await sb('ofertas_midia?on_conflict=msg_id', { cliente_id: g.cliente_id, chat_id: msg.chat_id, msg_id: msg.msg_id, recebida_em: msg.recebida_em || new Date().toISOString(), url: `${SUPABASE_URL}/storage/v1/object/public/ofertas-agente/${caminho}` }, 'resolution=ignore-duplicates,return=minimal');
+  return 'guardada';
+}
+// recupera as lâminas dos últimos dias que ainda não foram guardadas (rodada manual ou se o webhook falhar)
+async function recuperarLaminas() {
+  const grupos = await clientesComAgente();
+  if (!grupos.length) return { guardadas: 0 };
+  const desde = new Date(Date.now() - 3 * 864e5).toISOString();
+  const msgs = await sbGet(`whatsapp_mensagens?select=msg_id,chat_id,tipo,recebida_em&chat_id=in.(${grupos.map((g) => '"' + g.chat_id + '"').join(',')})&tipo=ilike.*image*&recebida_em=gte.${desde}&order=recebida_em.desc&limit=40`);
+  let n = 0; const erros = [];
+  for (const m of msgs) { try { if ((await guardarLamina(m)) === 'guardada') n++; } catch (e) { erros.push(String(e.message || e).slice(0, 80)); } }
+  return { verificadas: msgs.length, guardadas: n, erros: erros.slice(0, 3) };
+}
+
 async function fotografarGruposOferta() {
   const cfg = (await lerConfig('grupos_oferta_rodada')) || {};
   if (cfg.em && Date.now() - Date.parse(cfg.em) < 50 * 60e3) return { pulado: 'rodou há pouco' };
@@ -293,6 +335,10 @@ module.exports = async (req, res) => {
   if (req.query && req.query.acao === 'grupos_oferta') {
     try { return res.json({ ok: true, ...(await fotografarGruposOferta()) }); } catch (e) { return res.status(500).json({ ok: false, erro: String(e.message || e).slice(0, 120) }); }
   }
+  // lâminas dos grupos de oferta para o agente de IA: recupera as dos últimos 3 dias que faltam (idempotente)
+  if (req.query && req.query.acao === 'laminas_agente') {
+    try { return res.json({ ok: true, ...(await recuperarLaminas()) }); } catch (e) { return res.status(500).json({ ok: false, erro: String(e.message || e).slice(0, 120) }); }
+  }
   if (req.method !== 'POST') return res.status(405).json({ ok: false });
   if (!confere(req.query && req.query.s, segredoWebhook())) return res.status(401).json({ ok: false });
   let p = req.body;
@@ -308,7 +354,10 @@ module.exports = async (req, res) => {
     const nova = Array.isArray(gravada) && gravada[0];
     // grupo de ofertas (travado, só admin posta): só guarda para contar os posts. O Fiscal nunca age nem responde ali.
     const anuncio = semSegredo.chat && String(semSegredo.chat.wa_isGroup_announce) === 'true';
-    if (linha.eh_grupo && anuncio) return res.json({ ok: true, grupo_oferta: true });
+    if (linha.eh_grupo && anuncio) {
+      if (nova) { try { await guardarLamina(nova); } catch (e) {} }
+      return res.json({ ok: true, grupo_oferta: true });
+    }
     // ordem para o agente: conversa privada, vinda de alguém autorizado (Oscar / Jéssica)
     if (nova && !nova.eh_grupo && !nova.de_mim && (nova.texto || ehAudio(nova, semSegredo))) {
       const numero = String(nova.remetente || nova.chat_id || '').replace(/\D/g, '');
