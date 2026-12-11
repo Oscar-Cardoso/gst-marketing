@@ -26,7 +26,7 @@
   .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
   .k{background:var(--card);border-radius:14px;padding:14px 16px;box-shadow:0 2px 10px rgba(60,20,10,.07)}
   .k small{display:block;color:var(--cinza);font-size:12px}
-  .k b{display:block;font-size:26px;line-height:1.25;color:var(--vinho)}
+  .k b{display:block;font-size:clamp(19px,2.1vw,24px);white-space:nowrap;line-height:1.25;color:var(--vinho)}
   .k i{font-style:normal;font-size:12px;color:var(--cinza)}
   .grid{display:grid;grid-template-columns:1.2fr 1fr;gap:12px;margin-top:12px}
   @media(max-width:820px){.grid{grid-template-columns:1fr}}
@@ -37,7 +37,7 @@
   .bar .t span{display:block;height:100%;background:linear-gradient(90deg,var(--vinho2),var(--ouro2));border-radius:99px}
   .bar em{font-style:normal;text-align:right;color:var(--cinza);font-size:12px}
   .dias{display:flex;align-items:flex-end;gap:4px;height:130px;padding-top:8px;overflow-x:auto}
-  .dias div{flex:1 0 18px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:10px;color:var(--cinza)}
+  .dias div{flex:0 0 34px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:10px;color:var(--cinza)}
   .dias div span{width:100%;background:var(--vinho2);border-radius:5px 5px 0 0;min-height:2px}
   .dias div b{font-size:10px;color:var(--tinta);margin-bottom:2px}
   .mot{display:flex;flex-wrap:wrap;gap:8px}
