@@ -83,7 +83,7 @@
 <script>
 (function(){
   var p=new URLSearchParams(location.hash.slice(1)||location.search.slice(1));
-  var k=p.get('k')||''; var testes=false, cpfAberto=false, dados=null, busca='', loja='';
+  var k=p.get('k')||''; var testes=false, cpfAberto=false, dados=null, busca='', loja='', pLoja='';
   var $=function(i){return document.getElementById(i)};
   var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
   var brl=function(v){return 'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})};
@@ -132,6 +132,7 @@
       return '<div title="'+dia(d)+': '+j.porDia[d]+'"><b>'+j.porDia[d]+'</b><span style="height:'+(j.porDia[d]*100/md)+'%"></span>'+dia(d)+'</div>'}).join('')+'</div>':'<p class="rod">Nenhum cadastro ainda.</p>');
     var m=Object.keys(j.motivos);
     h+='<h2 style="margin-top:16px">Por que a foto foi recusada</h2>'+(m.length?'<div class="mot">'+m.sort(function(a,b){return j.motivos[b]-j.motivos[a]}).map(function(x){return '<span>'+esc(MOT[x]||x)+': <b>'+j.motivos[x]+'</b></span>'}).join('')+'</div>':'<p class="rod">Nenhuma recusa.</p>')+'</div></div>';
+    h+='<div class="box" style="margin-top:12px"><h2>Produtos mais comprados</h2><div class="barra"><select id="pLoja"><option value="">Todas as lojas</option>'+lojas.map(function(l){return '<option'+(l===pLoja?' selected':'')+'>'+esc(l)+'</option>'}).join('')+'</select><span class="rod" style="margin:0">Lido das fotos de '+num(j.comItens||0)+' de '+num(r.cupons)+' cupons</span></div><div class="tab" id="ptab"></div><p class="rod">Leitura automática da foto: cupons longos podem sair cortados, então use como tendência (ranking), não como número exato de vendas.</p></div>';
     h+='<div class="box" style="margin-top:12px"><h2>Cadastros</h2><div class="barra">'+
       '<input id="busca" placeholder="Buscar nome, número da sorte, NFC-e, CPF ou WhatsApp" value="'+esc(busca)+'">'+
       '<select id="loja"><option value="">Todas as lojas</option>'+lojas.map(function(l){return '<option'+(l===loja?' selected':'')+'>'+esc(l)+'</option>'}).join('')+'</select>'+
@@ -142,6 +143,8 @@
     $('busca').oninput=function(e){busca=e.target.value;tabela()};
     $('loja').onchange=function(e){loja=e.target.value;tabela()};
     $('csv').onclick=csv;
+    produtos();
+    $('pLoja').onchange=function(e){pLoja=e.target.value;produtos()};
   }
 
   function tabela(){
@@ -154,10 +157,17 @@
       '</tbody></table>'+(l.length>500?'<p class="rod" style="padding:0 10px">Mostrando os 500 mais recentes de '+num(l.length)+'. Use a busca ou baixe a planilha para ver todos.</p>':'');
   }
 
+  function produtos(){
+    var l=dados.produtos.filter(function(p){return !pLoja||p.lojas[pLoja]}).map(function(p){return {produto:p.produto,cupons:pLoja?p.lojas[pLoja]:p.cupons,qtd:p.qtd,valor:p.valor}})
+      .sort(function(a,b){return b.cupons-a.cupons||b.valor-a.valor}).slice(0,20);
+    $('ptab').innerHTML='<table style="min-width:520px"><thead><tr><th>#</th><th>Produto</th><th>Em quantos cupons</th>'+(pLoja?'':'<th>Quantidade</th><th>Valor</th>')+'</tr></thead><tbody>'+
+      (l.length?l.map(function(p,i){return '<tr><td class="n">'+(i+1)+'</td><td>'+esc(p.produto)+'</td><td>'+num(p.cupons)+'</td>'+(pLoja?'':'<td>'+num(p.qtd)+'</td><td>'+brl(p.valor)+'</td>')+'</tr>'}).join(''):'<tr><td colspan="5">Ainda sem produtos lidos.</td></tr>')+'</tbody></table>';
+  }
+
   function csv(){
     var l=filtrados(), q=function(v){v=String(v==null?'':v);return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-    var linhas=[['Numero da sorte','Data','Nome','WhatsApp','CPF','Loja','NFC-e','Valor','Quer ofertas','Status','Observacao','Teste'].join(';')];
-    l.forEach(function(c){linhas.push([c.numero,new Date(c.em).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}),c.nome,c.whatsapp,c.cpf,c.loja,c.cupom,String(c.valor.toFixed(2)).replace('.',','),c.ofertas?'Sim':'Nao',c.status,c.obs,c.teste?'Sim':'Nao'].map(q).join(';'))});
+    var linhas=[['Numero da sorte','Data','Nome','WhatsApp','CPF','Loja','NFC-e','Valor','Quer ofertas','Status','Observacao','Teste','Produtos (lidos da foto)'].join(';')];
+    l.forEach(function(c){linhas.push([c.numero,new Date(c.em).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}),c.nome,c.whatsapp,c.cpf,c.loja,c.cupom,String(c.valor.toFixed(2)).replace('.',','),c.ofertas?'Sim':'Nao',c.status,c.obs,c.teste?'Sim':'Nao',(c.itens||[]).map(function(i){return (i.qtd||1)+'x '+i.descricao}).join(' | ')].map(q).join(';'))});
     var b=new Blob(['﻿'+linhas.join('\n')],{type:'text/csv;charset=utf-8'});
     var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='natal-premiado-g2-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();
   }

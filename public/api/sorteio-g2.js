@@ -67,9 +67,9 @@ async function lerCupom(dataUrl) {
     const r = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST', signal: ctl.signal,
       headers: { Authorization: 'Bearer ' + process.env.OPENAI_API_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: process.env.OPENAI_CUPOM_MODELO || 'gpt-4.1-mini', temperature: 0, response_format: { type: 'json_object' },
+      body: JSON.stringify({ model: process.env.OPENAI_CUPOM_MODELO || 'gpt-4.1-mini', temperature: 0, max_tokens: 4000, response_format: { type: 'json_object' },
         messages: [{ role: 'user', content: [
-          { type: 'text', text: 'Esta foto deveria ser um cupom fiscal (NFC-e, DANFE NFC-e) de um supermercado brasileiro. Responda só JSON: {"e_cupom_fiscal": true/false, "valor_total": número em reais do campo "Valor a Pagar" ou "Valor total" (ex.: 187.40) ou null se não der para ler com certeza, "chave_acesso": os 44 dígitos da chave de acesso só com números ou null, "numero_nfce": o número após "NFC-e nº" só com números ou null, "data_emissao": "AAAA-MM-DD" da data de emissão ou null, "cnpj": CNPJ do emitente (topo do cupom) só números ou null}. Copie exatamente o que está impresso. Se algum campo estiver ilegível, cortado ou borrado, use null. Não invente nem deduza.' },
+          { type: 'text', text: 'Esta foto deveria ser um cupom fiscal (NFC-e, DANFE NFC-e) de um supermercado brasileiro. Responda só JSON: {"e_cupom_fiscal": true/false, "valor_total": número em reais do campo "Valor a Pagar" ou "Valor total" (ex.: 187.40) ou null se não der para ler com certeza, "chave_acesso": os 44 dígitos da chave de acesso só com números ou null, "numero_nfce": o número após "NFC-e nº" só com números ou null, "data_emissao": "AAAA-MM-DD" da data de emissão ou null, "cnpj": CNPJ do emitente (topo do cupom) só números ou null, "itens": lista dos produtos do cupom na ordem impressa, cada um {"descricao": texto do produto como impresso, "qtd": número, "valor": valor total do item em reais} (no máximo 80; deixe de fora as linhas que não der para ler; [] se nenhuma)}. Copie exatamente o que está impresso. Se algum campo estiver ilegível, cortado ou borrado, use null. Não invente nem deduza.' },
           { type: 'image_url', image_url: { url: dataUrl, detail: 'high' } }] }] }),
     });
     const j = await r.json().catch(() => ({}));
@@ -187,6 +187,14 @@ module.exports = async (req, res) => {
       if (!ia.ia_data) { ia.ia_status = 'revisar'; obs.push('data não lida'); }
     }
     ia.ia_obs = obs.join('; ') || null;
+    // Produtos lidos da foto (aproximado: cupom longo pode sair cortado na foto)
+    if (lido && Array.isArray(lido.itens)) {
+      ia.itens = lido.itens.slice(0, 80).map((it) => ({
+        descricao: String((it && it.descricao) || '').replace(/^[^A-Za-zÀ-ÿ0-9]+/, '').replace(/\s+/g, ' ').trim().slice(0, 80),
+        qtd: Number(it && it.qtd) > 0 ? Math.round(Number(it.qtd) * 1000) / 1000 : 1,
+        valor: Number(it && it.valor) > 0 ? Math.round(Number(it.valor) * 100) / 100 : null,
+      })).filter((it) => it.descricao.length >= 2);
+    }
     // Mesmo número de NFC-e com o mesmo valor em qualquer loja = mesmo cupom (pega a foto sem chave legível cadastrada em outra loja)
     const igual = await sb(`g2_sorteio_natal?select=id&cupom=eq.${d.cupom}&valor=eq.${d.valor.toFixed(2)}&teste=eq.${teste}&limit=1`);
     if (igual.length) return recusa('repetido', 'Este cupom já foi cadastrado na promoção.');
