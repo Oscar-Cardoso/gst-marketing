@@ -56,6 +56,8 @@
   .tag{font-size:11px;border-radius:99px;padding:2px 8px;background:#e3f1e6;color:var(--verde)}
   .tag.r{background:#fde8e8;color:var(--alerta)}
   .tag.t{background:#eee;color:#555}
+  body.borrado td.p{filter:blur(6px);user-select:none}
+  body.borrado #busca{filter:blur(4px)}
   a.f{color:var(--vinho);font-weight:600}
   .msg{background:#fff;border-radius:14px;padding:28px;text-align:center;margin-top:30px}
   .rod{color:var(--cinza);font-size:12px;margin-top:12px}
@@ -71,6 +73,7 @@
     </div>
     <div class="dir">
       <button class="pill" id="bTestes" type="button">Mostrar testes</button>
+      <button class="pill" id="bBorrar" type="button">🙈 Borrar dados</button>
       <button class="pill" id="bCpf" type="button">Mostrar CPF completo</button>
     </div>
   </div>
@@ -147,7 +150,7 @@
       (mostra.length?mostra.map(function(c){
         var st=c.teste?'<span class="tag t">teste</span> ':'';
         st+=c.status==='revisar'?'<span class="tag r" title="'+esc(c.obs)+'">revisar</span>':'<span class="tag">ok</span>';
-        return '<tr><td class="n">'+esc(c.numero)+'</td><td>'+dt(c.em)+'</td><td>'+esc(c.nome)+'</td><td>'+tel(c.whatsapp)+'</td><td>'+cpfF(c.cpf)+'</td><td>'+esc(c.loja)+'</td><td>'+esc(c.cupom)+'</td><td>'+brl(c.valor)+'</td><td>'+(c.ofertas?'Sim':'—')+'</td><td>'+st+'</td><td>'+(c.foto?'<a class="f" target="_blank" rel="noopener noreferrer" href="/api/sorteio-g2-painel?k='+encodeURIComponent(k)+'&foto='+c.id+'">ver</a>':'—')+'</td></tr>'}).join(''):'<tr><td colspan="11">Nenhum cadastro encontrado.</td></tr>')+
+        return '<tr><td class="n">'+esc(c.numero)+'</td><td>'+dt(c.em)+'</td><td class="p">'+esc(c.nome)+'</td><td class="p">'+tel(c.whatsapp)+'</td><td class="p">'+cpfF(c.cpf)+'</td><td>'+esc(c.loja)+'</td><td>'+esc(c.cupom)+'</td><td>'+brl(c.valor)+'</td><td>'+(c.ofertas?'Sim':'—')+'</td><td>'+st+'</td><td>'+(c.foto?'<a class="f" target="_blank" rel="noopener noreferrer" href="/api/sorteio-g2-painel?k='+encodeURIComponent(k)+'&foto='+c.id+'">ver</a>':'—')+'</td></tr>'}).join(''):'<tr><td colspan="11">Nenhum cadastro encontrado.</td></tr>')+
       '</tbody></table>'+(l.length>500?'<p class="rod" style="padding:0 10px">Mostrando os 500 mais recentes de '+num(l.length)+'. Use a busca ou baixe a planilha para ver todos.</p>':'');
   }
 
@@ -160,6 +163,10 @@
   }
 
   $('bTestes').onclick=function(){testes=!testes;this.classList.toggle('on',testes);this.textContent=testes?'Escondendo… mostrar só reais':'Mostrar testes';this.textContent=testes?'Só cadastros reais':'Mostrar testes';carregar()};
+  var borrado=false; try{borrado=localStorage.getItem('g2painel_borrar')==='1'}catch(e){}
+  function aplicaBorrar(){document.body.classList.toggle('borrado',borrado);var b=$('bBorrar');b.classList.toggle('on',borrado);b.textContent=borrado?'👁 Mostrar dados':'🙈 Borrar dados'}
+  aplicaBorrar();
+  $('bBorrar').onclick=function(){borrado=!borrado;try{localStorage.setItem('g2painel_borrar',borrado?'1':'0')}catch(e){}aplicaBorrar()};
   $('bCpf').onclick=function(){cpfAberto=!cpfAberto;this.classList.toggle('on',cpfAberto);this.textContent=cpfAberto?'Esconder CPF':'Mostrar CPF completo';if(dados)tabela()};
   carregar(); setInterval(function(){if(!document.hidden)carregar()},60000);
 })();
