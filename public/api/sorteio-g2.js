@@ -211,11 +211,13 @@ module.exports = async (req, res) => {
     });
     if (up.ok) {
       await sb(`g2_sorteio_natal?id=eq.${novo.id}`, { method: 'PATCH', body: { foto_path: caminho } });
+      if (cfg.webhook) {
       const sg = await fetch(`${SUPABASE_URL}/storage/v1/object/sign/sorteio-g2/${caminho}`, {
         method: 'POST', headers: headers({ 'Content-Type': 'application/json' }), body: JSON.stringify({ expiresIn: 90 * 24 * 3600 }),
       });
       const sj = sg.ok ? await sg.json() : null;
       if (sj && (sj.signedURL || sj.signedUrl)) foto_url = SUPABASE_URL + '/storage/v1' + (sj.signedURL || sj.signedUrl);
+      }
     }
 
     const todos = await sb(`g2_sorteio_natal?select=numero_sorte&cpf=eq.${d.cpf}&teste=eq.${teste}&order=id`);
@@ -229,6 +231,7 @@ module.exports = async (req, res) => {
       numeros_sorte: numeros.join(', '), qtd_cupons: String(numeros.length), foto_url,
       ofertas: b.aceite_ofertas === true ? 'sim' : 'nao', campanha: 'Sorteio Natal G2 2026',
     };
+    // Sem webhook configurado (G2 pediu para não ligar ao BotConversa), nada é enviado para fora
     const alvos = [cfg.webhook];
     if (b.aceite_ofertas === true && cfg.webhook_optin) alvos.push(cfg.webhook_optin);
     const envios = await Promise.allSettled(alvos.filter(Boolean).map((u) => fetch(u, {

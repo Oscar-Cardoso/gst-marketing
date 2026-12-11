@@ -229,7 +229,7 @@
       <div class="moldura"><div class="in"><small>SEU NÚMERO DA SORTE</small><div class="num" id="okNum">00000</div></div></div>
       <p class="todos" id="okTodos"></p>
       <p>Guarde o seu cupom fiscal: o ganhador precisa apresentá-lo na retirada do prêmio.</p>
-      <a class="btn" id="btnWa" style="text-decoration:none;background:linear-gradient(180deg,#3fbf63,#1e6b34);color:#fff;box-shadow:0 6px 0 #124321,0 10px 20px rgba(0,0,0,.25)" href="https://wa.me/5511943227086" target="_blank" rel="noopener">💬 RECEBER MEU NÚMERO NO WHATSAPP</a>
+      <p class="todos" style="margin-top:0"><b>📸 Tire um print desta tela</b> para guardar o seu número da sorte.</p>
       <a class="btn" style="text-decoration:none;background:#fff;color:var(--verde);box-shadow:0 0 0 2px var(--verde),0 6px 0 #124321" href="https://chat.whatsapp.com/CLlyZicE7K784xPYtfVj2E" target="_blank" rel="noopener">📢 ENTRAR NA COMUNIDADE DE OFERTAS</a>
       <p class="todos" style="margin-top:8px">Não fique de fora: as promoções e as novidades do sorteio saem primeiro lá.</p>
       <button class="btn" id="outro" type="button">CADASTRAR OUTRO CUPOM</button>
@@ -385,7 +385,6 @@
       if(!j||!j.ok)return erro((j&&j.erro)||'Não conseguimos cadastrar agora. Tente de novo.');
       $('f').style.display='none';$('ok').style.display='block';
       $('okNome').textContent='Boa sorte, '+(j.nome||'')+'! Seu cupom da loja '+j.loja+(j.cupom?' (NFC-e '+j.cupom+', '+j.valor+')':'')+' já está concorrendo.';
-      $('btnWa').href='https://wa.me/5511943227086?text='+encodeURIComponent('Natal Premiado: quero receber meu número da sorte '+(j.numeros&&j.numeros.length>1?j.numeros.join(', '):j.numero_sorte)+' 🎄');
       $('ok').classList.add('show');rolar($('okNum'),j.numero_sorte);confete();
       $('okTodos').textContent=j.numeros&&j.numeros.length>1?'Seus números da sorte: '+j.numeros.join(', '):'Este é o seu número da sorte.';
       $('card').scrollIntoView({behavior:'smooth',block:'start'});
