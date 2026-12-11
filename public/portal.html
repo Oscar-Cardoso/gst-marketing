@@ -338,8 +338,8 @@ footer{max-width:960px;margin:0 auto 32px;padding:0 16px;color:var(--muted);font
   ];
   function rxCampos(){var r=[],M=mesesRx();RX.forEach(function(g){g.q.forEach(function(q){if(q.duo)M.forEach(function(m){r.push(q.id+'_'+m.k)});else r.push(q.id)})});return r}
   function montarPlano(p){
-    var box=$('c-plano'); if(!p||!p.dados||!p.dados.etapas){box.hidden=true;return}
-    var d=p.dados; box.hidden=false;
+    var box=$('c-plano'); var d=p&&(p.dados||p); if(!d||!d.etapas||!d.etapas.length){box.hidden=true;return}
+    box.hidden=false;
     var mes=p.mes?nomeMes(p.mes+'-01'):'';
     $('pl-tit').textContent='Plano de ação'+(mes?' de '+mes:'');
     var f=p.feito_em?String(p.feito_em).slice(0,10).split('-').reverse().join('/'):'';
