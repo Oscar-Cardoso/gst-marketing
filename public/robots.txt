@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /$
+Disallow: /api/
+Disallow: /portal
+Disallow: /escritorio
+Disallow: /admin
+Disallow: /proposta
+Disallow: /propostas
+Disallow: /natalg2-painel
+
+Sitemap: https://www.agenciagst.com.br/sitemap.xml
