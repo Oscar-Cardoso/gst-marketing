@@ -313,6 +313,7 @@ label.chk{display:flex;flex-direction:row;gap:8px;align-items:center;margin:0;fo
       <button class="menu" id="bMenu" aria-label="Abrir menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       <div class="titulo"><h1 id="tituloAba">Hoje</h1><span class="atual" id="atual"></span></div>
       <div class="esp"></div>
+      <span data-borrar-slot></span>
       <button class="btn" id="bNova">+ Tarefa</button>
       <button class="btn pri" id="bOferta">+ Chegou oferta</button>
     </header>
@@ -1557,5 +1558,7 @@ $('#fCrm').addEventListener('submit', salvarCrmForm);
 document.addEventListener('input', (e) => { if (e.target.id === 'buscaCrm') { crmBusca = e.target.value; const pos = e.target.selectionStart; render(); const el = $('#buscaCrm'); if (el) { el.focus(); el.setSelectionRange(pos, pos); } } });
 document.addEventListener('change', (e) => { if (e.target.id === 'crmInv') { crmInv = e.target.checked; render(); } if (e.target.id === 'anMes') { anMes = e.target.value; A = null; render(); carregarAnuncios(); } });
 </script>
+<script>window.GST_NOMES = function () { return (D.clientes || []).map(function (c) { return c.nome; }); };</script>
+<script src="/borrar.js" data-equipe></script>
 </body>
 </html>

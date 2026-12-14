@@ -102,7 +102,7 @@ footer{max-width:960px;margin:0 auto 32px;padding:0 16px;color:var(--muted);font
 <div id="erro" class="hidden" hidden><h1 style="font-size:22px">Não encontramos este link</h1><p style="color:#5b6b7f">Confira se o link está completo ou peça um novo para a equipe da GST.</p></div>
 <div id="app" hidden>
 <header>
-  <div class="topo"><div class="selo">G</div><div><small>Portal do cliente · GST Marketing</small><b id="cli"></b></div></div>
+  <div class="topo"><div class="selo">G</div><div><small>Portal do cliente · GST Marketing</small><b id="cli"></b></div><span data-borrar-slot style="margin-left:auto"></span></div>
   <div class="hero"><div><h1 id="manchete"></h1><p id="resumo"></p></div>
     <label class="filtro hero-f" id="per-box" hidden><span>Período</span><select id="per" aria-label="Escolher o período"></select></label></div>
 </header>
@@ -228,6 +228,7 @@ footer{max-width:960px;margin:0 auto 32px;padding:0 16px;color:var(--muted);font
   function mostrarErro(){$('carregando').hidden=true;$('erro').hidden=false;$('erro').classList.remove('hidden')}
 
   function montar(d){
+    window.GST_NOMES = [d.cliente];
     document.title = 'Resultados · '+d.cliente;
     $('cli').textContent = d.cliente;
     var at = d.atendimento||{}, sem = at.semana||{}, ant = at.semana_anterior||{};
@@ -594,5 +595,6 @@ footer{max-width:960px;margin:0 auto 32px;padding:0 16px;color:var(--muted);font
   function niceStep(m){if(m<=5)return 1;if(m<=10)return 2;if(m<=25)return 5;if(m<=50)return 10;return Math.ceil(m/5/10)*10}
 })();
 </script>
+<script src="/borrar.js" data-so-equipe></script>
 </body>
 </html>
