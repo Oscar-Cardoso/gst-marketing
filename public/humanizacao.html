@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Painel de humanização · GST</title>
+<link rel="icon" href="/favicon.svg">
+<style>
+  :root {
+    --bg: #F7F2EA; --surface: #FFFFFF; --ink: #3B2A20; --muted: #7A6558; --line: #E9DCCB;
+    --accent: #B5763F; --accent-ink: #FFFFFF; --brown: #4A3426; --done: #3E7A4F; --hl: #F3E3C8;
+    --display: Cambria, "Times New Roman", serif; --body: Calibri, "Segoe UI", Arial, sans-serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #231A14; --surface: #2E221A; --ink: #F3EADF; --muted: #BFAE9C; --line: #4A3A2E;
+      --accent: #D08A52; --accent-ink: #231A14; --brown: #F3EADF; --done: #7FBF8E; --hl: #4A3A2E; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #231A14; --surface: #2E221A; --ink: #F3EADF; --muted: #BFAE9C; --line: #4A3A2E;
+    --accent: #D08A52; --accent-ink: #231A14; --brown: #F3EADF; --done: #7FBF8E; --hl: #4A3A2E; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 var(--body);
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 20px 56px;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; min-width: 0; }
+  h1, h2, h3 { font-family: var(--display); color: var(--brown); margin: 0; text-wrap: balance; }
+  h1 { font-size: clamp(28px, 6vw, 40px); line-height: 1.1; }
+  h2 { font-size: 24px; }
+  .eyebrow { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+  .muted { color: var(--muted); font-size: 14px; }
+  button, select, input { font: inherit; color: var(--ink); }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; opacity: .6; }
+  select, input.txt { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; min-width: 0; width: 100%; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  header { display: grid; gap: 12px; padding-bottom: 16px; }
+  .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .field { display: grid; gap: 6px; font-size: 14px; color: var(--muted); min-width: 0; }
+  .bar { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; }
+  .bar > span { display: block; height: 100%; background: var(--accent); width: 0; }
+
+  nav.tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding: 8px 0; }
+  .tab { text-align: left; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); display: grid; gap: 4px; min-width: 0; }
+  .tab[aria-selected="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .tab b { font-family: var(--display); color: var(--brown); font-size: 18px; }
+  .tab small { color: var(--muted); font-size: 13px; }
+
+  .group { margin-top: 18px; display: grid; gap: 8px; }
+  .group-title { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .item { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 8px; min-width: 0; }
+  .item-name { font-weight: 700; overflow-wrap: anywhere; }
+  .item-desc { font-size: 14px; color: var(--muted); }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .row select { flex: 1 1 180px; max-width: 260px; }
+  .btn { font-size: 14px; font-weight: 700; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); }
+  .btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); font-weight: 400; }
+  .pill { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: var(--line); }
+  .pill.optional { background: transparent; border: 1px dashed var(--muted); color: var(--muted); }
+  .print-tick { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); }
+  .print-tick input { width: 16px; height: 16px; accent-color: var(--accent); }
+
+  .roteiro { border: 1px solid var(--line); border-left-width: 1px; border-radius: 10px; padding: 14px; background: var(--bg); display: grid; gap: 10px; }
+  .roteiro .meta { font-size: 14px; color: var(--muted); }
+  .roteiro ol { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+  .roteiro li { overflow-wrap: anywhere; }
+  .ph { background: var(--hl); border-radius: 4px; padding: 0 3px; font-weight: 700; }
+  .note { font-size: 13px; color: var(--muted); }
+  .prazos { display: grid; gap: 6px; }
+  .prazos input[type=date] { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+  .pill.late { background: #B3261E; color: #FFFFFF; }
+
+  .days { display: grid; gap: 8px; }
+  .day { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 8px; min-width: 0; }
+  .slots { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 14px; }
+  .slots li { display: grid; grid-template-columns: 52px minmax(0,1fr); gap: 8px; }
+  .slots b { color: var(--accent); }
+
+  .ofertas-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+  .ofer-dia { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; min-width: 0; }
+  .checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+  .check { display: flex; gap: 10px; align-items: center; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; min-width: 0; }
+  .check input { width: 18px; height: 18px; flex: none; accent-color: var(--accent); }
+  .check span { overflow-wrap: anywhere; }
+  .check.done span { text-decoration: line-through; color: var(--muted); }
+
+  #print-area { display: none; }
+  body.print-mode main { display: none; }
+  body.print-mode nav.tabs, body.print-mode header .fields, body.print-mode header .bar, body.print-mode header .note.screen { display: none; }
+  body.print-mode #print-area { display: block; }
+  .print-card { break-inside: avoid; page-break-inside: avoid; margin-bottom: 18px; }
+  @media print {
+    body { background: #fff; color: #000; padding: 0; }
+    header .fields, header .bar, nav.tabs, main, .screen, .no-print { display: none !important; }
+    #print-area { display: block !important; }
+    .roteiro { background: #fff; border-color: #bbb; }
+    .ph { background: none; text-decoration: underline; }
+  }
+  @media (prefers-reduced-motion: reduce) { .bar > span { transition: none; } }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="wrap" id="login">
+  <header>
+    <div class="eyebrow">Painel de missões · Dezembro 2026</div>
+    <h1>Entrar no painel</h1>
+    <p class="note">Entre com o usuário e a senha enviados pela GST.</p>
+  </header>
+  <form id="form-login" class="item">
+    <label class="field">Usuário<input class="txt" id="usuario" type="text" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+    <label class="field">Senha<input class="txt" id="senha" type="password" autocomplete="current-password"></label>
+    <div class="row"><button class="btn" type="submit">Entrar</button></div>
+    <p class="note" id="login-msg"></p>
+  </form>
+</div>
+
+<div class="wrap" id="app" hidden>
+  <header>
+    <div class="eyebrow">Painel de missões · Dezembro 2026</div>
+    <h1 id="titulo-mercado">Supermercado Aly</h1>
+    <div class="row"><label class="field" id="adm-box" hidden>Mercado (administrador)<select id="adm-mercado"></select></label><button class="btn ghost" id="btn-sair" type="button">Sair</button></div>
+    <div class="fields">
+      <label class="field">Cidade do mercado
+        <input class="txt" id="cidade" type="text" placeholder="Ex.: Ouro Fino">
+      </label>
+      <div class="field">
+        <span id="total-text"></span>
+        <div class="bar"><span id="total-bar"></span></div>
+      </div>
+    </div>
+    <p class="note screen" id="note">Os roteiros usam o nome do mercado e a cidade preenchidos acima. Trechos em destaque ainda dependem de confirmação com o cliente.</p>
+    <div class="row"><button class="btn" id="btn-print" type="button">Preparar impressão dos roteiros</button></div>
+  </header>
+
+  <details class="note screen"><summary>Histórico de alterações</summary><div id="hist"></div></details>
+
+  <nav class="tabs" role="tablist" aria-label="Blocos do painel">
+    <button class="tab" role="tab" id="t-reels" data-view="reels" aria-selected="true"><b>1 · Reels</b><small id="c-reels"></small></button>
+    <button class="tab" role="tab" id="t-stories" data-view="stories" aria-selected="false"><b>2 · Stories</b><small id="c-stories"></small></button>
+    <button class="tab" role="tab" id="t-fotos" data-view="fotos" aria-selected="false"><b>3 · Fotos e takes</b><small id="c-fotos"></small></button>
+    <button class="tab" role="tab" id="t-podio" data-view="podio" aria-selected="false"><b>4 · Pódio</b><small>ranking dos mercados</small></button>
+  </nav>
+
+  <main id="view"></main>
+
+  <datalist id="lista-ofertas"><option value="SEGUNDA MÃO DE VACA"><option value="SEGUNDA DA ECONOMIA"><option value="SEGUNDA DE OFERTAS"><option value="TERÇA DA CARNE"><option value="TERÇA VERDE"><option value="TERÇA DE OFERTAS"><option value="TERÇA DO SUÍNO"><option value="TERÇA DO HORTIFRUTI"><option value="QUARTA MASTERCHEF"><option value="QUINTA NOTA 10"><option value="QUINTA DA PADARIA"><option value="FIM DE SEMANA ARRASADOR"><option value="FIM DE SEMANA DE OFERTAS"><option value="SINAL VERDE DE OFERTAS"></datalist>
+  <section id="print-area" aria-label="Roteiros para imprimir"></section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+(function () {
+  var STATUS = ["Pendente", "Gravado", "Enviado ao Drive", "Em edição", "Aprovado", "Publicado"];
+  var MERCADO = "";
+  var BASE = "";
+  var MERCADOS = [];
+  var SLUG = "";
+  var ADMIN = false;
+  var TOKEN = "";
+  var ranking = [];
+  var historico = [];
+  var OFERTAS = ["SEGUNDA MÃO DE VACA", "SEGUNDA DA ECONOMIA", "SEGUNDA DE OFERTAS", "TERÇA DA CARNE", "TERÇA VERDE", "TERÇA DE OFERTAS", "TERÇA DO SUÍNO", "TERÇA DO HORTIFRUTI", "QUARTA MASTERCHEF", "QUINTA NOTA 10", "QUINTA DA PADARIA", "FIM DE SEMANA ARRASADOR", "FIM DE SEMANA DE OFERTAS", "SINAL VERDE DE OFERTAS"];
+  var STORIES = [{"k": "story-01-12", "label": "Terça 01/12", "titulo": "", "slots": [["08h", "Humanizado: Bom dia, Terçou"], ["09h", "Principais ofertas do dia"], ["10h", "Bazar: itens de Natal (enfeites, embalagens, taças)"], ["11h", "Opções práticas de almoço de festa"], ["15h", "Quadro: qual é a sua comida preferida de Natal? (caixa de perguntas)"], ["16h", "Padaria: opções de café da tarde (panetone fatiado)"]]}, {"k": "story-02-12", "label": "Quarta 02/12", "titulo": "", "slots": [["08h", "Humanizado: Bom dia, Quartou"], ["09h", "Principais itens da oferta e produtos relacionados"], ["10h", "Café da manhã de fim de ano"], ["14h", "Novidades da semana"], ["15h", "Caixa de perguntas: o que vocês querem que eu mostre?"], ["16h", "Bastidores + promoção de amanhã"]]}, {"k": "story-03-12", "label": "Quinta 03/12", "titulo": "", "slots": [["08h", "Humanizado: Bom dia, Quintou"], ["09h", "Horário de atendimento e localização"], ["10h", "Aves de Natal: peru, chester, frango para a ceia"], ["11h", "Opções práticas de almoço"], ["14h", "Delivery: como funciona na prática, com prazo para encomenda"], ["15h", "Caixa de perguntas: qual a sua ceia?"], ["16h", "Bastidores + promoção de amanhã"]]}, {"k": "story-04-12", "label": "Sexta 04/12", "titulo": "", "slots": [["08h", "Humanizado: Bom dia, Sextou"], ["09h", "Lista de transmissão VIP: como receber ofertas de Natal"], ["10h", "Ilha de congelados: aves e pratos prontos para a ceia"], ["11h", "Tudo para o churrasco de fim de ano (carnes, bebidas)"], ["12h", "Horário de funcionamento e endereço"], ["14h", "Temperos e ingredientes da ceia"], ["15h", "Processados do hortifruti (frutas de época)"], ["16h", "Bebidas de Natal: espumantes, vinhos, cervejas"]]}, {"k": "story-05-12", "label": "Sábado 05/12", "titulo": "", "slots": [["08h", "Humanizado: Bom dia, Sabadou"], ["09h", "Ofertas do dia e produtos de Natal"], ["10h", "Produtos de churrasco e ceia"], ["11h", "Mesa de Natal completa: tudo em um só lugar"], ["14h", "Temperos e receitas de ceia"], ["15h", "Processados do hortifruti"], ["16h", "Bebidas: vinhos e espumantes para a virada"]]}, {"k": "story-06-12", "label": "Domingo 06/12", "titulo": "", "slots": [["08h", "Humanizado: Bom dia, Domingou"], ["09h", "Horário de funcionamento e delivery"], ["10h", "Besteiras de fim de semana (doces de Natal, petiscos)"]]}, {"k": "story-07-12", "label": "Segunda 07/12", "titulo": "", "slots": [["08h", "Humanizado: Bom dia, Segundou (café da manhã)"], ["09h", "Padaria: confeitaria para o café (panetone, rabanada, chocotone)"], ["10h", "Padaria: autoserviço (frios fatiados, rotisseria, ceia de Natal)"], ["12h", "Sobremesas de Natal"], ["14h", "Produtos para ceia leve e dieta"], ["15h", "Hortifruti: processados e frutas de época"], ["16h", "Quadro BATALHA DE PRODUTOS (enquete, 5 stories)"], ["17h", "Bastidores da equipe montando a ceia"]]}, {"k": "story-08-12", "label": "Terça 08/12", "titulo": "", "slots": [["08h", "Humanizado: Bom dia, Terçou"], ["09h", "Principais ofertas do dia"], ["10h", "Bazar: itens de Natal (enfeites, embalagens, taças)"], ["11h", "Opções práticas de almoço de festa"], ["15h", "Quadro: qual é a sua comida preferida de Natal? (caixa de perguntas)"], ["16h", "Padaria: opções de café da tarde (panetone fatiado)"]]}, {"k": "story-09-12", "label": "Quarta 09/12", "titulo": "", "slots": [["08h", "Humanizado: Bom dia, Quartou"], ["09h", "Principais itens da oferta e produtos relacionados"], ["10h", "Café da manhã de fim de ano"], ["14h", "Novidades da semana"], ["15h", "Caixa de perguntas: o que vocês querem que eu mostre?"], ["16h", "Bastidores + promoção de amanhã"]]}, {"k": "story-10-12", "label": "Quinta 10/12", "titulo": "", "slots": [["08h", "Humanizado: Bom dia, Quintou"], ["09h", "Horário de atendimento e localização"], ["10h", "Aves de Natal: peru, chester, frango para a ceia"], ["11h", "Opções práticas de almoço"], ["14h", "Delivery: como funciona na prática, com prazo para encomenda"], ["15h", "Caixa de perguntas: qual a sua ceia?"], ["16h", "Bastidores + promoção de amanhã"]]}, {"k": "story-11-12", "label": "Sexta 11/12", "titulo": "", "slots": [["08h", "Humanizado: Bom dia, Sextou"], ["09h", "Lista de transmissão VIP: como receber ofertas de Natal"], ["10h", "Ilha de congelados: aves e pratos prontos para a ceia"], ["11h", "Tudo para o churrasco de fim de ano (carnes, bebidas)"], ["12h", "Horário de funcionamento e endereço"], ["14h", "Temperos e ingredientes da ceia"], ["15h", "Processados do hortifruti (frutas de época)"], ["16h", "Bebidas de Natal: espumantes, vinhos, cervejas"]]}, {"k": "story-12-12", "label": "Sábado 12/12", "titulo": "", "slots": [["08h", "Humanizado: Bom dia, Sabadou"], ["09h", "Ofertas do dia e produtos de Natal"], ["10h", "Produtos de churrasco e ceia"], ["11h", "Mesa de Natal completa: tudo em um só lugar"], ["14h", "Temperos e receitas de ceia"], ["15h", "Processados do hortifruti"], ["16h", "Bebidas: vinhos e espumantes para a virada"]]}, {"k": "story-13-12", "label": "Domingo 13/12", "titulo": "", "slots": [["08h", "Humanizado: Bom dia, Domingou"], ["09h", "Horário de funcionamento e delivery"], ["10h", "Besteiras de fim de semana (doces de Natal, petiscos)"]]}, {"k": "story-14-12", "label": "Segunda 14/12", "titulo": "", "slots": [["08h", "Humanizado: Bom dia, Segundou (café da manhã)"], ["09h", "Padaria: confeitaria para o café (panetone, rabanada, chocotone)"], ["10h", "Padaria: autoserviço (frios fatiados, rotisseria, ceia de Natal)"], ["12h", "Sobremesas de Natal"], ["14h", "Produtos para ceia leve e dieta"], ["15h", "Hortifruti: processados e frutas de época"], ["16h", "Quadro BATALHA DE PRODUTOS (enquete, 5 stories)"], ["17h", "Bastidores da equipe montando a ceia"]]}, {"k": "story-15-12", "label": "Terça 15/12", "titulo": "", "slots": [["08h", "Humanizado: Bom dia, Terçou"], ["09h", "Principais ofertas do dia"], ["10h", "Bazar: itens de Natal (enfeites, embalagens, taças)"], ["11h", "Opções práticas de almoço de festa"], ["15h", "Quadro: qual é a sua comida preferida de Natal? (caixa de perguntas)"], ["16h", "Padaria: opções de café da tarde (panetone fatiado)"]]}, {"k": "story-16-12", "label": "Quarta 16/12", "titulo": "", "slots": [["08h", "Humanizado: Bom dia, Quartou"], ["09h", "Principais itens da oferta e produtos relacionados"], ["10h", "Café da manhã de fim de ano"], ["14h", "Novidades da semana"], ["15h", "Caixa de perguntas: o que vocês querem que eu mostre?"], ["16h", "Bastidores + promoção de amanhã"]]}, {"k": "story-17-12", "label": "Quinta 17/12", "titulo": "", "slots": [["08h", "Humanizado: Bom dia, Quintou"], ["09h", "Horário de atendimento e localização"], ["10h", "Aves de Natal: peru, chester, frango para a ceia"], ["11h", "Opções práticas de almoço"], ["14h", "Delivery: como funciona na prática, com prazo para encomenda"], ["15h", "Caixa de perguntas: qual a sua ceia?"], ["16h", "Bastidores + promoção de amanhã"]]}, {"k": "story-18-12", "label": "Sexta 18/12", "titulo": "", "slots": [["08h", "Humanizado: Bom dia, Sextou"], ["09h", "Lista de transmissão VIP: como receber ofertas de Natal"], ["10h", "Ilha de congelados: aves e pratos prontos para a ceia"], ["11h", "Tudo para o churrasco de fim de ano (carnes, bebidas)"], ["12h", "Horário de funcionamento e endereço"], ["14h", "Temperos e ingredientes da ceia"], ["15h", "Processados do hortifruti (frutas de época)"], ["16h", "Bebidas de Natal: espumantes, vinhos, cervejas"]]}, {"k": "story-19-12", "label": "Sábado 19/12", "titulo": "", "slots": [["08h", "Humanizado: Bom dia, Sabadou"], ["09h", "Ofertas do dia e produtos de Natal"], ["10h", "Produtos de churrasco e ceia"], ["11h", "Mesa de Natal completa: tudo em um só lugar"], ["14h", "Temperos e receitas de ceia"], ["15h", "Processados do hortifruti"], ["16h", "Bebidas: vinhos e espumantes para a virada"]]}, {"k": "story-20-12", "label": "Domingo 20/12", "titulo": "", "slots": [["08h", "Humanizado: Bom dia, Domingou"], ["09h", "Horário de funcionamento e delivery"], ["10h", "Besteiras de fim de semana (doces de Natal, petiscos)"]]}, {"k": "story-21-12", "label": "Segunda 21/12", "titulo": "", "slots": [["08h", "Humanizado: Bom dia, Segundou (café da manhã)"], ["09h", "Padaria: confeitaria para o café (panetone, rabanada, chocotone)"], ["10h", "Padaria: autoserviço (frios fatiados, rotisseria, ceia de Natal)"], ["12h", "Sobremesas de Natal"], ["14h", "Produtos para ceia leve e dieta"], ["15h", "Hortifruti: processados e frutas de época"], ["16h", "Quadro BATALHA DE PRODUTOS (enquete, 5 stories)"], ["17h", "Bastidores da equipe montando a ceia"]]}, {"k": "story-22-12", "label": "Terça 22/12", "titulo": "", "slots": [["08h", "Humanizado: Bom dia, Terçou"], ["09h", "Principais ofertas do dia"], ["10h", "Bazar: itens de Natal (enfeites, embalagens, taças)"], ["11h", "Opções práticas de almoço de festa"], ["15h", "Quadro: qual é a sua comida preferida de Natal? (caixa de perguntas)"], ["16h", "Padaria: opções de café da tarde (panetone fatiado)"]]}, {"k": "story-23-12", "label": "Quarta 23/12", "titulo": "", "slots": [["08h", "Humanizado: Bom dia, Quartou"], ["09h", "Principais itens da oferta e produtos relacionados"], ["10h", "Café da manhã de fim de ano"], ["14h", "Novidades da semana"], ["15h", "Caixa de perguntas: o que vocês querem que eu mostre?"], ["16h", "Bastidores + promoção de amanhã"]]}, {"k": "story-24-12", "label": "Quinta 24/12", "titulo": "Véspera de Natal (quinta)", "slots": [["08h", "Humanizado: Feliz véspera de Natal!"], ["09h", "Lista de última hora para a ceia (ofertas e itens faltando)"], ["10h", "Aves e panetones: últimas unidades da ceia"], ["11h", "Horário especial de véspera (CONFIRMAR horário com o mercado)"], ["14h", "Delivery e retirada: como garantir a entrega até amanhã"], ["16h", "Mensagem de Natal da equipe (bastidores)"]]}, {"k": "story-25-12", "label": "Sexta 25/12", "titulo": "Natal (sexta, feriado)", "slots": [["08h", "Humanizado: Feliz Natal!"], ["10h", "Horário de funcionamento no feriado (CONFIRMAR)"], ["12h", "Delivery no feriado (CONFIRMAR se funciona)"], ["17h", "Mensagem de agradecimento e boas festas"]]}, {"k": "story-26-12", "label": "Sábado 26/12", "titulo": "", "slots": [["08h", "Humanizado: Bom dia, Sabadou"], ["09h", "Ofertas do dia e produtos de Natal"], ["10h", "Produtos de churrasco e ceia"], ["11h", "Mesa de Natal completa: tudo em um só lugar"], ["14h", "Temperos e receitas de ceia"], ["15h", "Processados do hortifruti"], ["16h", "Bebidas: vinhos e espumantes para a virada"]]}, {"k": "story-27-12", "label": "Domingo 27/12", "titulo": "", "slots": [["08h", "Humanizado: Bom dia, Domingou"], ["09h", "Horário de funcionamento e delivery"], ["10h", "Besteiras de fim de semana (doces de Natal, petiscos)"]]}, {"k": "story-28-12", "label": "Segunda 28/12", "titulo": "", "slots": [["08h", "Humanizado: Bom dia, Segundou (café da manhã)"], ["09h", "Padaria: confeitaria para o café (panetone, rabanada, chocotone)"], ["10h", "Padaria: autoserviço (frios fatiados, rotisseria, ceia de Natal)"], ["12h", "Sobremesas de Natal"], ["14h", "Produtos para ceia leve e dieta"], ["15h", "Hortifruti: processados e frutas de época"], ["16h", "Quadro BATALHA DE PRODUTOS (enquete, 5 stories)"], ["17h", "Bastidores da equipe montando a ceia"]]}, {"k": "story-29-12", "label": "Terça 29/12", "titulo": "", "slots": [["08h", "Humanizado: Bom dia, Terçou"], ["09h", "Principais ofertas do dia"], ["10h", "Bazar: itens de Natal (enfeites, embalagens, taças)"], ["11h", "Opções práticas de almoço de festa"], ["15h", "Quadro: qual é a sua comida preferida de Natal? (caixa de perguntas)"], ["16h", "Padaria: opções de café da tarde (panetone fatiado)"]]}, {"k": "story-30-12", "label": "Quarta 30/12", "titulo": "", "slots": [["08h", "Humanizado: Bom dia, Quartou"], ["09h", "Principais itens da oferta e produtos relacionados"], ["10h", "Café da manhã de fim de ano"], ["14h", "Novidades da semana"], ["15h", "Caixa de perguntas: o que vocês querem que eu mostre?"], ["16h", "Bastidores + promoção de amanhã"]]}, {"k": "story-31-12", "label": "Quinta 31/12", "titulo": "Réveillon (quinta)", "slots": [["08h", "Humanizado: Bom dia, último dia do ano!"], ["09h", "Ceia de réveillon: o que falta na sua mesa"], ["10h", "Bebidas para a virada: espumantes e vinhos"], ["11h", "Horário de funcionamento de hoje (CONFIRMAR)"], ["16h", "Mensagem de fim de ano e agradecimento"]]}];
+  // Roteiros dos destaques. {mercado} e {cidade} são preenchidos; [TEXTO] mostra o que falta confirmar.
+  var ROTEIROS = {
+    "dez-1": {"titulo": "Vídeo: Vem aí o dia D (o dia mais barato do mês)", "objetivo": "Vídeo de dezembro para divulgar esta ação na loja.", "duracao": "20 a 30 segundos", "falas": ["Vem aí o dia D, o dia mais barato do mês no {mercado}!", "O dia D é quando os preços caem para você preparar as compras de Natal.", "Sexta, dia 18, aproveite e monte a sua lista de Natal com a gente.", "Fique de olho na comunidade VIP do {mercado} em {cidade}."], "nota": "Confirmar com o mercado os produtos e o preço do dia D."},
+    "dez-2": {"titulo": "Vídeo: Temos tudo para a sua ceia de Natal", "objetivo": "Vídeo de dezembro para divulgar esta ação na loja.", "duracao": "20 a 30 segundos", "falas": ["Quer uma ceia de Natal sem complicação? No {mercado} você encontra tudo em um só lugar.", "Aves, panetones, frios, bebidas e temperos para a sua mesa.", "Monte a sua lista e venha conferir em {cidade}."], "nota": "Confirmar a lista de produtos da ceia com o mercado."},
+    "dez-3": {"titulo": "Vídeo: Panetones e aves natalinas", "objetivo": "Vídeo de dezembro para divulgar esta ação na loja.", "duracao": "20 a 30 segundos", "falas": ["Chegou a época dos panetones e das aves de Natal no {mercado}!", "Peru, chester e frango para a sua ceia, e panetones fatiados e inteiros.", "Preço especial [PREÇO], enquanto durarem os estoques.", "Garanta o seu no {mercado}, em {cidade}."], "nota": "Confirmar preços e produtos com o mercado."},
+    "dez-4": {"titulo": "Vídeo: Festival de Natal", "objetivo": "Vídeo de dezembro para divulgar esta ação na loja.", "duracao": "20 a 30 segundos", "falas": ["Chegou o Festival de Natal do {mercado}!", "Ofertas em vários setores para a sua ceia ficar ainda mais especial.", "Vem conferir: [PERÍODO DO FESTIVAL].", "Passe aqui em {cidade} e aproveite."], "nota": "Confirmar o período e as ofertas do festival."},
+    "dez-5": {"titulo": "Vídeo: Super oferta especial de Natal", "objetivo": "Vídeo de dezembro para divulgar esta ação na loja.", "duracao": "20 a 30 segundos", "falas": ["Super oferta especial de Natal no {mercado}!", "[PRODUTOS EM OFERTA] com preços que você não vai encontrar em outro lugar.", "Válido [PERÍODO], ou enquanto durarem os estoques.", "Entre na comunidade VIP do {mercado} e receba as ofertas antes de todo mundo."], "nota": "Confirmar produtos, preços e período da oferta."},
+    "dez-6": {"titulo": "Vídeo: Feliz Natal com a loja toda dando felicitações", "objetivo": "Vídeo de dezembro para divulgar esta ação na loja.", "duracao": "20 a 30 segundos", "falas": ["Feliz Natal da equipe do {mercado} em {cidade}!", "Cada pessoa da nossa equipe deseja um Natal cheio de paz e união.", "Obrigado por fazer parte da nossa história este ano.", "Feliz Natal!"], "nota": "Gravar com a equipe toda, com cada pessoa falando uma frase curta."},
+    "dez-7": {"titulo": "Vídeo: Festival de boteco", "objetivo": "Vídeo de dezembro para divulgar esta ação na loja.", "duracao": "20 a 30 segundos", "falas": ["Festival de boteco no {mercado}!", "Cervejas, petiscos e tudo para o encontro com os amigos.", "[PRODUTOS EM OFERTA] com preços especiais [PERÍODO].", "Vem pro boteco do {mercado}, em {cidade}!"], "nota": "Confirmar produtos, preços e período do festival."},
+    "dez-8": {"titulo": "Vídeo: Super oferta de Ano Novo", "objetivo": "Vídeo de dezembro para divulgar esta ação na loja.", "duracao": "20 a 30 segundos", "falas": ["Super oferta de Ano Novo no {mercado}!", "Espumantes, vinhos e tudo para a virada com a família.", "[PRODUTOS EM OFERTA], válido [PERÍODO].", "Entre na comunidade VIP e garanta a sua."], "nota": "Confirmar produtos, preços e período da oferta."},
+    "dez-9": {"titulo": "Vídeo: Feliz Ano Novo com a loja toda dando felicitações", "objetivo": "Vídeo de dezembro para divulgar esta ação na loja.", "duracao": "20 a 30 segundos", "falas": ["Feliz Ano Novo da equipe do {mercado} em {cidade}!", "Que 2027 seja de saúde, paz e muitas conquistas.", "Obrigado por confiar na gente este ano.", "Feliz Ano Novo!"], "nota": "Gravar com a equipe toda, com cada pessoa falando uma frase curta."},
+    "dest-acougue": { titulo: "Destaque: Açougue", objetivo: "Mostrar os diferenciais do açougue, reforçar qualidade, frescor e variedade, transmitindo confiança.", duracao: "40 a 50 segundos", falas: [
+      "Aqui é o melhor açougue da cidade de {cidade}! Qualidade e frescor que você sente no primeiro olhar.",
+      "Todos os dias, carnes fresquinhas e selecionadas, com opções temperadas prontas para o churrasco ou para as receitas do dia a dia. Aqui, qualidade não é opção, é compromisso!",
+      "Do churrasco ao jantar em família, temos tudo para deixar as suas refeições inesquecíveis.",
+      "O açougue do {mercado}: frescor, qualidade, cortes especiais e um atendimento que faz você se sentir em casa. Venha conferir!"],
+      nota: "Falar o nome do mercado durante o roteiro. A frase do melhor açougue precisa de confirmação do cliente." },
+    "dest-padaria": { titulo: "Destaque: Padaria", objetivo: "Mostrar a produção diária da padaria, o frescor e a variedade de pães e confeitaria.", duracao: "40 a 50 segundos", falas: [
+      "Na padaria do {mercado}, o pão sai quentinho do forno todos os dias.",
+      "Pães, bolos e confeitaria feitos aqui mesmo, para o café da manhã e para o lanche da tarde.",
+      "Do pão do dia a dia ao panetone de Natal, a nossa padaria é referência em {cidade}.",
+      "Passe aqui e sinta o cheirinho. Qualidade que você pode confiar!"], nota: "Falar o nome do mercado durante o roteiro." },
+    "dest-hortifruti": { titulo: "Destaque: Hortifruti", objetivo: "Mostrar frescor, seleção diária e a variedade do hortifruti.", duracao: "40 a 50 segundos", falas: [
+      "No hortifruti do {mercado}, frutas e verduras são escolhidas todos os dias.",
+      "Frescor que você percebe no primeiro olhar: cor, textura e cheiro.",
+      "Processados prontos para consumir, para facilitar a sua rotina.",
+      "Hortifruti do {mercado}: saudável, fresquinho e perto de você em {cidade}."], nota: "Falar o nome do mercado durante o roteiro." },
+    "dest-pizzaria": { titulo: "Destaque: Pizzaria (só se o mercado tiver)", objetivo: "Mostrar a pizza feita na hora e convidar para o jantar ou para a noite com amigos.", duracao: "40 a 50 segundos", falas: [
+      "Pizza feita na hora, com massa e ingredientes escolhidos a dedo.",
+      "No forno do {mercado}, cada pizza sai na medida certa.",
+      "Para o jantar em família ou a noite com amigos, é a pizza que você vai querer repetir.",
+      "Peça a sua e venha conferir no {mercado}!"], nota: "Gravar só se o mercado tiver o setor." },
+    "dest-ofertas": { titulo: "Destaque: Como receber ofertas", objetivo: "Levar o cliente a entrar na comunidade VIP do WhatsApp.", duracao: "30 a 40 segundos", falas: [
+      "Quer receber as ofertas do {mercado} antes de todo mundo?",
+      "Entre na nossa comunidade VIP do WhatsApp e receba as ofertas da semana primeiro.",
+      "Tudo em um só lugar: ofertas, novidades e avisos do {mercado}.",
+      "Como entrar: [COMO ENTRAR, a confirmar com o mercado]."], nota: "Confirmar o passo para entrar na comunidade antes de gravar." },
+    "dest-atend": { titulo: "Destaque: Atendimento", objetivo: "Informar horário de funcionamento e localização.", duracao: "30 a 40 segundos", falas: [
+      "Quer saber o horário de funcionamento do {mercado}?",
+      "Estamos abertos de segunda a sábado, das [HORÁRIO] às [HORÁRIO], e no domingo, das [HORÁRIO] às [HORÁRIO].",
+      "Estamos na [ENDEREÇO], em {cidade}. Venha nos visitar!",
+      "Dúvidas? Fale com a gente no atendimento do {mercado}."], nota: "Preencher horários e endereço com o cliente." },
+    "dest-delivery": { titulo: "Destaque: Delivery", objetivo: "Mostrar o passo a passo do pedido até o recebimento.", duracao: "45 a 60 segundos", falas: [
+      "Quer receber as compras do {mercado} em casa? Veja como é fácil.",
+      "Passo 1: escolha os produtos pelo [CANAL DO PEDIDO].",
+      "Passo 2: confirme o endereço e a forma de pagamento.",
+      "Passo 3: acompanhe a entrega até chegar na sua porta. Simples assim!"], nota: "Mostrar o processo real na loja, com a tela do pedido." },
+    "dest-rh": { titulo: "Destaque: Currículo e RH", objetivo: "Explicar como enviar o currículo para trabalhar no mercado.", duracao: "30 a 40 segundos", falas: [
+      "Quer trabalhar com a gente no {mercado}?",
+      "Envie o seu currículo por [CANAL: WhatsApp, e-mail ou presencialmente].",
+      "Procuramos pessoas que gostem de atender bem e de fazer parte de uma equipe.",
+      "Venha fazer parte da equipe do {mercado} em {cidade}!"], nota: "Confirmar o canal de envio de currículo." },
+    "dest-quem": { titulo: "Destaque: Quem somos", objetivo: "Contar a história do mercado, como começou e como está hoje.", duracao: "45 a 60 segundos", falas: [
+      "Quer conhecer a história do {mercado}?",
+      "[CONTAR: ano de início, quem começou, como começou].",
+      "Hoje somos [O QUE TEMOS HOJE: lojas, setores, equipe].",
+      "Obrigado por fazer parte da nossa história!"], nota: "Pedir ao cliente a história do mercado antes de gravar." },
+    "dest-cartao": { titulo: "Destaque: Cartão, app ou clube (só se tiver)", objetivo: "Apresentar o benefício e como aderir.", duracao: "30 a 40 segundos", falas: [
+      "Você sabia que o {mercado} tem [CARTÃO / APP / CLUBE]?",
+      "Com ele você [BENEFÍCIO: descontos, pontos, ofertas exclusivas].",
+      "Como fazer: [PASSO A PASSO].",
+      "Peça o seu no caixa e comece a economizar!"], nota: "Gravar só se a loja tiver o benefício." },
+    "inst": { titulo: "Vídeo institucional (1:30)", objetivo: "Contar a história, os diferenciais, a missão, os setores e onde ficam as lojas.", duracao: "1 min 30 s", falas: [
+      "[ABERTURA: como começou o {mercado}].",
+      "[DIFERENCIAIS e missão do mercado].",
+      "[SETORES que a loja tem hoje].",
+      "[ONDE FICAM AS LOJAS e convite para visitar]."], nota: "Vídeo para fixar no perfil. Produção mais caprichada que os destaques." }
+  };
+
+  var BLOCOS = {
+    reels: [
+      { titulo: "1. Vídeos do mês (dezembro)", itens: [
+        { id: "dez-1", nome: "Vem aí o dia D (o dia mais barato do mês)", desc: "Preparar compras para o Natal. Sexta, dia 18.", prazo: true, defaults: {"g": "2026-12-16", "e": "2026-12-17", "p": "2026-12-17"} },
+        { id: "dez-2", nome: "Temos tudo para a sua ceia de Natal", desc: "Tudo o que a família precisa para a ceia.", prazo: true, defaults: {"g": "2026-12-16", "e": "2026-12-17", "p": "2026-12-17"} },
+        { id: "dez-3", nome: "Panetones e aves natalinas", desc: "Produtos de Natal em destaque, com preço.", prazo: true, defaults: {"g": "2026-12-16", "e": "2026-12-17", "p": "2026-12-17"} },
+        { id: "dez-4", nome: "Festival de Natal", desc: "Vídeo de festival com as ofertas da loja.", prazo: true, defaults: {"g": "2026-12-17", "e": "2026-12-18", "p": "2026-12-19"} },
+        { id: "dez-5", nome: "Super oferta especial de Natal", desc: "Oferta especial da semana de Natal.", prazo: true, defaults: {"g": "2026-12-19", "e": "2026-12-21", "p": "2026-12-21"} },
+        { id: "dez-6", nome: "Feliz Natal com a loja toda dando felicitações", desc: "Mensagem de Natal da equipe inteira.", prazo: true, defaults: {"g": "2026-12-22", "e": "2026-12-23", "p": "2026-12-25"} },
+        { id: "dez-7", nome: "Festival de boteco", desc: "Clima de boteco com bebidas e petiscos.", prazo: true, defaults: {"g": "2026-12-23", "e": "2026-12-24", "p": "2026-12-25"} },
+        { id: "dez-8", nome: "Super oferta de Ano Novo", desc: "Oferta especial da virada do ano.", prazo: true, defaults: {"g": "2026-12-26", "e": "2026-12-28", "p": "2026-12-28"} },
+        { id: "dez-9", nome: "Feliz Ano Novo com a loja toda dando felicitações", desc: "Mensagem de Ano Novo da equipe inteira.", prazo: true, defaults: {"g": "2026-12-29", "e": "2026-12-30", "p": "2027-01-01"} }
+      ]},
+      { titulo: "2. Antecipação das ofertas", itens: [
+        { id: "of-1", nome: "Antecipação das ofertas", desc: "Um vídeo para cada oferta do dia. Cadastre os nomes abaixo, uma vez só.", oferta: true }
+      ]},
+      { titulo: "3. Destaques do Instagram", itens: [
+        { id: "dest-acougue", nome: "Açougue", desc: "Diferenciais do setor e posicionamento de referência na cidade." },
+        { id: "dest-padaria", nome: "Padaria", desc: "Diferenciais do setor e produção do dia." },
+        { id: "dest-hortifruti", nome: "Hortifruti", desc: "Diferenciais do setor e frescor." },
+        { id: "dest-pizzaria", nome: "Pizzaria", desc: "Só se o mercado tiver pizzaria.", opcional: true },
+        { id: "dest-ofertas", nome: "Como receber ofertas", desc: "Entrar na comunidade VIP do WhatsApp." },
+        { id: "dest-atend", nome: "Atendimento", desc: "Horário de funcionamento e localização." },
+        { id: "dest-delivery", nome: "Delivery", desc: "Como fazer o pedido até o recebimento." },
+        { id: "dest-rh", nome: "Currículo e RH", desc: "Como enviar o currículo para trabalhar na loja." },
+        { id: "dest-quem", nome: "Quem somos", desc: "A história do mercado, como começou e como está hoje." },
+        { id: "dest-cartao", nome: "Cartão, app ou clube", desc: "Só se a loja tiver um desses.", opcional: true }
+      ]},
+      { titulo: "4. Institucional", itens: [
+        { id: "inst", nome: "Vídeo institucional (1:30)", desc: "Para fixar no perfil: história, diferenciais, missão, setores e lojas." }
+      ]}
+    ],
+    fotos: [
+      { titulo: "Estrutura da loja", itens: ["Fachada, de dia e à noite", "Entrada e horário de funcionamento", "Corredores e gôndolas arrumadas", "Caixas e balcão de atendimento", "Estacionamento"] },
+      { titulo: "Açougue", itens: ["Vitrine de cortes (foto)", "Carne sendo cortada ou embalada (take)", "Churrasco e carnes temperadas", "Aves e cortes de Natal"] },
+      { titulo: "Padaria e confeitaria", itens: ["Pão quentinho saindo do forno (take)", "Bancada de café da manhã e da tarde", "Confeitaria e doces", "Panetones: vitrine, prateleira e fatiado", "Rabanada e chocotone"] },
+      { titulo: "Hortifruti", itens: ["Frutas e legumes em destaque", "Verduras sendo arrumadas (take)", "Processados prontos"] },
+      { titulo: "Pizzaria (se tiver)", itens: ["Forno e pizza saindo (take)", "Montagem da pizza (take)"] },
+      { titulo: "Autoserviço, congelados e bebidas", itens: ["Frios fatiados e rotisseria", "Ilha de congelados", "Geladeira de cervejas e vinhos", "Espumantes e bebidas de fim de ano"] },
+      { titulo: "Natal e fim de ano", itens: ["Aves natalinas: peru, chester, frango", "Panetones em destaque, com preço", "Mesa de Natal montada", "Enfeites e itens de bazar", "Cestas de Natal"] },
+      { titulo: "Equipe e bastidores", itens: ["Funcionários atendendo, com nome visível", "Açougueiro, padeiro e caixa em ação (take)", "Equipe montando a loja ou a ceia", "Dono ou gerente recebendo clientes"] }
+    ]
+  };
+
+  var state = { cidade: "", itens: {}, ofertas: {}, prazos: {} };
+  var dbRef = null;
+  var loaded = false;
+  var view = "reels";
+  var openRoteiro = {};
+  var printSel = {};
+  try { printSel = JSON.parse(localStorage.getItem("hum-print")) || {}; } catch (e) { printSel = {}; }
+
+  function savePrint() { try { localStorage.setItem("hum-print", JSON.stringify(printSel)); } catch (e) {} }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function st(k) { return state.itens[k] || "Pendente"; }
+  function isDone(k) { return k.indexOf("foto-") === 0 ? state.itens[k] === "Feito" : (state.itens[k] && state.itens[k] !== "Pendente"); }
+  function ddOf(k) { return k.slice(6, 8); }
+
+  function note(msg) { var n = document.getElementById("note"); if (n) n.textContent = msg; }
+  function fail(e) { note("Não foi possível salvar agora (" + (e && e.code ? e.code : "erro") + "). Tente de novo."); }
+
+  function fill(t) {
+    var cidade = (state.cidade || "").trim();
+    var s = esc(t).replace(/\{mercado\}/g, MERCADO).replace(/\{cidade\}/g, cidade ? esc(cidade) : '<span class="ph">[CIDADE]</span>');
+    return s.replace(/\[([^\]]+)\]/g, '<span class="ph">[$1]</span>');
+  }
+
+  function statusSel(k) {
+    return '<select data-key="' + esc(k) + '" aria-label="Status">' + STATUS.map(function (s) {
+      return '<option' + (s === st(k) ? ' selected' : '') + '>' + s + '</option>'; }).join("") + '</select>';
+  }
+
+  var DIA_NOME = { seg: "segunda-feira", ter: "terça-feira", qua: "quarta-feira", qui: "quinta-feira", sex: "sexta-feira", sab: "sábado", dom: "domingo" };
+  function getRoteiro(id) {
+    if (ROTEIROS[id]) return ROTEIROS[id];
+    var parts = id.split("-");
+    if (parts[0] === "story") {
+      var sd = STORIES.filter(function (x) { return x.k === id; })[0];
+      if (!sd) return null;
+      return {
+        titulo: "Stories: " + sd.label + (sd.titulo ? " (" + sd.titulo + ")" : ""),
+        objetivo: "Horários dos stories do dia, na ordem de publicação.",
+        duracao: "Stories do dia",
+        falas: sd.slots.map(function (s) { return s[0] + " · " + s[1]; }),
+        nota: "Os trechos entre colchetes são confirmados com o mercado antes da gravação."
+      };
+    }
+    if (parts[0] !== "ant") return null;
+    var dd = parts[1], slot = parts[2];
+    var nome = (state.ofertas[dd] || {})[slot];
+    if (!nome) return null;
+    return {
+      titulo: "Antecipação: " + nome + " (" + DIA_NOME[dd] + ")",
+      objetivo: "Avisar a oferta com antecedência e levar o cliente a entrar na comunidade VIP do WhatsApp.",
+      duracao: "25 a 35 segundos",
+      falas: [
+        "Já sabe o que vem aí? Na " + DIA_NOME[dd] + " tem " + nome + " no {mercado}!",
+        "Prepare a sua lista: [PRODUTOS DA OFERTA].",
+        "Preços válidos [PERÍODO], enquanto durarem os estoques.",
+        "Quer receber essa oferta antes de todo mundo? Entre na nossa comunidade VIP do WhatsApp, em {cidade}."
+      ],
+      nota: "Confirmar produtos, preços e período da oferta com o mercado antes de gravar."
+    };
+  }
+
+  function roteiroHtml(id, forPrint) {
+    var r = getRoteiro(id);
+    if (!r) return "";
+    var nota = r.nota ? '<div class="note">' + fill(r.nota) + '</div>' : "";
+    return '<div class="roteiro' + (forPrint ? ' print-card' : '') + '">' +
+      '<div><b>' + esc(r.titulo) + '</b></div>' +
+      '<div class="meta"><b>Objetivo:</b> ' + esc(r.objetivo) + ' <br><b>Duração:</b> ' + esc(r.duracao) + '</div>' +
+      '<ol>' + r.falas.map(function (f) { return '<li>' + fill(f) + '</li>'; }).join("") + '</ol>' +
+      '<div class="note">Falar o nome do mercado durante o roteiro.</div>' + nota +
+      (forPrint ? "" : '<div class="row"><button class="btn ghost no-print" type="button" data-copy="' + esc(id) + '">Copiar roteiro</button></div>') +
+      '</div>';
+  }
+
+  var DIAS_OFERTA = [["seg","Segunda"],["ter","Terça"],["qua","Quarta"],["qui","Quinta"],["sex","Sexta"],["sab","Sábado"],["dom","Domingo"]];
+
+  function ofertasSemanaHtml() {
+    return '<p class="note">Cadastre uma vez. As ofertas se repetem toda semana, então não precisa preencher dia por dia.</p>' +
+      '<div class="ofertas-grid">' + DIAS_OFERTA.map(function (d) {
+        return '<div class="ofer-dia"><div class="item-name">' + d[1] + '</div>' +
+          ofertaRoteiro(d[0], "a", "Oferta 1") + ofertaRoteiro(d[0], "b", "Oferta 2 (se tiver)") + '</div>';
+      }).join("") + '</div>';
+  }
+
+  function itemHtml(it) {
+    var nome = it.nome, desc = it.desc || "";
+    var extra = "";
+    if (it.oferta) { extra = ofertasSemanaHtml(); }
+    var temRot = !!ROTEIROS[it.id];
+    var aberto = !!openRoteiro[it.id];
+    var btn = temRot
+      ? '<button class="btn" type="button" data-toggle="' + esc(it.id) + '" aria-expanded="' + aberto + '">' + (aberto ? "Fechar roteiro" : "Ver roteiro") + '</button>'
+      : (it.oferta ? '' : '<button class="btn ghost" type="button" disabled>Roteiro em breve</button>');
+    var tick = temRot ? '<label class="print-tick no-print"><input type="checkbox" data-print="' + esc(it.id) + '"' + (printSel[it.id] ? " checked" : "") + '> Imprimir</label>' : "";
+    return '<div class="item">' +
+      '<div class="row"><span class="item-name">' + esc(nome) + '</span>' + (it.opcional ? '<span class="pill optional">Se tiver</span>' : '') + '</div>' +
+      (desc ? '<div class="item-desc">' + esc(desc) + '</div>' : '') + extra + (it.prazo ? prazoHtml(it) : '') +
+      '<div class="row">' + statusSel(it.id) + btn + tick + '</div>' +
+      (aberto && temRot ? roteiroHtml(it.id, false) : '') +
+      '</div>';
+  }
+
+  var customOpen = {};
+  function ofertaRoteiro(dd, slot, label) {
+    var id = "ant-" + dd + "-" + slot;
+    var tem = !!getRoteiro(id);
+    var aberto = !!openRoteiro[id];
+    var btn = tem ? '<div class="row"><button class="btn" type="button" data-toggle="' + id + '" aria-expanded="' + aberto + '">' + (aberto ? "Fechar roteiro" : "Ver roteiro") + '</button>' +
+      '<label class="print-tick no-print"><input type="checkbox" data-print="' + id + '"' + (printSel[id] ? " checked" : "") + '> Imprimir</label></div>' : '';
+    return ofertaInput(dd, slot, label) + btn + (aberto && tem ? roteiroHtml(id, false) : '');
+  }
+  function ofertaInput(dd, slot, label) {
+    var o = state.ofertas[dd] || { a: "", b: "" };
+    var val = o[slot] || "";
+    var isList = OFERTAS.indexOf(val) >= 0;
+    var custom = !!customOpen[dd + slot] || (val !== "" && !isList);
+    var selVal = custom ? "__outro__" : val;
+    var opts = '<option value="">— escolher —</option>' + OFERTAS.map(function (x) {
+      return '<option value="' + esc(x) + '"' + (selVal === x ? ' selected' : '') + '>' + esc(x) + '</option>';
+    }).join("") + '<option value="__outro__"' + (custom ? ' selected' : '') + '>Outro nome (digitar)</option>';
+    return '<label class="field">' + label + '<select data-oferta-sel="' + dd + '" data-slot="' + slot + '">' + opts + '</select></label>' +
+      (custom ? '<input class="txt" type="text" data-oferta="' + dd + '" data-slot="' + slot + '" value="' + esc(val) + '" placeholder="Digite o nome da oferta">' : '');
+  }
+
+
+  function storiesHtml() {
+    return '<p class="muted">Um dia da semana para gravar os stories da semana inteira (cerca de 3 horas).</p>' +
+      '<div class="days">' + STORIES.map(function (d) {
+        var k = d.k, dd = ddOf(k), aberto = !!openRoteiro[k];
+        var slots = d.slots.map(function (s) { return '<li><b>' + esc(s[0]) + '</b><span>' + fill(s[1]) + '</span></li>'; }).join("");
+        return '<div class="day"><div class="row"><span class="item-name">' + esc(d.label) + '</span>' +
+          (d.titulo ? '<span class="pill">' + esc(d.titulo) + '</span>' : '') + '</div>' +
+          '<div class="row">' + statusSel(k) + '<button class="btn ghost" type="button" data-toggle="' + esc(k) + '" aria-expanded="' + aberto + '">' + (aberto ? "Fechar horários" : "Ver horários") + '</button><label class="print-tick no-print"><input type="checkbox" data-print="' + esc(k) + '"' + (printSel[k] ? " checked" : "") + '> Imprimir</label></div>' +
+          (aberto ? '<ul class="slots">' + slots + '</ul>' : '') + '</div>';
+      }).join("") + '</div>';
+  }
+
+  function fotosHtml() {
+    return '<p class="muted">Banco de imagens para as edições de vídeo, a comunidade do WhatsApp e o Google.</p>' +
+      BLOCOS.fotos.map(function (g, gi) {
+        return '<div class="group"><div class="group-title">' + esc(g.titulo) + '</div><div class="checks">' +
+          g.itens.map(function (t, ii) {
+            var k = "foto-" + gi + "-" + ii, done = state.itens[k] === "Feito";
+            return '<label class="check' + (done ? ' done' : '') + '"><input type="checkbox" data-check="' + k + '"' + (done ? " checked" : "") + '><span>' + esc(t) + '</span></label>';
+          }).join("") + '</div></div>';
+      }).join("");
+  }
+
+  function reelsHtml() {
+    return BLOCOS.reels.map(function (g) {
+      return '<div class="group"><div class="group-title">' + esc(g.titulo) + '</div>' + g.itens.map(itemHtml).join("") + '</div>';
+    }).join("");
+  }
+
+  function keysFor(v) {
+    var ks = [];
+    if (v === "reels") BLOCOS.reels.forEach(function (g) { g.itens.forEach(function (it) { ks.push(it.id); }); });
+    if (v === "stories") STORIES.forEach(function (d) { ks.push(d.k); });
+    if (v === "fotos") BLOCOS.fotos.forEach(function (g, gi) { g.itens.forEach(function (_, ii) { ks.push("foto-" + gi + "-" + ii); }); });
+    return ks;
+  }
+
+  function updateCounts() {
+    var all = 0, allDone = 0;
+    ["reels", "stories", "fotos"].forEach(function (v) {
+      var ks = keysFor(v), d = ks.filter(isDone).length;
+      all += ks.length; allDone += d;
+      document.getElementById("c-" + v).textContent = d + " de " + ks.length + " feitos";
+    });
+    var pct = all ? Math.round(allDone / all * 100) : 0;
+    document.getElementById("total-text").textContent = allDone + " de " + all + " missões concluídas (" + pct + "%)";
+    document.getElementById("total-bar").style.width = pct + "%";
+  }
+
+  function render() {
+    var v = document.getElementById("view");
+    if (!loaded && dbRef) { v.innerHTML = '<p class="muted">Carregando o painel…</p>'; }
+    else { v.innerHTML = view === "reels" ? reelsHtml() : view === "stories" ? storiesHtml() : view === "podio" ? podioHtml() : fotosHtml(); }
+    document.querySelectorAll(".tab").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.view === view ? "true" : "false"); });
+    var c = document.getElementById("cidade");
+    if (document.activeElement !== c) c.value = state.cidade || "";
+    updateCounts();
+    renderPrint();
+  }
+
+  function renderPrint() {
+    var ids = Object.keys(printSel).filter(function (id) { return printSel[id] && getRoteiro(id); });
+    var area = document.getElementById("print-area");
+    var head = '<div class="no-print"><h2>Roteiros para impressão</h2><p class="muted">' + ids.length + ' roteiro(s) selecionado(s). Clique em Gerar PDF para baixar o arquivo, ou em Imprimir.</p>' +
+      '<div class="row"><button class="btn" type="button" data-pdf="1">Gerar PDF</button><button class="btn ghost" type="button" data-imprimir="1">Imprimir</button><button class="btn ghost" type="button" data-exit="1">Voltar ao painel</button></div><p class="note" id="pdf-status"></p></div>';
+    area.innerHTML = head + (ids.length ? ids.map(function (id) { return roteiroHtml(id, true); }).join("") : '<p class="muted">Nenhum roteiro selecionado. Marque "Imprimir" nos itens do bloco Reels.</p>');
+  }
+
+  function setPdfStatus(msg) { var s = document.getElementById("pdf-status"); if (s) s.textContent = msg; }
+  function fillText(t) { return String(t).replace(/\{mercado\}/g, MERCADO).replace(/\{cidade\}/g, state.cidade || "[CIDADE]"); }
+  function gerarPdf() {
+    var ids = Object.keys(printSel).filter(function (id) { return printSel[id] && getRoteiro(id); });
+    if (!ids.length) { setPdfStatus("Nenhum roteiro selecionado."); return; }
+    if (!window.jspdf || !window.jspdf.jsPDF) { setPdfStatus("O gerador de PDF não carregou. Atualize a página e tente de novo."); return; }
+    var pdf = new window.jspdf.jsPDF({ unit: "mm", format: "a4" });
+    var M = 18, y = M, maxW = 210 - 2 * M;
+    function linha(texto, o) {
+      o = o || {};
+      pdf.setFont("helvetica", o.bold ? "bold" : "normal");
+      pdf.setFontSize(o.size || 11);
+      var ind = o.indent || 0;
+      pdf.splitTextToSize(texto, maxW - ind).forEach(function (p) {
+        if (y > 275) { pdf.addPage(); y = M; }
+        pdf.text(p, M + ind, y);
+        y += o.gap || 6;
+      });
+    }
+    ids.forEach(function (id, i) {
+      var r = getRoteiro(id);
+      if (i > 0) { y += 6; }
+      if (y > 255) { pdf.addPage(); y = M; }
+      linha(r.titulo, { bold: true, size: 14, gap: 8 });
+      linha("Objetivo: " + r.objetivo + " Duração: " + r.duracao + ".", { size: 10, gap: 5 });
+      r.falas.forEach(function (f, n) { linha((n + 1) + ". " + fillText(f), { indent: 4 }); });
+      if (r.nota) { linha("Nota: " + fillText(r.nota), { size: 10 }); }
+    });
+    try { pdf.save("Roteiros " + MERCADO + ".pdf"); setPdfStatus("PDF baixado."); }
+    catch (e) { setPdfStatus("Não consegui gerar o PDF. Tente de novo."); }
+  }
+  var PRAZOS = [["g", "Gravar e enviar para edição", 2], ["e", "Entregar edição e aprovar", 4], ["p", "Publicar", 5]];
+  function hojeSP() { return new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" }); }
+  function prazoHtml(it) {
+    var pz = Object.assign({}, it.defaults || {}, state.prazos[it.id] || {});
+    var hoje = hojeSP(), idx = STATUS.indexOf(st(it.id));
+    return '<div class="prazos">' + PRAZOS.map(function (p) {
+      var data = pz[p[0]] || "";
+      var feito = idx >= p[2];
+      var atras = !!data && !feito && hoje > data;
+      var alerta = feito ? '<span class="pill">Feito</span>' : atras ? '<span class="pill late">Atrasado</span>' : (data ? '' : '<span class="pill optional">Sem data</span>');
+      return '<div class="row"><span class="item-desc">' + p[1] + '</span><input type="date" data-prazo="' + esc(it.id) + '" data-etapa="' + p[0] + '" value="' + esc(data) + '"' + (ADMIN ? '' : ' disabled title="Só o administrador altera prazos"') + '>' + alerta + '</div>';
+    }).join("") + '</div>';
+  }
+  function writePrazo(id, etapa, val) {
+    var it = null;
+    BLOCOS.reels.forEach(function (g) { g.itens.forEach(function (x) { if (x.id === id) it = x; }); });
+    var p = Object.assign({}, (it && it.defaults) || {}, state.prazos[id] || {});
+    p[etapa] = val; state.prazos[id] = p; render();
+    salvar("prazo", id, { g: p.g || "", e: p.e || "", p: p.p || "" });
+  }
+  function writeItem(k, valor) { state.itens[k] = valor; render(); salvar("item", k, { valor: valor }); }
+  function writeOferta(dd, slot, val) {
+    var o = state.ofertas[dd] || { a: "", b: "" };
+    o[slot] = val.trim(); state.ofertas[dd] = o; render();
+    salvar("oferta", dd, { a: o.a || "", b: o.b || "" });
+  }
+  function writeCidade(v) { state.cidade = v.trim(); render(); salvar("cidade", "", { cidade: state.cidade }); }
+
+  function api(body) {
+    return fetch("/api/humanizacao", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) {
+        return r.json().catch(function () { return { ok: false, erro: "Resposta inválida do servidor." }; })
+          .then(function (j) { j = j || {}; j._status = r.status; return j; });
+      });
+  }
+  var fila = Promise.resolve();
+  var tCarregar = null;
+  function carregarDepois() { clearTimeout(tCarregar); tCarregar = setTimeout(carregar, 700); }
+  function salvar(tipo, chave, valor) {
+    fila = fila.then(function () {
+      return api({ acao: "salvar", token: TOKEN, slug: SLUG, tipo: tipo, chave: chave, valor: valor }).then(function (j) {
+        if (j._status === 401) { sairLocal("Sua sessão expirou. Entre de novo."); return; }
+        if (!j.ok) { note(j.erro || "Não consegui salvar. Tente de novo."); }
+        carregarDepois();
+      }, function () { note("Sem conexão: a última alteração não foi salva. Tente de novo."); });
+    });
+  }
+  function carregar() {
+    if (!TOKEN) return Promise.resolve();
+    return api({ acao: "estado", token: TOKEN, slug: SLUG }).then(function (j) {
+      if (j._status === 401) { sairLocal("Sua sessão expirou. Entre de novo."); return; }
+      if (!j.ok) { note(j.erro || "Não consegui carregar o painel."); return; }
+      ADMIN = !!j.admin; SLUG = j.slug || ""; MERCADOS = j.mercados || []; ranking = j.ranking || [];
+      historico = j.historico || [];
+      var m = j.mercado || {};
+      MERCADO = m.nome || "";
+      state.itens = j.itens || {}; state.ofertas = j.ofertas || {}; state.prazos = j.prazos || {};
+      if (document.activeElement !== document.getElementById("cidade")) state.cidade = m.cidade || "";
+      loaded = true;
+      mostrarApp(); render(); renderHist(); renderAdm();
+    }, function () { note("Sem conexão com o servidor. Tente de novo em instantes."); });
+  }
+  function mostrarApp() {
+    document.getElementById("login").hidden = true;
+    document.getElementById("app").hidden = false;
+    document.getElementById("titulo-mercado").textContent = MERCADO || "Painel";
+  }
+  function sairLocal(msg) {
+    TOKEN = ""; ADMIN = false; SLUG = ""; loaded = false;
+    try { localStorage.removeItem("hum-token"); } catch (e) {}
+    document.getElementById("app").hidden = true;
+    document.getElementById("login").hidden = false;
+    document.getElementById("login-msg").textContent = msg || "";
+  }
+  function renderHist() {
+    var h = document.getElementById("hist");
+    if (!h) return;
+    h.innerHTML = historico.map(function (x) {
+      var quando = x.quando ? new Date(x.quando).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }) : "";
+      return '<div class="item-desc">' + esc(quando) + ' · ' + esc(x.usuario || "") + ' · ' + esc(x.campo || "") + ': ' + esc(x.valor || "vazio") + '</div>';
+    }).join("") || '<div class="item-desc">Nenhuma alteração ainda.</div>';
+  }
+  function renderAdm() {
+    var box = document.getElementById("adm-box");
+    box.hidden = !ADMIN;
+    if (!ADMIN) return;
+    var sel = document.getElementById("adm-mercado");
+    sel.innerHTML = MERCADOS.map(function (m) { return '<option value="' + esc(m.slug) + '"' + (m.slug === SLUG ? ' selected' : '') + '>' + esc(m.nome) + '</option>'; }).join("");
+  }
+
+  function isDoneVal(k, v) { return k.indexOf("foto-") === 0 ? v === "Feito" : !!v && v !== "Pendente"; }
+  function podioHtml() {
+    var ks = keysFor("reels").concat(keysFor("stories"), keysFor("fotos")), total = ks.length;
+    var lista = ranking.map(function (m) {
+      var it = m.itens || {};
+      return { nome: m.nome, slug: m.slug, n: ks.filter(function (k) { return isDoneVal(k, it[k]); }).length };
+    }).sort(function (a, b) { return b.n - a.n || a.nome.localeCompare(b.nome); });
+    return '<p class="muted">Porcentagem de missões concluídas de cada mercado. Atualiza a cada minuto.</p>' +
+      '<div class="days">' + lista.map(function (x, i) {
+        var pct = total ? Math.round(x.n / total * 100) : 0;
+        var voce = x.slug === SLUG ? ' · você' : '';
+        return '<div class="day"><div class="row"><span class="item-name">' + (i + 1) + 'º ' + esc(x.nome) + esc(voce) + '</span><span class="pill">' + pct + '%</span></div>' +
+          '<div class="bar"><span style="width:' + pct + '%"></span></div></div>';
+      }).join("") + '</div>';
+  }
+
+  document.getElementById("form-login").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var u = document.getElementById("usuario").value.trim(), s = document.getElementById("senha").value;
+    var msg = document.getElementById("login-msg");
+    if (!u || !s) { msg.textContent = "Digite o usuário e a senha."; return; }
+    msg.textContent = "Entrando…";
+    api({ acao: "login", usuario: u, senha: s }).then(function (j) {
+      if (!j.ok) { msg.textContent = j.erro || "Usuário ou senha incorretos."; return; }
+      TOKEN = j.token; SLUG = j.slug || "";
+      try { localStorage.setItem("hum-token", TOKEN); } catch (err) {}
+      document.getElementById("senha").value = ""; msg.textContent = "";
+      carregar();
+    }, function () { msg.textContent = "Sem conexão. Tente de novo."; });
+  });
+
+  document.getElementById("t-reels").addEventListener("click", function () { view = "reels"; render(); });
+  document.getElementById("t-stories").addEventListener("click", function () { view = "stories"; render(); });
+  document.getElementById("t-fotos").addEventListener("click", function () { view = "fotos"; render(); });
+  document.getElementById("t-podio").addEventListener("click", function () { view = "podio"; render(); });
+
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest ? e.target : null;
+    if (!t) return;
+    var tg = t.closest("[data-toggle]");
+    if (tg) { var k = tg.dataset.toggle; openRoteiro[k] = !openRoteiro[k]; render(); return; }
+    var cp = t.closest("[data-copy]");
+    if (cp) {
+      var r = getRoteiro(cp.dataset.copy);
+      var txt = r.titulo + "\n" + r.falas.map(function (f) { return f.replace(/\{mercado\}/g, MERCADO).replace(/\{cidade\}/g, state.cidade || "[CIDADE]"); }).join("\n");
+      var done = function () { cp.textContent = "Copiado"; setTimeout(function () { cp.textContent = "Copiar roteiro"; }, 1500); };
+      try { navigator.clipboard.writeText(txt).then(done, function () { cp.textContent = "Selecione o texto"; }); } catch (err) { cp.textContent = "Selecione o texto"; }
+      return;
+    }
+    if (t.id === "btn-sair") { var tk = TOKEN; sairLocal(""); if (tk) api({ acao: "sair", token: tk }).catch(function () {}); return; }
+    if (t.closest("[data-imprimir]")) { window.print(); return; }
+    if (t.closest("[data-pdf]")) { gerarPdf(); return; }
+    if (t.closest("[data-exit]")) { document.body.classList.remove("print-mode"); return; }
+    if (t.id === "btn-print") { document.body.classList.add("print-mode"); renderPrint(); window.scrollTo(0, 0); return; }
+  });
+
+  document.addEventListener("change", function (e) {
+    var t = e.target;
+    if (t.id === "adm-mercado") { SLUG = t.value; state.itens = {}; state.ofertas = {}; state.prazos = {}; carregar(); return; }
+    if (t.id === "cidade") { writeCidade(t.value); return; }
+    if (t.dataset && t.dataset.key) { writeItem(t.dataset.key, t.value); return; }
+    if (t.dataset && t.dataset.prazo) { writePrazo(t.dataset.prazo, t.dataset.etapa, t.value); return; }
+    if (t.dataset && t.dataset.check) { writeItem(t.dataset.check, t.checked ? "Feito" : ""); return; }
+    if (t.dataset && t.dataset.ofertaSel) {
+      var key = t.dataset.ofertaSel + t.dataset.slot;
+      if (t.value === "__outro__") { customOpen[key] = true; render(); }
+      else { customOpen[key] = false; writeOferta(t.dataset.ofertaSel, t.dataset.slot, t.value); }
+      return;
+    }
+    if (t.dataset && t.dataset.oferta) { writeOferta(t.dataset.oferta, t.dataset.slot, t.value); return; }
+    if (t.dataset && t.dataset.print) { printSel[t.dataset.print] = t.checked; savePrint(); renderPrint(); return; }
+  });
+
+  render();
+  try { TOKEN = localStorage.getItem("hum-token") || ""; } catch (e) { TOKEN = ""; }
+  if (TOKEN) carregar();
+  setInterval(function () {
+    var a = document.activeElement;
+    if (!TOKEN || document.hidden || (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName))) return;
+    carregar();
+  }, 60000);
+})();
+</script>
+</body>
+</html>
