@@ -47,7 +47,7 @@
   .bar { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; }
   .bar > span { display: block; height: 100%; background: var(--accent); width: 0; }
 
-  nav.tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding: 8px 0; }
+  nav.tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding: 8px 0; }
   .tab { text-align: left; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); display: grid; gap: 4px; min-width: 0; }
   .tab[aria-selected="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
   .tab b { font-family: var(--display); color: var(--brown); font-size: 18px; }
@@ -104,6 +104,18 @@
     .ph { background: none; text-decoration: underline; }
   }
   @media (prefers-reduced-motion: reduce) { .bar > span { transition: none; } }
+  body.modo-geral #app header .fields, body.modo-geral #note, body.modo-geral #btn-print, body.modo-geral details.note { display: none; }
+  .resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-top: 18px; }
+  .resumo .cx { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 2px; }
+  .resumo b { font-family: var(--display); font-size: 26px; color: var(--brown); font-variant-numeric: tabular-nums; }
+  .resumo span { font-size: 13px; color: var(--muted); }
+  .tabela-wrap { overflow-x: auto; margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+  table.geral { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 760px; }
+  table.geral th { text-align: left; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  table.geral td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; font-variant-numeric: tabular-nums; }
+  table.geral tr:last-child td { border-bottom: 0; }
+  table.geral .bar { width: 110px; display: inline-block; vertical-align: middle; margin-left: 8px; }
+  .parado { color: #B3261E; font-weight: 700; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -144,6 +156,7 @@
   <details class="note screen"><summary>Histórico de alterações</summary><div id="hist"></div></details>
 
   <nav class="tabs" role="tablist" aria-label="Blocos do painel">
+    <button class="tab" role="tab" id="t-geral" data-view="geral" aria-selected="false" hidden><b>Visão geral</b><small>todos os mercados</small></button>
     <button class="tab" role="tab" id="t-reels" data-view="reels" aria-selected="true"><b>1 · Reels</b><small id="c-reels"></small></button>
     <button class="tab" role="tab" id="t-stories" data-view="stories" aria-selected="false"><b>2 · Stories</b><small id="c-stories"></small></button>
     <button class="tab" role="tab" id="t-fotos" data-view="fotos" aria-selected="false"><b>3 · Fotos e takes</b><small id="c-fotos"></small></button>
@@ -460,7 +473,9 @@
   function render() {
     var v = document.getElementById("view");
     if (!loaded && dbRef) { v.innerHTML = '<p class="muted">Carregando o painel…</p>'; }
-    else { v.innerHTML = view === "reels" ? reelsHtml() : view === "stories" ? storiesHtml() : view === "podio" ? podioHtml() : fotosHtml(); }
+    else { v.innerHTML = view === "reels" ? reelsHtml() : view === "stories" ? storiesHtml() : view === "podio" ? podioHtml() : view === "geral" ? geralHtml() : fotosHtml(); }
+    document.body.classList.toggle("modo-geral", view === "geral");
+    document.getElementById("titulo-mercado").textContent = view === "geral" ? "Visão geral dos mercados" : (MERCADO || "Painel");
     document.querySelectorAll(".tab").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.view === view ? "true" : "false"); });
     var c = document.getElementById("cidade");
     if (document.activeElement !== c) c.value = state.cidade || "";
@@ -559,7 +574,10 @@
     return api({ acao: "estado", token: TOKEN, slug: SLUG }).then(function (j) {
       if (j._status === 401) { sairLocal("Sua sessão expirou. Entre de novo."); return; }
       if (!j.ok) { note(j.erro || "Não consegui carregar o painel."); return; }
-      ADMIN = !!j.admin; SLUG = j.slug || ""; MERCADOS = j.mercados || []; ranking = j.ranking || [];
+      ADMIN = !!j.admin; SLUG = j.slug || "";
+      if (ADMIN && !jaAbriu) { view = "geral"; }
+      jaAbriu = true;
+      document.getElementById("t-geral").hidden = !ADMIN; MERCADOS = j.mercados || []; ranking = j.ranking || [];
       historico = j.historico || [];
       var m = j.mercado || {};
       MERCADO = m.nome || "";
@@ -569,13 +587,14 @@
       mostrarApp(); render(); renderHist(); renderAdm();
     }, function () { note("Sem conexão com o servidor. Tente de novo em instantes."); });
   }
+  var jaAbriu = false;
   function mostrarApp() {
     document.getElementById("login").hidden = true;
     document.getElementById("app").hidden = false;
     document.getElementById("titulo-mercado").textContent = MERCADO || "Painel";
   }
   function sairLocal(msg) {
-    TOKEN = ""; ADMIN = false; SLUG = ""; loaded = false;
+    TOKEN = ""; ADMIN = false; SLUG = ""; loaded = false; jaAbriu = false; view = "reels";
     try { localStorage.removeItem("hum-token"); } catch (e) {}
     document.getElementById("app").hidden = true;
     document.getElementById("login").hidden = false;
@@ -597,6 +616,48 @@
     sel.innerHTML = MERCADOS.map(function (m) { return '<option value="' + esc(m.slug) + '"' + (m.slug === SLUG ? ' selected' : '') + '>' + esc(m.nome) + '</option>'; }).join("");
   }
 
+  function atrasosDe(itens, prazos) {
+    var hoje = hojeSP(), n = 0;
+    BLOCOS.reels.forEach(function (g) { g.itens.forEach(function (it) {
+      if (!it.prazo) return;
+      var pz = Object.assign({}, it.defaults || {}, (prazos || {})[it.id] || {});
+      var idx = STATUS.indexOf(itens[it.id] || "Pendente");
+      PRAZOS.forEach(function (p) { var d = pz[p[0]]; if (d && hoje > d && idx < p[2]) n++; });
+    }); });
+    return n;
+  }
+  function diasDesde(iso) {
+    if (!iso) return null;
+    return Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
+  }
+  function geralHtml() {
+    var kr = keysFor("reels"), ks = keysFor("stories"), kf = keysFor("fotos"), total = kr.length + ks.length + kf.length;
+    var linhas = ranking.map(function (m) {
+      var it = m.itens || {};
+      var c = function (lista) { return lista.filter(function (k) { return isDoneVal(k, it[k]); }).length; };
+      var r = c(kr), st = c(ks), f = c(kf), n = r + st + f;
+      return { slug: m.slug, nome: m.nome, cidade: m.cidade || "", r: r, st: st, f: f, n: n,
+               pct: total ? Math.round(n / total * 100) : 0, atr: atrasosDe(it, m.prazos), dias: diasDesde(m.ultima) };
+    }).sort(function (a, b) { return b.n - a.n || a.nome.localeCompare(b.nome); });
+    var ativos = linhas.filter(function (x) { return x.n > 0; }).length;
+    var media = linhas.length ? Math.round(linhas.reduce(function (s, x) { return s + x.pct; }, 0) / linhas.length) : 0;
+    var comAtraso = linhas.filter(function (x) { return x.atr > 0; }).length;
+    var resumo = '<div class="resumo">' +
+      '<div class="cx"><b>' + ativos + ' de ' + linhas.length + '</b><span>mercados já começaram</span></div>' +
+      '<div class="cx"><b>' + media + '%</b><span>média de missões concluídas</span></div>' +
+      '<div class="cx"><b>' + comAtraso + '</b><span>mercados com vídeo atrasado</span></div>' +
+      '<div class="cx"><b>' + total + '</b><span>missões por mercado no mês</span></div></div>';
+    var tabela = '<div class="tabela-wrap"><table class="geral"><thead><tr><th>#</th><th>Mercado</th><th>Concluído</th><th>Reels</th><th>Stories</th><th>Fotos</th><th>Atrasos</th><th>Última atualização</th><th></th></tr></thead><tbody>' +
+      linhas.map(function (x, i) {
+        var ult = x.dias === null ? '<span class="parado">nunca</span>' : x.dias === 0 ? 'hoje' : x.dias === 1 ? 'ontem' : (x.dias >= 3 ? '<span class="parado">há ' + x.dias + ' dias</span>' : 'há ' + x.dias + ' dias');
+        return '<tr><td>' + (i + 1) + 'º</td><td><b>' + esc(x.nome) + '</b>' + (x.cidade ? '<div class="item-desc">' + esc(x.cidade) + '</div>' : '') + '</td>' +
+          '<td>' + x.pct + '%<span class="bar"><span style="width:' + x.pct + '%"></span></span></td>' +
+          '<td>' + x.r + '/' + kr.length + '</td><td>' + x.st + '/' + ks.length + '</td><td>' + x.f + '/' + kf.length + '</td>' +
+          '<td>' + (x.atr ? '<span class="pill late">' + x.atr + '</span>' : '—') + '</td><td>' + ult + '</td>' +
+          '<td><button class="btn ghost" type="button" data-abrir="' + esc(x.slug) + '">Abrir painel</button></td></tr>';
+      }).join("") + '</tbody></table></div>';
+    return '<p class="muted">Ranking dos mercados por missões concluídas no mês. Atrasos contam as etapas dos vídeos de dezembro que passaram da data. Atualiza a cada minuto.</p>' + resumo + tabela;
+  }
   function isDoneVal(k, v) { return k.indexOf("foto-") === 0 ? v === "Feito" : !!v && v !== "Pendente"; }
   function podioHtml() {
     var ks = keysFor("reels").concat(keysFor("stories"), keysFor("fotos")), total = ks.length;
@@ -632,6 +693,7 @@
   document.getElementById("t-stories").addEventListener("click", function () { view = "stories"; render(); });
   document.getElementById("t-fotos").addEventListener("click", function () { view = "fotos"; render(); });
   document.getElementById("t-podio").addEventListener("click", function () { view = "podio"; render(); });
+  document.getElementById("t-geral").addEventListener("click", function () { view = "geral"; render(); });
 
   document.addEventListener("click", function (e) {
     var t = e.target.closest ? e.target : null;
@@ -648,6 +710,8 @@
     }
     if (t.id === "btn-sair") { var tk = TOKEN; sairLocal(""); if (tk) api({ acao: "sair", token: tk }).catch(function () {}); return; }
     if (t.closest("[data-imprimir]")) { window.print(); return; }
+    var ab = t.closest("[data-abrir]");
+    if (ab) { SLUG = ab.dataset.abrir; view = "reels"; state.itens = {}; state.ofertas = {}; state.prazos = {}; carregar(); window.scrollTo(0, 0); return; }
     if (t.closest("[data-pdf]")) { gerarPdf(); return; }
     if (t.closest("[data-exit]")) { document.body.classList.remove("print-mode"); return; }
     if (t.id === "btn-print") { document.body.classList.add("print-mode"); renderPrint(); window.scrollTo(0, 0); return; }
@@ -655,7 +719,7 @@
 
   document.addEventListener("change", function (e) {
     var t = e.target;
-    if (t.id === "adm-mercado") { SLUG = t.value; state.itens = {}; state.ofertas = {}; state.prazos = {}; carregar(); return; }
+    if (t.id === "adm-mercado") { SLUG = t.value; state.itens = {}; state.ofertas = {}; state.prazos = {}; if (view === "geral") view = "reels"; carregar(); return; }
     if (t.id === "cidade") { writeCidade(t.value); return; }
     if (t.dataset && t.dataset.key) { writeItem(t.dataset.key, t.value); return; }
     if (t.dataset && t.dataset.prazo) { writePrazo(t.dataset.prazo, t.dataset.etapa, t.value); return; }
