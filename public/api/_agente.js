@@ -53,6 +53,15 @@ function regraComercial(B) {
   const lanna = B.equipe.some((e) => /^lanna\b/i.test(e.nome));
   return lanna ? `Demanda comercial/financeira da loja (precificação, margem, mix, Mapa do Lucro, estoque, curva ABC, fornecedores, fluxo de caixa, relatórios do sistema) é área comercial: nos clientes do Venda Todo Dia (${vtd.join(', ')}) o responsável é "Lanna" (especialista comercial); nos demais, "Comercial · Dimas".` : 'Demanda comercial/financeira da loja vai para "Comercial · Dimas", área comercial.';
 }
+function areaPorTexto(t) {
+  const x = norm(t);
+  if (/\b(arte|artes|encarte|lamina|banner|card|layout|design|cartaz|panfleto|horario|horarios)\b/.test(x)) return 'design';
+  if (/\b(video|videos|reels|edicao)\b/.test(x)) return 'video';
+  if (/\b(anuncio|anuncios|campanha|campanhas|verba|impulsionar|trafego)\b/.test(x)) return 'trafego';
+  if (/\b(publicar|publicacao|stories|story|legenda|instagram|google|postar|agendar)\b/.test(x)) return 'social_media';
+  if (/\b(automacao|botconversa|chatbot|robo)\b/.test(x)) return 'automacao';
+  return null;
+}
 function linhaTarefa(t, B) {
   const p = B.equipe.find((e) => e.id === t.responsavel_id);
   const c = B.clientes.find((x) => x.id === t.cliente_id);
@@ -148,12 +157,27 @@ async function executar(nome, a, ctx) {
   }
   if (nome === 'criar_tarefa') {
     const c = cli(a.cliente);
-    const p = a.responsavel ? pes(a.responsavel) : null;
+    // Área: a informada ou deduzida do título. Responsável: só vale o nome que a pessoa disse no pedido;
+    // senão, quem cuida dessa área NESTE cliente (cadastro do escritório). Nunca chuta alguém de fora do time do cliente.
+    let area = AREAS.includes(a.area) ? a.area : areaPorTexto(a.titulo + ' ' + (a.descricao || ''));
+    let p = null;
+    if (a.responsavel) {
+      const cand = pes(a.responsavel);
+      const primeiro = norm(cand.nome).split(' ').filter((w) => w !== 'comercial')[0] || '';
+      if (primeiro && (' ' + norm(ctx.pedido || '') + ' ').includes(' ' + primeiro + ' ')) p = cand;
+    }
+    if (!p && area && area !== 'comercial') {
+      const resp = await sb(`cliente_responsaveis?select=equipe_id&cliente_id=eq.${c.id}&area=eq.${area}&limit=1`);
+      if (resp.length) p = B.equipe.find((e) => e.id === resp[0].equipe_id) || null;
+    }
+    if (area === 'comercial' && !p) area = null; // comercial só com pedido explícito
     const prazo = prazoISO(a.prazo);
-    const nova = { cliente_id: c.id, titulo: String(a.titulo).slice(0, 300), descricao: a.descricao || null, area: AREAS.includes(a.area) ? a.area : null,
-      responsavel_id: p ? p.id : null, prazo, prioridade: a.prioridade || 'normal', status: p && prazo ? 'a_fazer' : 'triagem',
+    const aguarda = /aguardando (o )?cliente|aguardando (os )?hor|aguardando retorno/i.test(a.titulo + ' ' + (a.descricao || ''));
+    const nova = { cliente_id: c.id, titulo: String(a.titulo).slice(0, 300), descricao: a.descricao || null, area,
+      responsavel_id: p ? p.id : null, prazo, prioridade: a.prioridade || 'normal', status: p && prazo ? (aguarda ? 'aguardando_cliente' : 'a_fazer') : 'triagem',
       origem: 'whatsapp', origem_referencia: 'WhatsApp · ' + ctx.quem.nome, pedido_original: ctx.pedido.slice(0, 2000), alterado_por: ctx.quem.id };
     const r = await sb('tarefas', { method: 'POST', body: nova, prefer: 'return=representation' });
+    if (!Array.isArray(r) || !r[0] || !r[0].id) throw new Error('a tarefa não foi gravada no escritório; tente de novo');
     await sb('diario?on_conflict=chave', { method: 'POST', prefer: 'return=minimal,resolution=ignore-duplicates', body: { dia: hojeSP(), cliente_id: c.id, tipo: 'tarefa_criada', resumo: `${nova.titulo}${p ? ' → ' + p.nome : ''}`, quem: ctx.quem.nome, fonte: 'whatsapp', chave: 'criada-' + r[0].id } });
     return { criada: linhaTarefa(r[0], B) };
   }
@@ -487,7 +511,8 @@ Os códigos [xxxxxxxx] nos resultados são internos: use nas ferramentas, nunca 
 Tudo aqui é só sobre o ${c.nome}: as ferramentas já ficam travadas neste cliente. Nunca fale de outros clientes.
 O que o ${quem.nome} costuma pedir:
 1) *Colocar algo na esteira de tarefas* ("Fiscal, coloca isso na esteira", "registra para a Clara"). Use criar_tarefa. O pedido geralmente se refere ao que o cliente acabou de falar no grupo (veja a conversa e a mensagem citada). Escreva um título claro do que precisa ser entregue e, na descrição, o que o cliente pediu com as palavras dele.
-   • Responsável: quem o ${quem.nome} apontar. Se não apontar, decida pela área: arte, encarte, lâmina, post visual = design; publicação, stories, legenda, Instagram, Google = social_media; anúncio, campanha, verba, impulsionar = trafego; vídeo = video; automação de WhatsApp = automacao. Use a pessoa que cuida dessa área neste cliente (ver_cliente mostra a equipe). ${regraComercial(B)}
+   • Uma tarefa só por pedido (não quebre em várias), a não ser que peçam. Informe sempre a área. Divulgação de horário especial/feriado = UMA tarefa de design (a arte), com "(aguardando cliente)" no título até a loja mandar os horários.
+   • Responsável: só passe responsavel se o ${quem.nome} disser o nome; senão deixe vazio que o sistema põe quem cuida da área neste cliente. A área se decide assim: arte, encarte, lâmina, post visual = design; publicação, stories, legenda, Instagram, Google = social_media; anúncio, campanha, verba, impulsionar = trafego; vídeo = video; automação de WhatsApp = automacao. Use a pessoa que cuida dessa área neste cliente (ver_cliente mostra a equipe). ${regraComercial(B)}
    • Prazo: o que for dito. Se não disser, próximo dia útil às 18h. Diga o prazo na confirmação.
    • Se o pedido for "chegou a oferta/lista", use registrar_oferta.
    Confirme em 1 a 3 linhas: o que foi registrado, para quem e o prazo.
