@@ -306,7 +306,8 @@ footer{max-width:960px;margin:0 auto 32px;padding:0 16px;color:var(--muted);font
     // raio-x da loja
     window.__hoje = d.hoje; window.__rx = (d.raio_x && d.raio_x.respostas) || {};
     try{montarPlano(d.plano_acao)}catch(e){$('c-plano').hidden=true}
-    montarRaioX(window.__rx, d.raio_x && d.raio_x.atualizado_em);
+    if (d.raio_x_oculto) $('c-rx').hidden = true;
+    else montarRaioX(window.__rx, d.raio_x && d.raio_x.atualizado_em);
 
     // em andamento
     var and = (d.entregas||[]).filter(function(t){return t.status!=='concluida'});
