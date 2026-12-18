@@ -129,8 +129,17 @@
       if(loja&&c.loja!==loja)return false;
       if(!b)return true;
       return (c.nome+' '+c.numero+' '+c.cupom+' '+c.cpf+' '+c.whatsapp).toLowerCase().indexOf(b)>=0;
-    });
+    }).sort(ordemCad);
   }
+  var cOrdem='em', cDesc=true;
+  function ordemCad(x,y){
+    var a=x[cOrdem], b=y[cOrdem], r;
+    if(cOrdem==='valor') r=(a||0)-(b||0);
+    else if(cOrdem==='ofertas') r=(a?1:0)-(b?1:0);
+    else r=String(a==null?'':a).localeCompare(String(b==null?'':b),'pt-BR',{sensitivity:'base',numeric:true});
+    return (cDesc?-r:r) || (new Date(y.em)-new Date(x.em));
+  }
+  function thC(c,rot){var on=cOrdem===c;return '<th'+(on?' aria-sort="'+(cDesc?'descending':'ascending')+'"':'')+'><button type="button" data-c="'+c+'" class="'+(on?'on':'')+'">'+rot+' <i>'+(on?(cDesc?'▼':'▲'):'↕')+'</i></button></th>'}
 
   function desenhar(){
     var j=dados, r=j.resumo, h='';
@@ -167,13 +176,13 @@
     $('pcsv').onclick=csvProdutos;
     $('pBusca').oninput=function(e){pBusca=e.target.value;produtos()};
     $('ptab').onclick=function(e){var b=e.target.closest('button[data-o]');if(!b)return;var o=b.getAttribute('data-o');if(pOrdem===o)pDesc=!pDesc;else{pOrdem=o;pDesc=o!=='produto'}produtos()};
-    $('tab').onclick=function(e){if(e.target.closest('a'))return;var tr=e.target.closest('tr.cad');if(!tr)return;var id=tr.getAttribute('data-id');abertos[id]=!abertos[id];tabela()};
+    $('tab').onclick=function(e){var bt=e.target.closest('button[data-c]');if(bt){var c=bt.getAttribute('data-c');if(cOrdem===c)cDesc=!cDesc;else{cOrdem=c;cDesc=(c==='em'||c==='valor'||c==='numero')}tabela();return}if(e.target.closest('a'))return;var tr=e.target.closest('tr.cad');if(!tr)return;var id=tr.getAttribute('data-id');abertos[id]=!abertos[id];tabela()};
     $('tab').onkeydown=function(e){if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('tr.cad')){e.preventDefault();e.target.click()}};
   }
 
   function tabela(){
     var l=filtrados(), mostra=l.slice(0,500);
-    $('tab').innerHTML='<table><thead><tr><th>Nº da sorte</th><th>Data</th><th>Nome</th><th>WhatsApp</th><th>CPF</th><th>Loja</th><th>NFC-e</th><th>Valor</th><th>Ofertas</th><th>Status</th><th>Foto</th></tr></thead><tbody>'+
+    $('tab').innerHTML='<table><thead><tr>'+thC('numero','Nº da sorte')+thC('em','Data')+thC('nome','Nome')+'<th>WhatsApp</th><th>CPF</th>'+thC('loja','Loja')+'<th>NFC-e</th>'+thC('valor','Valor')+thC('ofertas','Ofertas')+thC('status','Status')+'<th>Foto</th></tr></thead><tbody>'+
       (mostra.length?mostra.map(function(c){
         var st=c.teste?'<span class="tag t">teste</span> ':'';
         st+=c.status==='revisar'?'<span class="tag r" title="'+esc(c.obs)+'">revisar</span>':'<span class="tag">ok</span>';
