@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagnóstico do seu supermercado | GST Marketing</title>
+<meta name="description" content="Responda 9 perguntas rápidas e receba o diagnóstico do marketing do seu supermercado. Leva 1 minuto.">
+<meta property="og:title" content="Diagnóstico gratuito do seu supermercado · GST Marketing">
+<meta property="og:description" content="9 perguntas, 1 minuto. Descubra o que está travando o movimento da sua loja.">
+<meta property="og:image" content="https://www.agenciagst.com.br/img/og-gst.jpg">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#f7f5f0">
+<link rel="icon" href="/img/gst-icon-512.png">
+<!-- Meta Pixel -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '816387441305466');
+fbq('init', '1158313523385138');
+fbq('track', 'PageView');
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f5f0;--card:#fff;--ink:#17151f;--muted:#6b6878;--line:#e6e2d8;--roxo:#6447b1;--roxo-cl:#efeafb;--verde:#1f9d55;--amarelo:#fff4d6}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.topo{position:sticky;top:0;z-index:5;background:rgba(247,245,240,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.topo-in{max-width:680px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:14px 16px}
+.marca{font-family:Poppins,sans-serif;font-weight:800;font-size:16px;letter-spacing:-.2px;display:flex;align-items:center;gap:8px}
+.marca i{width:10px;height:10px;border-radius:50%;background:var(--roxo);display:block}
+.voltar{background:none;border:0;color:var(--muted);font:500 14px Inter,sans-serif;cursor:pointer;padding:6px 2px;visibility:hidden}
+.voltar.on{visibility:visible}
+.esp{flex:1}
+.passo{font-size:13px;color:var(--muted);font-weight:600}
+.barra{height:4px;background:var(--line)}
+.barra i{display:block;height:100%;width:0;background:var(--roxo);transition:width .4s ease}
+main{flex:1;width:100%;max-width:680px;margin:0 auto;padding:28px 16px 48px}
+.tela{animation:entra .35s ease both}
+@keyframes entra{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.selo{display:inline-block;font-size:12.5px;font-weight:700;color:var(--roxo);background:var(--roxo-cl);padding:5px 11px;border-radius:99px;margin-bottom:16px;letter-spacing:.2px}
+h1,h2{font-family:Poppins,sans-serif;letter-spacing:-.5px;line-height:1.15}
+h1{font-size:clamp(28px,7vw,40px);font-weight:800}
+h2{font-size:clamp(23px,5.6vw,30px);font-weight:700}
+h1 em,h2 em{font-style:normal;color:var(--roxo)}
+.sub{color:var(--muted);font-size:16.5px;line-height:1.5;margin-top:12px}
+.ops{display:grid;gap:10px;margin-top:26px}
+.op{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px;font:500 16.5px/1.35 Inter,sans-serif;color:var(--ink);cursor:pointer;transition:border-color .15s,transform .1s,background .15s}
+.op:hover{border-color:var(--roxo)}
+.op:active{transform:scale(.99)}
+.op.sel{border-color:var(--roxo);background:var(--roxo-cl)}
+.op b{flex:0 0 30px;height:30px;border-radius:8px;display:grid;place-items:center;font:700 13px Poppins,sans-serif;background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.op.sel b{background:var(--roxo);color:#fff;border-color:var(--roxo)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:28px;background:var(--roxo);color:#fff;border:0;border-radius:14px;padding:18px 20px;font:700 17px Poppins,sans-serif;cursor:pointer;transition:filter .15s}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.sec{background:none;color:var(--muted);font:500 15px Inter,sans-serif;margin-top:10px;padding:10px}
+.prova{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.prova .num{font:800 44px/1 Poppins,sans-serif;color:var(--roxo);letter-spacing:-1px}
+.prova p{margin-top:8px;color:var(--muted);line-height:1.5;font-size:15.5px}
+.prova p strong{color:var(--ink)}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+.duas .prova{margin:0}
+.duas .num{font-size:34px}
+.resumo{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;font-size:17px;line-height:1.6}
+.resumo strong{color:var(--roxo)}
+.carga{text-align:center;padding-top:40px}
+.carga .pct{font:800 64px Poppins,sans-serif;color:var(--roxo)}
+.carga ul{list-style:none;margin-top:22px;display:grid;gap:10px;color:var(--muted);font-size:15px}
+.carga li{opacity:.35;transition:opacity .3s}
+.carga li.ok{opacity:1;color:var(--ink)}
+.carga li.ok::before{content:"✓ ";color:var(--verde);font-weight:700}
+.nivel{display:flex;gap:6px;margin-top:20px}
+.nivel span{flex:1;height:10px;border-radius:99px;background:var(--line)}
+.nivel span.on{background:var(--roxo)}
+.nivel-t{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-top:6px}
+.bloco{margin-top:28px}
+.bloco h3{font:700 18px Poppins,sans-serif;margin-bottom:12px}
+.itens{display:grid;gap:10px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.item .vc{font-size:14px;color:var(--muted)}
+.item .vc strong{color:var(--ink)}
+.item .gst{margin-top:6px;font-size:15.5px;line-height:1.45}
+.item .gst::before{content:"→ ";color:var(--roxo);font-weight:700}
+.passos{counter-reset:p;display:grid;gap:10px}
+.passos div{counter-increment:p;display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;font-size:15.5px;line-height:1.45}
+.passos div::before{content:counter(p);flex:0 0 28px;height:28px;border-radius:50%;background:var(--roxo);color:#fff;display:grid;place-items:center;font:700 14px Poppins,sans-serif}
+.passos b{display:block}
+.oferta{margin-top:28px;background:var(--ink);color:#fff;border-radius:18px;padding:24px}
+.oferta h3{font:700 21px/1.25 Poppins,sans-serif}
+.oferta p{color:rgba(255,255,255,.72);margin-top:8px;line-height:1.5;font-size:15.5px}
+.oferta ul{list-style:none;margin-top:14px;display:grid;gap:8px;font-size:15px}
+.oferta li::before{content:"✓ ";color:#9be3b5;font-weight:700}
+.oferta .btn{background:#fff;color:var(--ink)}
+.dias,.horas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+.slot{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:18px 12px;text-align:center;cursor:pointer;font:600 16px Inter,sans-serif;color:var(--ink)}
+.slot small{display:block;font-weight:500;color:var(--muted);font-size:13px;margin-top:3px}
+.slot.sel{border-color:var(--roxo);background:var(--roxo-cl)}
+.rot{font:600 14px Inter,sans-serif;color:var(--muted);margin-top:26px}
+form{display:grid;gap:12px;margin-top:22px}
+label{font:600 14px Inter,sans-serif;display:grid;gap:6px}
+input{font:500 16.5px Inter,sans-serif;padding:15px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);width:100%}
+input:focus{outline:0;border-color:var(--roxo)}
+.isca{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.erro{color:#b42318;font-size:14.5px;margin-top:10px;min-height:1em}
+.marcado{margin-top:18px;background:var(--amarelo);border-radius:14px;padding:16px;font-size:15.5px;line-height:1.5}
+.rodape{text-align:center;color:var(--muted);font-size:12.5px;padding:18px 16px 28px}
+.mini{font-size:13.5px;color:var(--muted);margin-top:12px;text-align:center;line-height:1.45}
+@media(min-width:640px){main{padding-top:44px}.op{padding:18px}}
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="topo-in">
+    <button class="voltar" id="voltar" type="button">← Voltar</button>
+    <span class="esp"></span>
+    <span class="marca"><i></i>GST Marketing</span>
+    <span class="esp"></span>
+    <span class="passo" id="passo"></span>
+  </div>
+  <div class="barra"><i id="barra"></i></div>
+</header>
+<main id="app"></main>
+<div class="rodape">GST Marketing · marketing para supermercados · agenciagst.com.br</div>
+
+<script>
+(function () {
+  // ---------- perguntas ----------
+  const P = [
+    { id: 'desafio', t: 'Qual é o <em>maior desafio</em> do seu supermercado hoje?', s: 'Responda 9 perguntas rápidas e eu monto o diagnóstico do marketing da sua loja.', capa: true,
+      ops: ['Pouco movimento no caixa', 'Concorrência de atacarejo e redes grandes', 'Gasto alto com encarte impresso', 'Instagram e WhatsApp parados'] },
+    { id: 'lojas', t: 'Quantas lojas você tem?', ops: ['1 loja', '2 a 3 lojas', '4 a 5 lojas', '6 lojas ou mais'] },
+    { respiro: 'publico' },
+    { id: 'faturamento', t: 'Quanto as lojas faturam por mês, somando todas?', s: 'É só uma faixa, para o diagnóstico fazer sentido para o seu tamanho.', ops: ['Até R$ 400 mil', 'De R$ 400 mil a R$ 1 milhão', 'De R$ 1 a 3 milhões', 'Acima de R$ 3 milhões'] },
+    { id: 'quem', t: 'Quem cuida do marketing hoje?', ops: ['Ninguém, fica para depois', 'Um funcionário da loja, quando sobra tempo', 'Uma agência ou freelancer', 'Eu mesmo'] },
+    { respiro: 'quem' },
+    { id: 'encarte', t: 'Quanto você gasta por mês com encarte impresso?', ops: ['Não uso encarte impresso', 'Até R$ 5 mil', 'De R$ 5 a 15 mil', 'Mais de R$ 15 mil'] },
+    { id: 'anuncios', t: 'Você anuncia no Instagram e no Facebook?', ops: ['Não anuncio', 'Só impulsiono post de vez em quando', 'Anuncio, mas não vejo resultado', 'Anuncio e vejo resultado'] },
+    { respiro: 'encarte' },
+    { id: 'whatsapp', t: 'Você manda ofertas no WhatsApp para os clientes?', ops: ['Não mando', 'Tenho a lista, mas quase não uso', 'Mando de vez em quando', 'Mando todo dia, num grupo'] },
+    { respiro: 'vianorte' },
+    { id: 'meta', t: 'O que você mais quer nos próximos 3 meses?', ops: ['Mais clientes no caixa', 'Clientes comprando mais por visita', 'Gastar menos com encarte', 'Ter um marketing organizado, sem depender de mim'] },
+    { id: 'cargo', t: 'E você, quem é no supermercado?', ops: ['Dono ou sócio', 'Gerente', 'Cuido do marketing', 'Outro'] },
+    { resumo: true },
+  ];
+  const PERGUNTAS = P.filter((x) => x.id).length;
+  const R = {};
+  let i = 0;
+  const pilha = [];
+  const app = document.getElementById('app');
+  const $ = (s) => app.querySelector(s);
+  const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
+  const L = 'ABCDEF';
+
+  function progresso(pct, txt) {
+    document.getElementById('barra').style.width = pct + '%';
+    document.getElementById('passo').textContent = txt || '';
+    document.getElementById('voltar').classList.toggle('on', pilha.length > 0);
+  }
+  function mostra(html) { app.innerHTML = '<div class="tela">' + html + '</div>'; window.scrollTo(0, 0); }
+  function feitas() { return P.slice(0, i).filter((x) => x.id).length; }
+  function vai(n) { pilha.push(i); i = n; render(); }
+  document.getElementById('voltar').onclick = () => { if (pilha.length) { i = pilha.pop(); render(); } };
+
+  // ---------- telas de respiro (provas reais da GST) ----------
+  function respiro(tipo) {
+    let h = '';
+    if (tipo === 'publico') h = `<span class="selo">Você está no lugar certo</span><h2>A GST faz marketing <em>só para supermercados</em>.</h2>
+      <div class="duas"><div class="prova"><div class="num">+50</div><p>lojas atendidas hoje</p></div><div class="prova"><div class="num">+200</div><p>empresas já atendidas</p></div></div>
+      <p class="sub">Responda com sinceridade: é com as suas respostas que eu monto o seu diagnóstico.</p>`;
+    if (tipo === 'quem') {
+      const n = R.quem || '';
+      const txt = /Ninguém/.test(n) ? 'Na maioria dos mercados que a gente atende, o marketing também ficava para depois. Não é falta de vontade: é que o dia a dia da loja engole tudo.'
+        : /funcionário/.test(n) ? 'Quando o marketing fica com alguém da loja, ele sempre perde para a reposição, o caixa e o fornecedor. É normal, e é exatamente aí que o movimento para de crescer.'
+        : /agência/.test(n) ? 'Ter alguém cuidando já é um passo. A pergunta é se esse trabalho aparece no caixa, em clientes e em vendas, e não só em curtidas.'
+        : 'Você conhece a loja como ninguém. O problema é o tempo: o marketing que depende do dono para sempre que o dono precisa resolver outra coisa.';
+      h = `<span class="selo">Sobre o seu marketing hoje</span><h2>Não é culpa sua.</h2><p class="sub" style="font-size:18px">${txt}</p>`;
+    }
+    if (tipo === 'encarte') h = `<span class="selo">Caso real · Supermercado Santa Clara</span><h2>Trocou o encarte impresso pelo digital e <em>cortou R$ 15 a 20 mil por mês</em>.</h2>
+      <div class="prova"><p>As ofertas passaram a chegar pelo <strong>WhatsApp e pelo Instagram</strong>, direto no celular do cliente do bairro, sem gráfica e sem panfleto no chão.</p></div>`;
+    if (tipo === 'vianorte') h = `<span class="selo">Caso real · Supermercado Via Norte</span><h2>Em 12 meses com a GST:</h2>
+      <div class="duas"><div class="prova"><div class="num">+129%</div><p>clientes passando no caixa por mês</p></div><div class="prova"><div class="num">+57%</div><p>no faturamento mensal</p></div></div>
+      <p class="sub">Anúncio para quem mora perto, grupo de ofertas no WhatsApp e oferta nova toda semana. Comparação de setembro de 2025 com setembro de 2026.</p>`;
+    mostra(h + '<button class="btn" id="cont">Continuar →</button>');
+    progresso(Math.round(feitas() / PERGUNTAS * 100), feitas() + ' de ' + PERGUNTAS);
+    $('#cont').onclick = () => vai(i + 1);
+  }
+
+  // ---------- pergunta ----------
+  function pergunta(q) {
+    mostra(`${q.capa ? '<span class="selo">Diagnóstico gratuito · leva 1 minuto</span>' : ''}
+      ${q.capa ? '<h1>' + q.t + '</h1>' : '<h2>' + q.t + '</h2>'}
+      ${q.s ? '<p class="sub">' + q.s + '</p>' : ''}
+      <div class="ops">${q.ops.map((o, k) => `<button class="op${R[q.id] === o ? ' sel' : ''}" data-v="${esc(o)}" type="button"><b>${L[k]}</b><span>${esc(o)}</span></button>`).join('')}</div>`);
+    progresso(Math.round(feitas() / PERGUNTAS * 100), (feitas() + 1) + ' de ' + PERGUNTAS);
+    app.querySelectorAll('.op').forEach((b) => b.onclick = () => {
+      app.querySelectorAll('.op').forEach((x) => x.classList.remove('sel')); b.classList.add('sel');
+      R[q.id] = b.dataset.v;
+      setTimeout(() => vai(i + 1), 220);
+    });
+  }
+
+  // ---------- resumo ----------
+  const minus = (s) => s.charAt(0).toLowerCase() + s.slice(1);
+  function frase() {
+    const partes = [];
+    partes.push(`Você tem <strong>${minus(R.lojas)}</strong>`);
+    partes.push(`fatura <strong>${minus(R.faturamento).replace(/^de /, 'de ')}</strong> por mês`);
+    const q = /Ninguém/.test(R.quem) ? 'ninguém cuida do marketing' : /funcionário/.test(R.quem) ? 'o marketing fica com um funcionário da loja' : /agência/.test(R.quem) ? 'tem agência ou freelancer' : 'você mesmo cuida do marketing';
+    partes.push(q);
+    let t = partes.join(', ') + '. ';
+    t += `O seu maior desafio é <strong>${minus(R.desafio)}</strong> e, nos próximos 3 meses, você quer <strong>${minus(R.meta)}</strong>.`;
+    return t;
+  }
+  function resumo() {
+    mostra(`<span class="selo">Resumindo</span><h2>Esse é o seu caso?</h2><div class="resumo">${frase()}</div>
+      <button class="btn" id="sim">Sim, é isso →</button><button class="btn sec" id="corrigir" type="button">Quero corrigir uma resposta</button>`);
+    progresso(100, 'pronto');
+    $('#sim').onclick = carregando;
+    $('#corrigir').onclick = () => { pilha.length = 0; i = 0; render(); };
+  }
+
+  // ---------- diagnóstico ----------
+  function nivel() {
+    let p = 0;
+    if (/resultado$/.test(R.anuncios) && !/não vejo/.test(R.anuncios)) p += 2; else if (/Anuncio|impulsiono/.test(R.anuncios)) p += 1;
+    if (/todo dia/.test(R.whatsapp)) p += 2; else if (/vez em quando/.test(R.whatsapp)) p += 1;
+    if (/agência/.test(R.quem)) p += 1;
+    return p >= 4 ? 3 : p >= 2 ? 2 : 1;
+  }
+  function carregando() {
+    pilha.push(i);
+    mostra(`<div class="carga"><div class="pct" id="pct">0%</div><h2 style="margin-top:6px">Montando o seu diagnóstico</h2>
+      <ul><li>Lendo as suas respostas</li><li>Comparando com mercados do mesmo porte</li><li>Montando o plano para a sua loja</li></ul></div>`);
+    progresso(100, '');
+    const lis = app.querySelectorAll('.carga li'); let n = 0;
+    const t = setInterval(() => {
+      n += 4; $('#pct').textContent = Math.min(n, 100) + '%';
+      lis.forEach((li, k) => { if (n > (k + 1) * 30) li.classList.add('ok'); });
+      if (n >= 100) { clearInterval(t); setTimeout(diagnostico, 350); }
+    }, 70);
+  }
+  function itensDiag() {
+    const it = [];
+    if (/movimento/.test(R.desafio) || /Mais clientes/.test(R.meta)) it.push(['O seu desafio é <strong>trazer mais gente para o caixa</strong>.', 'Anúncio só para quem mora num raio de poucos quilômetros da loja, com a oferta da semana. É o que trouxe +129% de clientes no Via Norte.']);
+    if (/atacarejo/.test(R.desafio)) it.push(['Você enfrenta <strong>atacarejo e redes grandes</strong>.', 'Mercado de bairro não ganha no preço de tudo. Ganha na proximidade, no atendimento e na oferta certa no dia certo, e é isso que a gente comunica.']);
+    if (/encarte/.test(R.desafio) || /Mais de R\$ 15|5 a 15/.test(R.encarte) || /encarte/.test(R.meta)) it.push(['Você <strong>gasta com encarte impresso</strong>.', 'Encarte digital no WhatsApp e no Instagram, toda semana, sem gráfica. No Santa Clara isso cortou de R$ 15 a 20 mil por mês.']);
+    if (/Não mando|quase não uso/.test(R.whatsapp)) it.push(['Você <strong>quase não usa o WhatsApp</strong> com os clientes.', 'Grupo de ofertas da loja, com oferta todo dia e entrada pelo QR code no caixa. O cliente que já compra passa a voltar mais vezes.']);
+    if (/Não anuncio|impulsiono|não vejo/.test(R.anuncios)) it.push(['Os seus anúncios <strong>' + (/Não anuncio/.test(R.anuncios) ? 'ainda não existem' : 'não estão trazendo resultado') + '</strong>.', 'Campanha montada para supermercado: raio curto, oferta concreta e medida em conversas e clientes, não em curtidas.']);
+    if (/Ninguém|funcionário|Eu mesmo/.test(R.quem) || /organizado/.test(R.meta)) it.push(['O marketing hoje <strong>depende de alguém sem tempo</strong>.', 'Uma equipe só para isso: design, anúncios, redes sociais e WhatsApp, com um portal onde você acompanha os números da loja.']);
+    return it.slice(0, 4);
+  }
+  function diagnostico() {
+    const nv = nivel();
+    R.nivel = nv;
+    const tit = nv === 1 ? 'O seu supermercado tem <em>muito espaço para crescer</em> no digital.' : nv === 2 ? 'Você já começou. Falta <em>transformar isso em clientes no caixa</em>.' : 'Você já está à frente da maioria. Agora é <em>escalar o que funciona</em>.';
+    const pequeno = /Até R\$ 400/.test(R.faturamento);
+    mostra(`<span class="selo">Seu diagnóstico</span><h2>${tit}</h2>
+      <div class="nivel">${[1, 2, 3].map((k) => `<span class="${k <= nv ? 'on' : ''}"></span>`).join('')}</div>
+      <div class="nivel-t"><span>Nível ${nv} de 3</span><span>marketing digital da loja</span></div>
+      <div class="bloco"><h3>Você respondeu que…</h3><div class="itens">${itensDiag().map(([a, b]) => `<div class="item"><div class="vc">${a}</div><div class="gst">${b}</div></div>`).join('')}</div></div>
+      <div class="bloco"><h3>O plano para a sua loja em 3 passos</h3><div class="passos">
+        <div><span><b>Raio-X da loja</b>Concorrentes da cidade, o que eles anunciam, a sua nota no Google e onde está o seu cliente.</span></div>
+        <div><span><b>Oferta toda semana no celular do cliente</b>Encarte digital, grupo de ofertas no WhatsApp e anúncio para o bairro.</span></div>
+        <div><span><b>Número no caixa, não em curtida</b>Você acompanha clientes, ofertas e anúncios num portal com os dados da sua loja.</span></div>
+      </div></div>
+      ${pequeno ? `<div class="oferta"><h3>Quer receber o seu diagnóstico completo?</h3><p>Deixe o seu WhatsApp que a equipe da GST te manda o material e dicas para o seu tamanho de loja.</p><button class="btn" id="seguir">Quero receber →</button></div>`
+        : `<div class="oferta"><h3>Agora, uma conversa de 30 minutos sobre a sua loja</h3><p>Sem custo e sem compromisso. A gente mostra o Raio-X do seu mercado e o que faria nos primeiros 90 dias.</p>
+        <ul><li>Concorrentes da sua cidade e o que eles anunciam</li><li>Onde você está perdendo cliente hoje</li><li>O plano dos primeiros 90 dias</li></ul><button class="btn" id="seguir">Escolher o dia da conversa →</button></div>`}`);
+    progresso(100, '');
+    if (typeof fbq !== 'undefined') fbq('track', 'ViewContent', { content_name: 'diagnostico_quiz' });
+    $('#seguir').onclick = () => { pilha.push(i); pequeno ? contato(null) : agenda(); };
+  }
+
+  // ---------- agenda: segunda a quarta, 10h-12h e 14h-17h; mostra 2 dias e 2 horários ----------
+  let ocupados = new Set(), horas = [10, 11, 14, 15, 16], escolhaDia = null, escolhaHora = null;
+  const spData = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(d);
+  const iso = (dia, h) => new Date(dia + 'T' + String(h).padStart(2, '0') + ':00:00-03:00').toISOString();
+  const livre = (dia, h) => { const x = iso(dia, h); return !ocupados.has(x) && new Date(x).getTime() > Date.now() + 12 * 3600e3; };
+  function diasLivres() {
+    const out = [];
+    for (let k = 0; k < 21 && out.length < 2; k++) {
+      const d = new Date(Date.now() + k * 864e5), dia = spData(d);
+      const dow = new Date(dia + 'T12:00:00-03:00').getUTCDay();
+      if (![1, 2, 3].includes(dow)) continue;
+      if (horas.some((h) => livre(dia, h))) out.push(dia);
+    }
+    return out;
+  }
+  function doisHorarios(dia) {
+    const manha = horas.filter((h) => h < 12 && livre(dia, h)), tarde = horas.filter((h) => h >= 14 && livre(dia, h));
+    const r = [];
+    if (manha[0] != null) r.push(manha[0]);
+    if (tarde[0] != null) r.push(tarde[0]);
+    for (const h of [...manha, ...tarde]) if (r.length < 2 && !r.includes(h)) r.push(h);
+    return r.sort((a, b) => a - b);
+  }
+  const nomeDia = (dia) => { const d = new Date(dia + 'T12:00:00-03:00'); return { sem: new Intl.DateTimeFormat('pt-BR', { weekday: 'long', timeZone: 'America/Sao_Paulo' }).format(d).replace('-feira', ''), dt: new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' }).format(d) }; };
+  async function agenda() {
+    mostra('<h2>Carregando a agenda…</h2>');
+    try { const j = await (await fetch('/api/lead?acao=horarios')).json(); ocupados = new Set(j.ocupados || []); if (j.horas) horas = j.horas; } catch (_) {}
+    desenhaAgenda();
+  }
+  function desenhaAgenda() {
+    const dias = diasLivres();
+    if (!dias.length) return contato(null);
+    if (!dias.includes(escolhaDia)) { escolhaDia = null; escolhaHora = null; }
+    const hs = escolhaDia ? doisHorarios(escolhaDia) : [];
+    if (!hs.includes(escolhaHora)) escolhaHora = null;
+    mostra(`<span class="selo">Conversa de 30 minutos · online</span><h2>Qual dia é melhor para você?</h2>
+      <div class="dias">${dias.map((d) => { const n = nomeDia(d); return `<button type="button" class="slot${d === escolhaDia ? ' sel' : ''}" data-d="${d}">${n.sem.charAt(0).toUpperCase() + n.sem.slice(1)}<small>${n.dt}</small></button>`; }).join('')}</div>
+      ${escolhaDia ? `<p class="rot">E o horário? (Brasília)</p><div class="horas">${hs.map((h) => `<button type="button" class="slot${h === escolhaHora ? ' sel' : ''}" data-h="${h}">${h}h<small>${h < 12 ? 'manhã' : 'tarde'}</small></button>`).join('')}</div>` : ''}
+      <button class="btn" id="ok" ${escolhaDia && escolhaHora != null ? '' : 'disabled'}>Confirmar horário →</button>
+      <p class="mini">Não deu nenhum? <a href="#" id="semhora" style="color:var(--roxo)">Prefiro que me chamem no WhatsApp</a></p>`);
+    app.querySelectorAll('[data-d]').forEach((b) => b.onclick = () => { escolhaDia = b.dataset.d; escolhaHora = null; desenhaAgenda(); });
+    app.querySelectorAll('[data-h]').forEach((b) => b.onclick = () => { escolhaHora = Number(b.dataset.h); desenhaAgenda(); });
+    $('#ok').onclick = () => { pilha.push(i); contato(iso(escolhaDia, escolhaHora)); };
+    $('#semhora').onclick = (e) => { e.preventDefault(); pilha.push(i); contato(null); };
+  }
+  const textoHorario = (x) => new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', weekday: 'long', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).format(new Date(x)).replace(',', '').replace(':00', 'h');
+
+  // ---------- contato ----------
+  function contato(horario) {
+    mostra(`<span class="selo">Último passo</span><h2>${horario ? 'Para quem é a conversa?' : 'Para onde a gente manda?'}</h2>
+      ${horario ? `<div class="marcado">📅 <strong>${textoHorario(horario)}</strong> (horário de Brasília)</div>` : ''}
+      <form id="f" novalidate>
+        <label>Seu nome<input name="nome" autocomplete="name" required></label>
+        <label>WhatsApp com DDD<input name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="(11) 99999-9999" required></label>
+        <label>Nome do supermercado<input name="supermercado" required></label>
+        <label>Cidade<input name="cidade" autocomplete="address-level2"></label>
+        <input class="isca" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button class="btn" id="env" type="submit">${horario ? 'Confirmar a conversa' : 'Receber o diagnóstico'}</button>
+        <div class="erro" id="erro"></div>
+        <p class="mini">Seus dados ficam só com a GST e servem para falar com você sobre o diagnóstico.</p>
+      </form>`);
+    const f = $('#f');
+    f.whatsapp.oninput = () => { let d = f.whatsapp.value.replace(/\D/g, '').slice(0, 11); f.whatsapp.value = d.length > 6 ? `(${d.slice(0, 2)}) ${d.slice(2, d.length - 4)}-${d.slice(-4)}` : d.length > 2 ? `(${d.slice(0, 2)}) ${d.slice(2)}` : d; };
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      const erro = $('#erro'); erro.textContent = '';
+      if (!f.nome.value.trim() || f.whatsapp.value.replace(/\D/g, '').length < 10 || !f.supermercado.value.trim()) { erro.textContent = 'Preencha nome, WhatsApp com DDD e o nome do supermercado.'; return; }
+      const bt = $('#env'); bt.disabled = true; bt.textContent = 'Enviando…';
+      const eventId = 'quiz-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+      const u = new URLSearchParams(location.search);
+      const quiz = {}; P.filter((x) => x.id).forEach((x) => { if (R[x.id]) quiz[x.id] = R[x.id]; });
+      const corpo = { formulario: 'quiz', nome: f.nome.value, whatsapp: f.whatsapp.value, supermercado: f.supermercado.value, cidade: f.cidade.value,
+        lojas: R.lojas || '', faturamento: R.faturamento || '', marketing: R.quem || '', desafio: R.desafio || '', quiz, nivel: R.nivel,
+        reuniao_em: horario || '', event_id: eventId, site: f.site.value };
+      ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'].forEach((k) => { if (u.get(k)) corpo[k] = u.get(k); });
+      try {
+        const r = await fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+        const j = await r.json().catch(() => ({}));
+        if (r.status === 409 || j.erro === 'ocupado' || j.erro === 'horario') { ocupados.add(horario); escolhaHora = null; erro.textContent = 'Esse horário acabou de ser ocupado. Escolha outro.'; setTimeout(() => { pilha.pop(); desenhaAgenda(); }, 1600); return; }
+        if (!r.ok || !j.ok) throw new Error();
+        if (typeof fbq !== 'undefined') { fbq('track', 'Lead', { content_name: 'quiz_diagnostico' }, { eventID: eventId }); if (horario) fbq('track', 'Schedule', {}, { eventID: eventId + '-s' }); }
+        fim(horario, f.nome.value.trim().split(' ')[0]);
+      } catch (_) { bt.disabled = false; bt.textContent = 'Tentar de novo'; erro.textContent = 'Não consegui enviar agora. Confira a internet e tente de novo.'; }
+    };
+  }
+  function fim(horario, nome) {
+    pilha.length = 0;
+    mostra(`<span class="selo">Tudo certo</span><h2>${horario ? 'Conversa marcada, ' + esc(nome) + '!' : 'Recebido, ' + esc(nome) + '!'}</h2>
+      ${horario ? `<div class="marcado">📅 <strong>${textoHorario(horario)}</strong> (Brasília)</div><p class="sub">A equipe da GST vai te chamar no WhatsApp para confirmar e mandar o link da conversa. Se precisar mudar o horário, é só responder por lá.</p>`
+        : '<p class="sub">A equipe da GST vai te chamar no WhatsApp com o seu diagnóstico.</p>'}
+      <a class="btn" style="text-decoration:none" href="https://www.agenciagst.com.br/">Conhecer a GST →</a>`);
+    progresso(100, '');
+  }
+
+  function render() {
+    const q = P[i];
+    if (!q) return resumo();
+    if (q.respiro) return respiro(q.respiro);
+    if (q.resumo) return resumo();
+    pergunta(q);
+  }
+  render();
+})();
+</script>
+</body>
+</html>
