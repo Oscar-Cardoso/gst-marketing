@@ -43,7 +43,7 @@ function prazoISO(v) {
 async function base() {
   const [clientes, equipe] = await Promise.all([
     sb('clientes?select=id,nome,socio,status,tier,contato,pasta_drive,tipo_servico&order=nome'),
-    sb('equipe?select=id,nome,funcao&ativo=eq.true&order=nome'),
+    sb('equipe?select=id,nome,funcao,whatsapp&ativo=eq.true&order=nome'),
   ]);
   return { clientes, equipe };
 }
@@ -94,6 +94,7 @@ const FERRAMENTAS = [
   { name: 'iniciar_onboarding', description: 'Começa o onboarding de um cliente novo: cria as 8 tarefas padrão (grupo, acessos, estudos, auditoria, marca, calendário, primeira campanha, reunião de alinhamento) com prazo e responsável de cada área (sem responsável, a Ester). Não duplica se já existirem. Cliente novo cadastrado como implantação já começa sozinho.', input_schema: { type: 'object', properties: { cliente: { type: 'string' } }, required: ['cliente'] } },
   { name: 'anotar_diario', description: 'Grava um registro no Diário do escritório (decisão, recado, mudança, fato importante).', input_schema: { type: 'object', properties: { resumo: { type: 'string' }, cliente: { type: 'string' }, tipo: { type: 'string', enum: ['decisao', 'nota', 'cliente', 'equipe', 'financeiro'] } }, required: ['resumo'] } },
   { name: 'consultar_processo', description: 'Base de treinamento da GST: processos, modelos e checklists de cada área (ex.: gestão de Instagram, cronograma de stories, análise de perfil). Sem argumentos lista o que existe; com texto ou area traz o conteúdo completo.', input_schema: { type: 'object', properties: { texto: { type: 'string' }, area: { type: 'string', enum: [...AREAS, 'geral'] } } } },
+  { name: 'conversa_privada', description: 'Lê o que uma pessoa da equipe conversou com você (Fiscal) no privado do WhatsApp: os pedidos dela e as suas respostas. Use quando o Oscar ou a Jéssica perguntarem o que alguém te pediu, ou para recuperar pedidos que não viraram tarefa.', input_schema: { type: 'object', properties: { pessoa: { type: 'string' }, dias: { type: 'number' } }, required: ['pessoa'] } },
   { name: 'mensagens_grupo', description: 'Últimas mensagens recebidas nos grupos de WhatsApp de um cliente (o que o cliente pediu, aprovou ou perguntou).', input_schema: { type: 'object', properties: { cliente: { type: 'string' }, dias: { type: 'number' } }, required: ['cliente'] } },
   { name: 'financeiro', description: 'Fechamento mensal da GST (ago/26 em diante): receita, parte do Dimas, custos de design/tráfego/social, despesas, resultado e clientes por mês. Use para comparar meses.', input_schema: { type: 'object', properties: { meses: { type: 'number', description: 'quantos meses mais recentes (padrão 3)' } } } },
   { name: 'publicar_tarefas_grupo_interno', description: 'Publica no grupo interno da equipe no WhatsApp ("GST, Estratégia e Tráfego") a lista de tarefas abertas, separada por pessoa. Use SÓ quando o Oscar ou a Jéssica pedirem explicitamente para enviar/atualizar as tarefas no grupo interno. Com previa=true só devolve o texto, sem enviar.', input_schema: { type: 'object', properties: { previa: { type: 'boolean' }, pessoas: { type: 'array', items: { type: 'string' }, description: 'opcional: só essas pessoas' } } } },
@@ -115,7 +116,7 @@ const FERRAMENTAS_CLIENTE = new Set(['saldo_anuncios', 'registrar_saldo', 'relat
 const FERRAMENTAS_CLIENTE_EQUIPE = new Set(['saldo_anuncios', 'registrar_saldo', 'ver_cliente', 'listar_tarefas', 'criar_tarefa', 'atualizar_tarefa', 'registrar_oferta', 'consultar_processo']); // equipe no grupo do cliente: só registrar e ajustar tarefas
 const publico = (ctx) => ctx.modo === 'cliente' || !ctx.admin; // resposta lida por equipe ou cliente: sem números da agência
 // gestora de clientes (Ester) no privado: tudo do escritório, menos a parte financeira da agência, os leads/CRM e mandar mensagem em grupo
-const FERRAMENTAS_FORA_GESTORA = new Set(['financeiro', 'leads', 'lead_atualizar', 'mensagem_lead', 'publicar_tarefas_grupo_interno', 'previa_mensagem_grupos', 'confirmar_envio_grupos']);
+const FERRAMENTAS_FORA_GESTORA = new Set(['conversa_privada', 'financeiro', 'leads', 'lead_atualizar', 'mensagem_lead', 'publicar_tarefas_grupo_interno', 'previa_mensagem_grupos', 'confirmar_envio_grupos']);
 const financeiroTexto = (d) => d.tipo === 'financeiro' || /R\$\s?\d|\bmensalidade|\bfaturamento|\breceita|\blucro|\bcomiss/i.test(d.resumo || '');
 async function executar(nome, a, ctx) {
   const B = ctx.B;
@@ -445,6 +446,19 @@ async function executar(nome, a, ctx) {
     if (!achados.length && q) achados = ps.filter((x) => q.split(' ').some((w) => w.length > 3 && norm(x.titulo + ' ' + x.resumo).includes(w)));
     return achados.length ? { processos: achados.slice(0, 3).map((x) => ({ titulo: x.titulo, area: x.area, conteudo: x.conteudo })) } : { nada: 'não há processo cadastrado sobre isso', existentes: ps.map((x) => x.titulo) };
   }
+  if (nome === 'conversa_privada') {
+    const p = pes(a.pessoa);
+    const dias = Math.min(Number(a.dias) || 5, 30);
+    const desde = new Date(Date.now() - dias * 864e5).toISOString();
+    const fone = String(p.whatsapp || '').replace(/\D/g, '');
+    const fim = fone.slice(-8);
+    const primeiro = String(p.nome).split(/[\s·]+/)[0];
+    const deles = await sb(`whatsapp_mensagens?select=chat_id,remetente,nome_remetente&eh_grupo=eq.false&de_mim=eq.false&recebida_em=gte.${desde}&limit=500`);
+    const chats = [...new Set(deles.filter((m) => (fim && String(m.remetente || m.chat_id || '').replace(/\D/g, '').endsWith(fim)) || norm(m.nome_remetente || '').startsWith(norm(primeiro))).map((m) => m.chat_id))];
+    if (!chats.length) return { nada: `não achei conversa no privado com ${p.nome} nos últimos ${dias} dias` };
+    const ms = await sb(`whatsapp_mensagens?select=recebida_em,de_mim,texto,tipo&eh_grupo=eq.false&chat_id=in.(${chats.map((c) => '"' + c + '"').join(',')})&recebida_em=gte.${desde}&order=recebida_em.asc&limit=200`);
+    return { pessoa: p.nome, mensagens: ms.filter((m) => m.texto).map((m) => `${fmt(m.recebida_em)} ${m.de_mim ? 'Fiscal' : p.nome}: ${String(m.texto).slice(0, 400)}`) };
+  }
   if (nome === 'mensagens_grupo') {
     const c = cli(a.cliente);
     const desde = new Date(Date.now() - Math.min(Number(a.dias) || 3, 30) * 864e5).toISOString();
@@ -490,7 +504,7 @@ Use as ferramentas para consultar e mudar o escritório; nunca invente tarefa, n
 Quando pedirem para fazer algo (criar tarefa, mudar responsável, registrar oferta, anotar), faça direto e confirme em uma linha o que ficou. Só pergunte antes se faltar algo essencial (qual cliente) ou se o pedido for ambíguo.
 Regras: ${regraComercial(B)} Sem responsável ou prazo a tarefa fica em triagem. Prazo sem hora = 18h do dia. "Amanhã", "sexta" etc. são relativos a hoje.
 Quando perguntarem como fazer algo (ou a Jéssica pedir ajuda), consulte a base de processos e responda em passo a passo, adaptado ao cliente quando houver. Quando perguntarem o que um cliente falou ou pediu, veja as mensagens do grupo.
-Você não manda mensagem para pessoas da equipe no privado; só responde aqui. Exceções:
+Esta conversa é no privado do WhatsApp do escritório: você recebe e responde mensagens no privado de cada pessoa da equipe (Oscar, Jéssica, Ester e outros). Nunca diga que não tem acesso ao privado. Para saber o que alguém te pediu no privado, use conversa_privada; para recuperar pedidos que não viraram tarefa, leia e crie as tarefas com criar_tarefa (responsável = quem pediu quando ela disse \"pra mim\"). Permissões e acessos já estão liberados no sistema: nunca diga que algo depende de \"dev\" ou de liberar acesso; se uma ferramenta der erro, diga o erro. Você não manda mensagem para pessoas da equipe no privado por iniciativa própria; só responde aqui. Exceções:
 1) Publicar as tarefas no grupo interno da equipe com publicar_tarefas_grupo_interno, só quando o Oscar ou a Jéssica pedirem claramente ("manda/atualiza as tarefas no grupo"). Se for ambíguo, mostre a prévia (previa=true) e pergunte.
 2) Mensagem nos grupos dos clientes, só quando o Oscar ou a Jéssica pedirem: SEMPRE em duas etapas. Primeiro previa_mensagem_grupos (modelo pronto ou texto ditado por eles), mostre a prévia e a lista de grupos e pergunte "Posso enviar?". Só chame confirmar_envio_grupos quando a pessoa responder que sim, numa mensagem seguinte. Nunca envie para cliente por conta própria, nunca invente texto para o cliente sem pedido, e não altere o texto do modelo sem pedirem. Para ver os modelos use modelos_mensagem. Comunicados para a equipe (ex.: modelo acesso_escritorio) usam o mesmo fluxo com grupo_interno=true.
 Depois de enviar, confirme em uma linha. Para outros recados, escreva o texto pronto para a pessoa copiar e enviar.
