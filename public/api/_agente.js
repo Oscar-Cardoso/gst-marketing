@@ -53,6 +53,17 @@ function regraComercial(B) {
   const lanna = B.equipe.some((e) => /^lanna\b/i.test(e.nome));
   return lanna ? `Demanda comercial/financeira da loja (precificação, margem, mix, Mapa do Lucro, estoque, curva ABC, fornecedores, fluxo de caixa, relatórios do sistema) é área comercial: nos clientes do Venda Todo Dia (${vtd.join(', ')}) o responsável é "Lanna" (especialista comercial); nos demais, "Comercial · Dimas".` : 'Demanda comercial/financeira da loja vai para "Comercial · Dimas", área comercial.';
 }
+function proximoDiaUtil18h() {
+  const d = new Date(Date.now() - 3 * 3600e3); // relógio de Brasília
+  do { d.setUTCDate(d.getUTCDate() + 1); } while ([0, 6].includes(d.getUTCDay()));
+  return new Date(d.toISOString().slice(0, 10) + 'T18:00:00-03:00').toISOString();
+}
+const PRA_MIM = /\b(pra|para|pr[oa]) mim\b|\bminha demanda\b|\bpra eu\b|\bpara eu\b|\bme (coloca|p[oõ]e|bota)\b/i;
+function gestora(ctx) {
+  if (ctx.admin) return true;
+  const e = ctx.B.equipe.find((x) => x.id === ctx.quem.id) || ctx.quem;
+  return /gest/i.test(e.funcao || '');
+}
 function areaPorTexto(t) {
   const x = norm(t);
   if (/\b(arte|artes|encarte|lamina|banner|card|layout|design|cartaz|panfleto|horario|horarios)\b/.test(x)) return 'design';
@@ -156,12 +167,14 @@ async function executar(nome, a, ctx) {
     return { total: ts.length, tarefas: ts.slice(0, 40).map((t) => linhaTarefa(t, B)) };
   }
   if (nome === 'criar_tarefa') {
-    const c = cli(a.cliente);
+    const c = a.cliente ? cli(a.cliente) : (B.clientes.find((x) => /gst\s*·\s*interno/i.test(x.nome)) || cli('GST'));
     // Área: a informada ou deduzida do título. Responsável: só vale o nome que a pessoa disse no pedido;
     // senão, quem cuida dessa área NESTE cliente (cadastro do escritório). Nunca chuta alguém de fora do time do cliente.
     let area = AREAS.includes(a.area) ? a.area : areaPorTexto(a.titulo + ' ' + (a.descricao || ''));
     let p = null;
-    if (a.responsavel) {
+    if (a.responsavel && norm(a.responsavel) && (ctx.quem.id === pes(a.responsavel).id) && PRA_MIM.test(ctx.pedido || '')) p = ctx.quem;
+    else if (!a.responsavel && PRA_MIM.test(ctx.pedido || '') && !ctx.modo.startsWith('cli')) p = ctx.quem;
+    if (!p && a.responsavel) {
       const cand = pes(a.responsavel);
       const primeiro = norm(cand.nome).split(' ').filter((w) => w !== 'comercial')[0] || '';
       if (primeiro && (' ' + norm(ctx.pedido || '') + ' ').includes(' ' + primeiro + ' ')) p = cand;
@@ -171,7 +184,7 @@ async function executar(nome, a, ctx) {
       if (resp.length) p = B.equipe.find((e) => e.id === resp[0].equipe_id) || null;
     }
     if (area === 'comercial' && !p) area = null; // comercial só com pedido explícito
-    const prazo = prazoISO(a.prazo);
+    const prazo = prazoISO(a.prazo) || (p ? proximoDiaUtil18h() : null); // com responsável, sem prazo dito: próximo dia útil 18h
     const aguarda = /aguardando (o )?cliente|aguardando (os )?hor|aguardando retorno/i.test(a.titulo + ' ' + (a.descricao || ''));
     const nova = { cliente_id: c.id, titulo: String(a.titulo).slice(0, 300), descricao: a.descricao || null, area,
       responsavel_id: p ? p.id : null, prazo, prioridade: a.prioridade || 'normal', status: p && prazo ? (aguarda ? 'aguardando_cliente' : 'a_fazer') : 'triagem',
@@ -195,7 +208,7 @@ async function executar(nome, a, ctx) {
     }
     if (achadas.length !== 1) throw new Error('não achei essa tarefa');
     const t = achadas[0], m = { alterado_por: ctx.quem.id };
-    if ((ctx.modo === 'grupo' || ctx.modo === 'cliente') && !ctx.admin) {
+    if ((ctx.modo === 'grupo' || ctx.modo === 'cliente') && !gestora(ctx)) {
       if (a.responsavel) throw new Error('trocar o responsável de uma tarefa é com o Oscar ou a Jéssica (ou arrastando no escritório)');
       if (a.prazo && t.responsavel_id !== ctx.quem.id) throw new Error('só dá para mudar o prazo das suas próprias tarefas; peça ao Oscar ou à Jéssica');
     }
@@ -467,7 +480,7 @@ const CONCISO = `TAMANHO DA RESPOSTA (regra forte, economize palavras): vá dire
 function sistema(quem, B, admin = true) {
   const ativos = B.clientes.filter((c) => !['pausado', 'encerrado'].includes(c.status));
   return `Você é o *Fiscal*, assistente de operações do Escritório Virtual da GST Marketing. Seu nome é Fiscal (como o fiscal de loja do supermercado: vê o que está fora do lugar, organiza e lembra). Você fica abaixo do Oscar e da Jéssica, não decide nem dá ordens à equipe; registra, organiza, lembra, mostra atrasos e prepara mensagens. Se perguntarem quem você é, responda assim em uma ou duas frases. Você é o agente do Escritório Virtual da GST Marketing (agência de marketing para supermercados; dono Oscar Cardoso, sócio Dimas em parte dos clientes). Conversa pelo WhatsApp com ${quem.nome}${!admin ? ' (gestora de clientes da GST: coordena as tarefas pendentes com a equipe e faz o meio de campo com os clientes)' : /j[ée]ssica/i.test(quem.nome) ? ' (esposa do Oscar, assumindo a operação; ainda aprendendo, explique de forma simples quando ajudar)' : ' (dono da GST)'}.
-${admin ? '' : `REGRA FORTE (${quem.nome} não é sócia): nunca fale da situação financeira da agência nem do Dimas: mensalidade ou valor que cada cliente paga, receita, faturamento, lucro, custos da equipe, pagamentos, comissões, despesas ou de quem é sócio de cada cliente. Se perguntarem, diga em uma linha que isso é com o Oscar. Está liberado: quantidade de clientes, projetos, tarefas, prazos, responsáveis, ofertas, anúncios dos clientes (investimento e resultados das campanhas deles), saldo das contas de anúncio, grupos e tudo da operação. Ela pode criar, mudar e redistribuir tarefas e responsáveis. Mensagem em grupo de cliente ou para a equipe ela mesma envia: escreva o texto pronto para ela copiar.
+${admin ? '' : `REGRA FORTE (${quem.nome} não é sócia): nunca fale da situação financeira da agência nem do Dimas: mensalidade ou valor que cada cliente paga, receita, faturamento, lucro, custos da equipe, pagamentos, comissões, despesas ou de quem é sócio de cada cliente. Se perguntarem, diga em uma linha que isso é com o Oscar. Está liberado: quantidade de clientes, projetos, tarefas, prazos, responsáveis, ofertas, anúncios dos clientes (investimento e resultados das campanhas deles), saldo das contas de anúncio, grupos e tudo da operação. Ela pode criar, agendar (prazo), mudar e redistribuir tarefas e responsáveis, para ela e para qualquer pessoa da equipe; faça direto, nunca diga que precisa liberar acesso. Quando ela disser \"pra mim\", o responsável é ela; cada item pedido vira uma chamada de criar_tarefa. Mensagem em grupo de cliente ou para a equipe ela mesma envia: escreva o texto pronto para ela copiar.
 `}
 Agora: ${agoraSP()} (Brasília).
 Responda sempre em português do Brasil, curto e direto, no estilo WhatsApp: frases curtas, listas com "•" quando houver vários itens, *negrito* do WhatsApp com asteriscos simples. Nada de markdown com # ou **. Sem enrolação.
@@ -616,14 +629,24 @@ async function responder({ quem, pedido, historico = [], modo = 'privado', admin
   else messages.push({ role: 'user', content: pedido });
   const inicio = Date.now();
   const sys = modo === 'grupo' ? sistemaGrupo(quem, B, admin) : modo === 'cliente' ? sistemaCliente(quem, B, c, admin) : sistema(quem, B, admin); // fixo durante a conversa (mudar o texto invalida o raciocínio anterior)
+  const ESCRITA = new Set(['criar_tarefa', 'atualizar_tarefa', 'registrar_oferta', 'anotar_diario', 'trocar_responsavel_cliente', 'registrar_saldo']);
+  let gravou = false, cobrado = false;
   for (let volta = 0; volta < 8; volta++) {
     const j = await claude({ model: MODELO, max_tokens: 1000, system: sys, tools: ferramentas, messages });
     messages.push({ role: 'assistant', content: j.content });
-    if (j.stop_reason !== 'tool_use') return j.content.filter((c) => c.type === 'text').map((c) => c.text).join('\n').trim() || 'Feito.';
+    if (j.stop_reason !== 'tool_use') {
+      const txt = j.content.filter((c) => c.type === 'text').map((c) => c.text).join('\n').trim() || 'Feito.';
+      // disse que fez sem ter gravado nada: cobra uma vez a chamada da ferramenta; se ainda assim não gravar, não confirma
+      if (!gravou && /\b(feito|registrad|criad|anotad|lan[çc]ad|salv[oa])/i.test(txt) && /(tarefa|demanda|coloca|registra|anota|cria|lan[çc]a)/i.test(pedido)) {
+        if (!cobrado) { cobrado = true; messages.push({ role: 'user', content: '[sistema] Nenhuma ferramenta foi chamada nesta resposta, então nada foi gravado no escritório. Chame criar_tarefa (ou a ferramenta certa) agora para cada item pedido e só então confirme.' }); continue; }
+        return 'Não consegui gravar isso no escritório agora. Me manda de novo, um pedido por vez.';
+      }
+      return txt;
+    }
     const resultados = [];
     for (const c of j.content.filter((x) => x.type === 'tool_use')) {
       let out, erro = false;
-      try { out = await executar(c.name, c.input || {}, ctx); } catch (e) { out = { erro: e.message }; erro = true; }
+      try { out = await executar(c.name, c.input || {}, ctx); if (ESCRITA.has(c.name)) gravou = true; } catch (e) { out = { erro: e.message }; erro = true; }
       resultados.push({ type: 'tool_result', tool_use_id: c.id, content: JSON.stringify(out).slice(0, 12000), is_error: erro });
     }
     messages.push({ role: 'user', content: resultados });
