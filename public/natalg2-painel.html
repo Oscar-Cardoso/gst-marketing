@@ -61,6 +61,22 @@
   a.f{color:var(--vinho);font-weight:600}
   .msg{background:#fff;border-radius:14px;padding:28px;text-align:center;margin-top:30px}
   .rod{color:var(--cinza);font-size:12px;margin-top:12px}
+  .ptot{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--cinza);margin:0 0 10px}
+  .ptot b{color:var(--tinta);font-size:15px}
+  .tab.rolar{max-height:560px;overflow:auto}
+  th button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px;color:inherit;font:inherit}
+  th button:focus-visible{outline:2px solid var(--vinho);outline-offset:2px;border-radius:4px}
+  th button i{font-style:normal;font-size:11px;opacity:.35}
+  th button.on{color:var(--vinho);font-weight:700}th button.on i{opacity:1}
+  td.v,th.v{text-align:right;font-variant-numeric:tabular-nums}
+  tr.cad{cursor:pointer}tr.cad:hover td{background:#fdf9f3}
+  tr.cad td.p .seta{display:inline-block;width:14px;color:var(--vinho);transition:transform .15s}
+  tr.cad.aberto td{background:#fbf3e8}tr.cad.aberto .seta{transform:rotate(90deg)}
+  tr.itens td{background:#fbf3e8;white-space:normal;padding:0 10px 12px 34px}
+  .it{background:#fff;border:1px solid var(--linha);border-radius:10px;overflow:hidden;max-width:720px}
+  .it div{display:grid;grid-template-columns:52px 1fr 100px;gap:10px;padding:7px 12px;border-bottom:1px solid var(--linha);font-size:13px}
+  .it div:last-child{border-bottom:0}.it div.tt{background:#faf5ee;font-weight:700}
+  .it span:first-child{color:var(--vinho);font-weight:700}.it span:last-child{text-align:right;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -83,7 +99,7 @@
 <script>
 (function(){
   var p=new URLSearchParams(location.hash.slice(1)||location.search.slice(1));
-  var k=p.get('k')||''; var testes=false, cpfAberto=false, dados=null, busca='', loja='', pLoja='';
+  var k=p.get('k')||''; var testes=false, cpfAberto=false, dados=null, busca='', loja='', pLoja='', pBusca='', pOrdem='cupons', pDesc=true, abertos={};
   var $=function(i){return document.getElementById(i)};
   var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
   var brl=function(v){return 'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})};
@@ -132,7 +148,7 @@
       return '<div title="'+dia(d)+': '+j.porDia[d]+'"><b>'+j.porDia[d]+'</b><span style="height:'+(j.porDia[d]*100/md)+'%"></span>'+dia(d)+'</div>'}).join('')+'</div>':'<p class="rod">Nenhum cadastro ainda.</p>');
     var m=Object.keys(j.motivos);
     h+='<h2 style="margin-top:16px">Por que a foto foi recusada</h2>'+(m.length?'<div class="mot">'+m.sort(function(a,b){return j.motivos[b]-j.motivos[a]}).map(function(x){return '<span>'+esc(MOT[x]||x)+': <b>'+j.motivos[x]+'</b></span>'}).join('')+'</div>':'<p class="rod">Nenhuma recusa.</p>')+'</div></div>';
-    h+='<div class="box" style="margin-top:12px"><h2>Produtos mais comprados</h2><div class="barra"><select id="pLoja"><option value="">Todas as lojas</option>'+lojas.map(function(l){return '<option'+(l===pLoja?' selected':'')+'>'+esc(l)+'</option>'}).join('')+'</select><span class="rod" style="margin:0">Lido das fotos de '+num(j.comItens||0)+' de '+num(r.cupons)+' cupons</span></div><div class="tab" id="ptab"></div><p class="rod">Leitura automática da foto: cupons longos podem sair cortados, então use como tendência (ranking), não como número exato de vendas.</p></div>';
+    h+='<div class="box" style="margin-top:12px"><h2>Produtos mais comprados</h2><div class="barra"><select id="pLoja"><option value="">Todas as lojas</option>'+lojas.map(function(l){return '<option'+(l===pLoja?' selected':'')+'>'+esc(l)+'</option>'}).join('')+'</select><span class="rod" style="margin:0">Lido das fotos de '+num(j.comItens||0)+' de '+num(r.cupons)+' cupons</span><input id="pBusca" placeholder="Buscar produto" value="'+esc(pBusca)+'"></div><div class="ptot" id="ptot"></div><div class="tab rolar" id="ptab"></div><p class="rod">Toque no nome de uma coluna para ordenar por ela. Leitura automática da foto: cupons longos podem sair cortados, então use como tendência (ranking), não como número exato de vendas.</p></div>';
     h+='<div class="box" style="margin-top:12px"><h2>Cadastros</h2><div class="barra">'+
       '<input id="busca" placeholder="Buscar nome, número da sorte, NFC-e, CPF ou WhatsApp" value="'+esc(busca)+'">'+
       '<select id="loja"><option value="">Todas as lojas</option>'+lojas.map(function(l){return '<option'+(l===loja?' selected':'')+'>'+esc(l)+'</option>'}).join('')+'</select>'+
@@ -145,6 +161,10 @@
     $('csv').onclick=csv;
     produtos();
     $('pLoja').onchange=function(e){pLoja=e.target.value;produtos()};
+    $('pBusca').oninput=function(e){pBusca=e.target.value;produtos()};
+    $('ptab').onclick=function(e){var b=e.target.closest('button[data-o]');if(!b)return;var o=b.getAttribute('data-o');if(pOrdem===o)pDesc=!pDesc;else{pOrdem=o;pDesc=o!=='produto'}produtos()};
+    $('tab').onclick=function(e){if(e.target.closest('a'))return;var tr=e.target.closest('tr.cad');if(!tr)return;var id=tr.getAttribute('data-id');abertos[id]=!abertos[id];tabela()};
+    $('tab').onkeydown=function(e){if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('tr.cad')){e.preventDefault();e.target.click()}};
   }
 
   function tabela(){
@@ -153,15 +173,23 @@
       (mostra.length?mostra.map(function(c){
         var st=c.teste?'<span class="tag t">teste</span> ':'';
         st+=c.status==='revisar'?'<span class="tag r" title="'+esc(c.obs)+'">revisar</span>':'<span class="tag">ok</span>';
-        return '<tr><td class="n">'+esc(c.numero)+'</td><td>'+dt(c.em)+'</td><td class="p">'+esc(c.nome)+'</td><td class="p">'+tel(c.whatsapp)+'</td><td class="p">'+cpfF(c.cpf)+'</td><td>'+esc(c.loja)+'</td><td>'+esc(c.cupom)+'</td><td>'+brl(c.valor)+'</td><td>'+(c.ofertas?'Sim':'—')+'</td><td>'+st+'</td><td>'+(c.foto?'<a class="f" target="_blank" rel="noopener noreferrer" href="/api/sorteio-g2-painel?k='+encodeURIComponent(k)+'&foto='+c.id+'">ver</a>':'—')+'</td></tr>'}).join(''):'<tr><td colspan="11">Nenhum cadastro encontrado.</td></tr>')+
+        var it=c.itens||[], ab=!!abertos[c.id];
+        var det=ab?'<tr class="itens"><td colspan="11">'+(it.length?'<div class="it"><div class="tt"><span>Qtd</span><span>Produto</span><span>Valor</span></div>'+it.map(function(x){return '<div><span>'+num(Number(x.qtd)||1)+'x</span><span>'+esc(x.descricao)+'</span><span>'+(x.valor!=null?brl(Number(x.valor)||0):'—')+'</span></div>'}).join('')+'<div class="tt"><span></span><span>'+it.length+(it.length>1?' itens lidos da foto':' item lido da foto')+'</span><span>'+brl(it.reduce(function(s,x){return s+(Number(x.valor)||0)},0))+'</span></div></div>':'<p class="rod" style="margin:6px 0 0">Os produtos deste cupom não foram lidos da foto.'+(c.foto?' Abra a foto em “ver”.':'')+'</p>')+'</td></tr>':'';
+        return '<tr class="cad'+(ab?' aberto':'')+'" data-id="'+c.id+'" tabindex="0" aria-expanded="'+ab+'" title="Ver os produtos do cupom"><td class="n">'+esc(c.numero)+'</td><td>'+dt(c.em)+'</td><td class="p"><span class="seta" aria-hidden="true">▸</span>'+esc(c.nome)+'</td><td class="p">'+tel(c.whatsapp)+'</td><td class="p">'+cpfF(c.cpf)+'</td><td>'+esc(c.loja)+'</td><td>'+esc(c.cupom)+'</td><td>'+brl(c.valor)+'</td><td>'+(c.ofertas?'Sim':'—')+'</td><td>'+st+'</td><td>'+(c.foto?'<a class="f" target="_blank" rel="noopener noreferrer" href="/api/sorteio-g2-painel?k='+encodeURIComponent(k)+'&foto='+c.id+'">ver</a>':'—')+'</td></tr>'+det}).join(''):'<tr><td colspan="11">Nenhum cadastro encontrado.</td></tr>')+
       '</tbody></table>'+(l.length>500?'<p class="rod" style="padding:0 10px">Mostrando os 500 mais recentes de '+num(l.length)+'. Use a busca ou baixe a planilha para ver todos.</p>':'');
   }
 
   function produtos(){
-    var l=dados.produtos.filter(function(p){return !pLoja||p.lojas[pLoja]}).map(function(p){return {produto:p.produto,cupons:pLoja?p.lojas[pLoja]:p.cupons,qtd:p.qtd,valor:p.valor}})
-      .sort(function(a,b){return b.cupons-a.cupons||b.valor-a.valor}).slice(0,20);
-    $('ptab').innerHTML='<table style="min-width:520px"><thead><tr><th>#</th><th>Produto</th><th>Em quantos cupons</th>'+(pLoja?'':'<th>Quantidade</th><th>Valor</th>')+'</tr></thead><tbody>'+
-      (l.length?l.map(function(p,i){return '<tr><td class="n">'+(i+1)+'</td><td>'+esc(p.produto)+'</td><td>'+num(p.cupons)+'</td>'+(pLoja?'':'<td>'+num(p.qtd)+'</td><td>'+brl(p.valor)+'</td>')+'</tr>'}).join(''):'<tr><td colspan="5">Ainda sem produtos lidos.</td></tr>')+'</tbody></table>';
+    var b=pBusca.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+    var l=dados.produtos.filter(function(p){return !pLoja||p.lojas[pLoja]}).map(function(p){var x=pLoja?p.lojas[pLoja]:p;return {produto:p.produto,cupons:x.cupons,qtd:x.qtd,valor:x.valor}});
+    var tq=0,tv=0; l.forEach(function(p){tq+=p.qtd;tv+=p.valor});
+    $('ptot').innerHTML='<span><b>'+num(l.length)+'</b> produtos diferentes</span><span><b>'+num(Math.round(tq))+'</b> unidades</span><span><b>'+brl(tv)+'</b> em produtos lidos</span>'+(pLoja?'<span>na loja '+esc(pLoja)+'</span>':'');
+    var mostra=b?l.filter(function(p){return p.produto.toLowerCase().indexOf(b)>=0}):l;
+    var o=pOrdem, s=pDesc?-1:1;
+    mostra.sort(function(x,y){var r=o==='produto'?x.produto.localeCompare(y.produto,'pt-BR'):(x[o]-y[o]);return r*s||(y.cupons-x.cupons)||(y.valor-x.valor)});
+    function th(c,rot,cls){var on=pOrdem===c;return '<th'+(cls?' class="'+cls+'"':'')+(on?' aria-sort="'+(pDesc?'descending':'ascending')+'"':'')+'><button type="button" data-o="'+c+'" class="'+(on?'on':'')+'">'+rot+' <i>'+(on?(pDesc?'▼':'▲'):'↕')+'</i></button></th>'}
+    $('ptab').innerHTML='<table style="min-width:560px"><thead><tr><th>#</th>'+th('produto','Produto')+th('cupons','Em quantos cupons','v')+th('qtd','Quantidade','v')+th('valor','Valor','v')+'</tr></thead><tbody>'+
+      (mostra.length?mostra.map(function(p,i){return '<tr><td class="n">'+(i+1)+'</td><td>'+esc(p.produto)+'</td><td class="v">'+num(p.cupons)+'</td><td class="v">'+num(p.qtd)+'</td><td class="v">'+brl(p.valor)+'</td></tr>'}).join(''):'<tr><td colspan="5">'+(l.length?'Nenhum produto com esse nome.':'Ainda sem produtos lidos.')+'</td></tr>')+'</tbody></table>';
   }
 
   function csv(){

@@ -75,8 +75,10 @@ module.exports = async (req, res) => {
           const chave = String(it.descricao || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z0-9 .,/%-]/g, '').replace(/\s+/g, ' ').trim();
           if (!chave) continue;
           const pr = prod[chave] = prod[chave] || { produto: chave, cupons: 0, qtd: 0, valor: 0, lojas: {} };
-          if (!vistos.has(chave)) { pr.cupons++; pr.lojas[l.loja] = (pr.lojas[l.loja] || 0) + 1; vistos.add(chave); }
-          pr.qtd += Number(it.qtd) || 1; pr.valor += Number(it.valor) || 0;
+          const pl = pr.lojas[l.loja] = pr.lojas[l.loja] || { cupons: 0, qtd: 0, valor: 0 };
+          if (!vistos.has(chave)) { pr.cupons++; pl.cupons++; vistos.add(chave); }
+          const q = Number(it.qtd) || 1, v = Number(it.valor) || 0;
+          pr.qtd += q; pr.valor += v; pl.qtd += q; pl.valor += v;
         }
       }
     }
@@ -90,7 +92,11 @@ module.exports = async (req, res) => {
       campanha: { inicio: cfg.inicio, fim: cfg.fim, sorteio: cfg.sorteio || null },
       resumo: { cupons: linhas.length, participantes: cpfs.size, valor: Math.round(valor * 100) / 100, ofertas, revisar, recusas: recusas.length },
       porLoja, porDia, motivos, comItens,
-      produtos: Object.values(prod).sort((a, b) => b.cupons - a.cupons || b.valor - a.valor).slice(0, 300).map((p) => ({ ...p, qtd: Math.round(p.qtd * 100) / 100, valor: Math.round(p.valor * 100) / 100 })),
+      produtos: Object.values(prod).sort((a, b) => b.cupons - a.cupons || b.valor - a.valor).map((p) => {
+        const lojas = {};
+        for (const [k, x] of Object.entries(p.lojas)) lojas[k] = { cupons: x.cupons, qtd: Math.round(x.qtd * 100) / 100, valor: Math.round(x.valor * 100) / 100 };
+        return { produto: p.produto, cupons: p.cupons, qtd: Math.round(p.qtd * 100) / 100, valor: Math.round(p.valor * 100) / 100, lojas };
+      }),
       cadastros: linhas.map((l) => ({
         id: l.id, em: l.created_at, numero: l.numero_sorte, nome: l.nome, whatsapp: l.whatsapp, cpf: l.cpf,
         loja: l.loja, cupom: l.cupom, valor: Number(l.valor), ofertas: !!l.aceite_ofertas,
