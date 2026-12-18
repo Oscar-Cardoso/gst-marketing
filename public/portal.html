@@ -145,6 +145,47 @@ body.com-menu #side{display:flex;flex-direction:column;position:fixed;inset:0 au
 .ia-pedidos small{display:block;font-weight:500;color:var(--muted);font-size:12px}
 .ia-pedidos span:first-child{background:var(--green-t);color:var(--green-d)}
 .ia-nota{color:var(--muted);font-size:12.5px;margin:12px 0 0}
+/* Anúncios */
+.ad-filtros{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.ad-datas[hidden]{display:none}
+.ad-datas{max-width:960px;margin:12px auto 0;display:flex;gap:10px;flex-wrap:wrap;color:#c7d3df;font-size:13px}
+.ad-datas input{font:600 14px Inter,sans-serif;margin-left:6px;padding:7px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#fff;color-scheme:dark}
+.ad-big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:640px){.ad-big{grid-template-columns:1fr}}
+.ad-big .kpi{padding:18px}.ad-big .kpi .num{font-size:34px}
+.ad-big .kpi.destaque{background:var(--navy);color:#fff}.ad-big .kpi.destaque .rot,.ad-big .kpi.destaque .det{color:#c7d3df}
+.ad-mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;grid-column:1/-1}
+.ad-mini div{background:var(--card);border-radius:12px;box-shadow:var(--sombra);padding:10px 14px;font-size:12px;color:var(--muted)}
+.ad-mini b{display:block;font:800 18px 'Plus Jakarta Sans',Inter,sans-serif;color:var(--fg)}
+@media(max-width:640px){.ad-mini{grid-template-columns:1fr 1fr}}
+.fn{display:grid;gap:8px}
+.fn-l{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:12px;align-items:center}
+.fn-l .t{font-size:13.5px}.fn-l .t small{display:block;color:var(--muted);font-size:12px}
+.fn-b{height:34px;border-radius:9px;background:var(--bg);overflow:hidden}
+.fn-b i{display:flex;align-items:center;height:100%;padding:0 10px;background:var(--green);color:var(--navy);font:800 14px 'Plus Jakarta Sans',Inter,sans-serif;white-space:nowrap;min-width:fit-content;border-radius:9px}
+.fn-l.loja .fn-b{background:repeating-linear-gradient(135deg,var(--bg) 0 8px,#e7ecf2 8px 16px)}
+.fn-l.loja .fn-b span{display:flex;align-items:center;height:100%;padding:0 12px;font-size:12.5px;color:var(--muted)}
+@media(max-width:560px){.fn-l{grid-template-columns:1fr}}
+.ad-plat{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.ad-plat{grid-template-columns:1fr}}
+.ad-plat>div{background:var(--bg);border-radius:14px;padding:14px}
+.ad-plat h3{margin:0 0 8px;font-size:15px;display:flex;align-items:center;gap:8px}
+.ad-plat h3 i{width:10px;height:10px;border-radius:3px}
+.ad-plat dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:0;font-size:13.5px}
+.ad-plat dt{color:var(--muted)}.ad-plat dd{margin:0;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.ad-plat .bar{height:8px;border-radius:99px;background:#dfe6ee;overflow:hidden;margin:10px 0 2px}.ad-plat .bar i{display:block;height:100%}
+.ad-tw{overflow-x:auto}.ad-tw .tabela{min-width:560px}
+.ad-camp{border:1px solid var(--line);border-radius:14px;margin:10px 0;overflow:hidden}
+.ad-camp summary{list-style:none;cursor:pointer;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center}
+.ad-camp summary::-webkit-details-marker{display:none}
+.ad-camp summary b{font-size:15px}.ad-camp summary small{color:var(--muted);font-size:12.5px}
+.ad-camp .nums{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);grid-column:1/-1}
+.ad-camp .nums b{font-size:14px;color:var(--fg)}
+.ad-camp .seta{grid-row:1;grid-column:2;color:var(--muted);transition:transform .15s}
+.ad-camp[open] .seta{transform:rotate(180deg)}
+.ad-camp .det{padding:0 14px 14px}
+.ad-camp .det .tabela{font-size:13px}.ad-camp .det .tabela td,.ad-camp .det .tabela th{padding:7px 8px 7px 0}
+.ad-chip{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:1px;background:var(--green-t);color:var(--green-d)}
 </style>
 </head>
 <body>
@@ -261,6 +302,42 @@ body.com-menu #side{display:flex;flex-direction:column;position:fixed;inset:0 au
 <footer id="rodape"></footer>
 </div>
 <div id="v-natal" hidden></div>
+<div id="v-ads" hidden>
+<header>
+  <div class="topo"><div class="selo">G</div><div><small>Portal do cliente · GST Marketing</small><b id="ads2-cli"></b></div></div>
+  <div class="hero"><div><h1>Anúncios</h1><p>Quanto cada campanha do Facebook e do Instagram investiu, quantas pessoas alcançou e quantas chamaram no WhatsApp.</p></div>
+    <div class="ad-filtros">
+      <label class="filtro hero-f"><span>Período</span><select id="ad-per" aria-label="Escolher o período"></select></label>
+      <label class="filtro hero-f"><span>Campanha</span><select id="ad-tipo" aria-label="Escolher o tipo de campanha"></select></label>
+    </div></div>
+  <div class="ad-datas" id="ad-datas" hidden><label>De <input type="date" id="ad-de"></label><label>até <input type="date" id="ad-ate"></label></div>
+</header>
+<main>
+  <section class="ad-big" id="ad-big"></section>
+  <section class="card">
+    <h2>Do anúncio até o WhatsApp</h2>
+    <p class="sub" id="ad-funil-sub"></p>
+    <div id="ad-funil"></div>
+  </section>
+  <section class="card">
+    <h2>Facebook e Instagram</h2>
+    <p class="sub">O mesmo dinheiro aparece nos dois. Aqui está o que cada um trouxe.</p>
+    <div class="ad-plat" id="ad-plat"></div>
+    <p class="ia-nota" id="ad-plat-nota"></p>
+  </section>
+  <section class="card" id="ad-c-tipo">
+    <h2>Por tipo de campanha</h2>
+    <p class="sub">Somando todas as vezes que cada tipo rodou no período.</p>
+    <div class="ad-tw"><table class="tabela" id="ad-tipos"></table></div>
+  </section>
+  <section class="card">
+    <h2>Campanha por campanha</h2>
+    <p class="sub" id="ad-lista-sub"></p>
+    <div id="ad-lista"></div>
+  </section>
+  <p class="ia-nota" style="text-align:center" id="ad-fonte"></p>
+</main>
+</div>
 <div id="v-ia" hidden>
 <header>
   <div class="topo"><div class="selo">G</div><div><small>Portal do cliente · GST Marketing</small><b id="ia-cli"></b></div></div>
@@ -702,14 +779,16 @@ body.com-menu #side{display:flex;flex-direction:column;position:fixed;inset:0 au
   var ICO = {
     geral:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V10M10 19V5M16 19v-6M22 19H2"/></svg>',
     natal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8S10 3 7.5 4.5 9 8 12 8zm0 0s2-5 4.5-3.5S15 8 12 8z"/></svg>',
-    ia:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg>'
+    ia:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg>',
+    ads:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>'
   };
   var PAINEIS = [
     {id:'geral', nome:'Visão geral', sempre:true},
-    {id:'natal', nome:'Natal Premiado', modulo:'natal_g2'},
-    {id:'ia', nome:'Central de Atendimento', modulo:'atendimento_ia', novo:true}
+    {id:'ads', nome:'Anúncios', modulo:'anuncios', novo:true},
+    {id:'ia', nome:'Central de Atendimento', modulo:'atendimento_ia', novo:true},
+    {id:'natal', nome:'Natal Premiado', modulo:'natal_g2'}
   ];
-  var D, COD, atual, iaPronto = false, natalPronto = false, filtroLoja = '';
+  var D, COD, atual, iaPronto = false, natalPronto = false, adsPronto = false, filtroLoja = '';
 
   window.montarModulos = function(d, codigo){
     var mods = d.modulos || [];
@@ -738,7 +817,7 @@ body.com-menu #side{display:flex;flex-direction:column;position:fixed;inset:0 au
   }
   function abrir(id, empurrar){
     atual = id;
-    ['geral','natal','ia'].forEach(function(k){ var el=$('v-'+k); if(el) el.hidden = (k!==id) });
+    ['geral','natal','ia','ads'].forEach(function(k){ var el=$('v-'+k); if(el) el.hidden = (k!==id) });
     Array.prototype.forEach.call(document.querySelectorAll('.sd-item'), function(b){
       var on = b.getAttribute('data-p')===id; b.classList.toggle('on', on); if(on) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
     });
@@ -756,6 +835,7 @@ body.com-menu #side{display:flex;flex-direction:column;position:fixed;inset:0 au
       $('v-natal').innerHTML = D.natal_painel ? '<iframe title="Painel do Natal Premiado" src="'+esc(D.natal_painel)+'"></iframe>' : '<p class="vazio" style="padding:40px 16px">O painel do Natal Premiado não está disponível agora.</p>';
     }
     if(id==='ia' && !iaPronto){ iaPronto = true; montarIA(); }
+    if(id==='ads' && !adsPronto){ adsPronto = true; if(window.montarAds) window.montarAds(D); }
     if(id==='geral' && window.dispatchEvent) window.dispatchEvent(new Event('resize'));
   }
 
@@ -869,6 +949,153 @@ body.com-menu #side{display:flex;flex-direction:column;position:fixed;inset:0 au
         dispensados.push(k); desenharIA();
       }).catch(function(){ b.disabled=false; b.textContent='Tentar de novo'; });
   });
+})();
+</script>
+<script>
+// Painel "Anúncios": desempenho por campanha (tabela anuncios_campanhas, coletada do Meta).
+(function(){
+  var $ = function(id){return document.getElementById(id)};
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  var nf = new Intl.NumberFormat('pt-BR'), brl = new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
+  var brl0 = new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+  function n(v){return nf.format(Math.round(v||0))}
+  function dinheiro(v){return v>=1000 ? brl0.format(v) : brl.format(v||0)}
+  function curto(v){v=Math.round(v||0); if(v>=1e6) return (v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mi'; if(v>=1e4) return nf.format(Math.round(v/1000))+' mil'; return nf.format(v)}
+  function diaSP(iso){return new Date(iso).toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'})}
+  function horaSP(iso){return Number(new Date(iso).toLocaleTimeString('pt-BR',{hour:'2-digit',hour12:false,timeZone:'America/Sao_Paulo'}).slice(0,2))}
+  function soma(iso,dd){var x=new Date(iso+'T12:00:00');x.setDate(x.getDate()+dd);return x.toLocaleDateString('sv-SE')}
+  function br(iso){var p=iso.split('-');return p[2]+'/'+p[1]}
+  var NOMES = {DIAG:'Dia G', STMALUCA:'Segunda e Terça Maluca', TMALUCA:'Terça Maluca', SMALUCA:'Segunda Maluca', SEGTER:'Segunda e Terça',
+    FDS:'Fim de Semana', FSM:'Fim de Semana', SBLACK:'Black Friday', SEBLACK:'Black Friday', FECHAMES:'Fecha Mês', 'FECHA MES':'Fecha Mês',
+    '1212':'12.12', ADVENTO:'Calendário do Advento', NATALPREMIADO:'Natal Premiado', FINALANO:'Final de Ano', PREMIUM:'Bebidas Premium',
+    'BEBIDAS PREMIUM':'Bebidas Premium', QUARTA:'Quarta G', 'TERÇA':'Terça', SEMANA:'Ofertas da Semana', 'OFERTA RELAMPAGO':'Oferta Relâmpago',
+    'ESPECIAL-VAGAS':'Especial Vagas', 'FESTIVAL DA TERRINHA':'Festival da Terrinha'};
+  function tipoDe(nome){
+    var m = /\d{4}-\d{2}-([A-Z0-9ÇÃÕÁÉÍÓÚ]+)(?:-S\d)?\s*\]/.exec(nome);
+    var k = m ? m[1] : null;
+    if(!k){
+      var partes = (nome.match(/\[([^\]]*)\]/g)||[]).map(function(s){return s.slice(1,-1).trim()})
+        .filter(function(s){return s && !/^(GST|G2|ALCANCE|TR[AÁ]FEGO|\d{4})$/i.test(s) && !/^[\d\s\/\-]+$/.test(s)});
+      k = partes[0] || 'Outras';
+    }
+    if(/ANIVERSARIO/i.test(k)) return 'Aniversário G2';
+    if(NOMES[k]) return NOMES[k];
+    return k.toLowerCase().replace(/(^|\s)\S/g,function(c){return c.toUpperCase()});
+  }
+  function plat(c,k){var a=(c.plataformas||{})[k]; return a ? {inv:+a[0]||0,alc:+a[1]||0,imp:+a[2]||0,clk:+a[3]||0,conv:+a[4]||0} : {inv:0,alc:0,imp:0,clk:0,conv:0}}
+  function zero(){return {inv:0,alc:0,imp:0,clk:0,conv:0}}
+  function add(t,x){t.inv+=x.inv;t.alc+=x.alc;t.imp+=x.imp;t.clk+=x.clk;t.conv+=x.conv;return t}
+  function tot(c){return {inv:+c.investido||0,alc:+c.alcance||0,imp:+c.impressoes||0,clk:+c.cliques||0,conv:+c.conversas||0}}
+
+  var GR = [], hoje, estado = {per:'30', tipo:''};
+
+  window.montarAds = function(D){
+    $('ads2-cli').textContent = D.cliente || '';
+    var C = (D.campanhas && D.campanhas.lista) || [];
+    hoje = new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'});
+    // Junta as campanhas de alcance e de tráfego de uma mesma ação (mesmo tipo e mesmas datas)
+    var idx = {};
+    C.forEach(function(c){
+      var tipo = tipoDe(c.nome);
+      var ini = diaSP(c.inicio); if(horaSP(c.inicio) >= 18) ini = soma(ini,1);
+      var fim = c.fim ? diaSP(c.fim) : ini; if(fim < ini) fim = ini;
+      var ult = (c.nome.match(/\[([^\]]*)\][^\[]*$/)||[])[1] || '';
+      var k = tipo+'|'+ini+'|'+ult.replace(/\s/g,'');
+      if(!(k in idx)){ idx[k] = GR.length; GR.push({tipo:tipo, ini:ini, fim:fim, partes:[], t:zero(), f:zero(), i:zero(), o:zero()}) }
+      var g = GR[idx[k]];
+      g.partes.push(c); if(fim > g.fim) g.fim = fim;
+      add(g.t, tot(c)); add(g.f, plat(c,'facebook')); add(g.i, plat(c,'instagram')); add(g.o, plat(c,'outros'));
+    });
+    GR.sort(function(a,b){return a.ini<b.ini?1:-1});
+    // filtros
+    var mesIni = hoje.slice(0,8)+'01', d = new Date(mesIni+'T12:00:00'); d.setMonth(d.getMonth()-1);
+    var mpIni = d.toLocaleDateString('sv-SE'), mpFim = soma(mesIni,-1);
+    var nomeMes = function(iso){return new Date(iso+'T12:00:00').toLocaleDateString('pt-BR',{month:'long'})};
+    estado.opcoes = [
+      {k:'7', r:'Últimos 7 dias', a:soma(hoje,-6), b:hoje},
+      {k:'30', r:'Últimos 30 dias', a:soma(hoje,-29), b:hoje},
+      {k:'mes', r:'Este mês ('+nomeMes(mesIni)+')', a:mesIni, b:hoje},
+      {k:'mp', r:'Mês passado ('+nomeMes(mpIni)+')', a:mpIni, b:mpFim},
+      {k:'90', r:'Últimos 90 dias', a:soma(hoje,-89), b:hoje},
+      {k:'datas', r:'Escolher as datas…'}
+    ];
+    $('ad-per').innerHTML = estado.opcoes.map(function(o){return '<option value="'+o.k+'">'+esc(o.r)+'</option>'}).join('');
+    $('ad-per').value = estado.per;
+    $('ad-de').value = soma(hoje,-29); $('ad-ate').value = hoje;
+    $('ad-per').onchange = function(){ estado.per = this.value; $('ad-datas').hidden = estado.per!=='datas'; desenhar(); };
+    $('ad-de').onchange = $('ad-ate').onchange = desenhar;
+    $('ad-tipo').onchange = function(){ estado.tipo = this.value; desenhar(); };
+    var at = D.campanhas && D.campanhas.atualizado_em;
+    $('ad-fonte').textContent = 'Números do Gerenciador de Anúncios da Meta'+(at ? ', atualizados em '+new Date(at).toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'})+' às '+new Date(at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',timeZone:'America/Sao_Paulo'}) : '')+'.';
+    desenhar();
+  };
+
+  function periodo(){
+    if(estado.per==='datas'){ var a=$('ad-de').value||hoje, b=$('ad-ate').value||hoje; if(a>b){var x=a;a=b;b=x} return {a:a,b:b,r:br(a)+' a '+br(b)} }
+    var o = estado.opcoes.filter(function(x){return x.k===estado.per})[0]; return {a:o.a,b:o.b,r:o.r.toLowerCase()};
+  }
+  function desenhar(){
+    var p = periodo();
+    var noPer = GR.filter(function(g){return g.ini>=p.a && g.ini<=p.b});
+    // opções de tipo do período
+    var tipos = {}; noPer.forEach(function(g){tipos[g.tipo]=(tipos[g.tipo]||0)+1});
+    var lt = Object.keys(tipos).sort();
+    if(estado.tipo && !tipos[estado.tipo]) estado.tipo = '';
+    $('ad-tipo').innerHTML = '<option value="">Todas ('+noPer.length+')</option>'+lt.map(function(t){return '<option value="'+esc(t)+'"'+(t===estado.tipo?' selected':'')+'>'+esc(t)+' ('+tipos[t]+')</option>'}).join('');
+    var G = noPer.filter(function(g){return !estado.tipo || g.tipo===estado.tipo});
+    var T=zero(),F=zero(),I=zero(),O=zero();
+    G.forEach(function(g){add(T,g.t);add(F,g.f);add(I,g.i);add(O,g.o)});
+    var alvo = estado.tipo ? estado.tipo : 'Todas as campanhas';
+    // 3 números grandes
+    $('ad-big').innerHTML =
+      big('Investido', dinheiro(T.inv), G.length+(G.length===1?' campanha':' campanhas')+' · '+p.r, true) +
+      big('Pessoas alcançadas', curto(T.alc), 'somando o alcance de cada campanha') +
+      big('Chamaram no WhatsApp', n(T.conv), T.conv ? dinheiro(T.inv/T.conv)+' por conversa' : 'sem conversas no período') +
+      '<div class="ad-mini"><div><b>'+n(T.clk)+'</b>cliques no link</div><div><b>'+(T.alc?dinheiro(T.inv/T.alc*1000):'–')+'</b>para alcançar mil pessoas</div><div><b>'+(T.imp?n(T.imp):'–')+'</b>vezes que o anúncio apareceu</div></div>';
+    // funil
+    var mx = Math.max(T.alc,1);
+    function fl(rot,sub,v,cls){var w=v?Math.max(4,Math.round(v/mx*100)):0;return '<div class="fn-l '+(cls||'')+'"><div class="t">'+rot+'<small>'+sub+'</small></div><div class="fn-b"><i style="width:'+w+'%">'+n(v)+'</i></div></div>'}
+    $('ad-funil-sub').textContent = alvo+' · '+p.r+'.';
+    $('ad-funil').innerHTML = '<div class="fn">'+
+      fl('Viram o anúncio','pessoas alcançadas',T.alc)+
+      fl('Clicaram','cliques no link'+(T.alc?' · '+pct(T.clk,T.alc)+' de quem viu':''),T.clk)+
+      fl('Chamaram no WhatsApp','conversas iniciadas'+(T.clk?' · '+pct(T.conv,T.clk)+' de quem clicou':''),T.conv)+
+      '<div class="fn-l loja"><div class="t">Compraram na loja<small>o Meta não mede</small></div><div class="fn-b"><span>Quem viu o anúncio e foi direto à loja não aparece aqui</span></div></div>'+
+      '</div>';
+    // plataformas
+    function pcard(nome,cor,x){
+      return '<div><h3><i style="background:'+cor+'"></i>'+nome+'</h3><dl>'+
+        '<dt>Investido</dt><dd>'+dinheiro(x.inv)+'</dd><dt>Pessoas alcançadas</dt><dd>'+curto(x.alc)+'</dd>'+
+        '<dt>Cliques no link</dt><dd>'+n(x.clk)+'</dd><dt>Chamaram no WhatsApp</dt><dd>'+n(x.conv)+'</dd>'+
+        '<dt>Custo por conversa</dt><dd>'+(x.conv?dinheiro(x.inv/x.conv):'–')+'</dd></dl>'+
+        '<div class="bar"><i style="width:'+(T.inv?Math.round(x.inv/T.inv*100):0)+'%;background:'+cor+'"></i></div><small style="color:var(--muted);font-size:12px">'+(T.inv?Math.round(x.inv/T.inv*100):0)+'% do investimento</small></div>';
+    }
+    $('ad-plat').innerHTML = pcard('Facebook','#1877f2',F) + pcard('Instagram','#d62976',I);
+    $('ad-plat-nota').textContent = O.inv>0.5 ? 'Mais '+dinheiro(O.inv)+' rodaram em outros lugares da Meta (WhatsApp Status, Messenger e sites parceiros), com '+n(O.conv)+' conversas.' : '';
+    // por tipo
+    var porTipo = {};
+    G.forEach(function(g){var t=porTipo[g.tipo]||(porTipo[g.tipo]={n:0,x:zero()}); t.n++; add(t.x,g.t)});
+    var lin = Object.keys(porTipo).map(function(k){return [k,porTipo[k]]}).sort(function(a,b){return b[1].x.conv-a[1].x.conv || b[1].x.inv-a[1].x.inv});
+    $('ad-c-tipo').hidden = lin.length < 2;
+    $('ad-tipos').innerHTML = '<thead><tr><th>Tipo</th><th class="v">Vezes</th><th class="v">Investido</th><th class="v">Alcance</th><th class="v">WhatsApp</th><th class="v">Custo por conversa</th></tr></thead><tbody>'+
+      lin.map(function(r){var x=r[1].x;return '<tr><td>'+esc(r[0])+'</td><td class="v">'+r[1].n+'</td><td class="v">'+dinheiro(x.inv)+'</td><td class="v">'+curto(x.alc)+'</td><td class="v">'+n(x.conv)+'</td><td class="v">'+(x.conv>=5?dinheiro(x.inv/x.conv):'–')+'</td></tr>'}).join('')+'</tbody>';
+    // lista
+    var melhor = G.filter(function(g){return g.t.conv>=10}).sort(function(a,b){return a.t.inv/a.t.conv-b.t.inv/b.t.conv})[0];
+    $('ad-lista-sub').textContent = G.length ? 'Da mais recente para a mais antiga. Toque numa campanha para ver o detalhe.' : '';
+    $('ad-lista').innerHTML = G.length ? G.map(function(g){
+      var dt = g.ini===g.fim ? br(g.ini) : br(g.ini)+' a '+br(g.fim);
+      var rodando = g.fim >= hoje && g.ini <= hoje;
+      return '<details class="ad-camp"><summary><div><b>'+esc(g.tipo)+'</b> <small>· '+dt+'</small>'+(rodando?'<span class="ad-chip">no ar</span>':'')+(g===melhor?'<span class="ad-chip" style="background:var(--yellow-t);color:#8a5a00">menor custo por conversa</span>':'')+'</div>'+
+        '<span class="seta" aria-hidden="true">▾</span>'+
+        '<div class="nums"><span><b>'+dinheiro(g.t.inv)+'</b> investido</span><span><b>'+curto(g.t.alc)+'</b> pessoas</span><span><b>'+n(g.t.clk)+'</b> cliques</span><span><b>'+n(g.t.conv)+'</b> no WhatsApp</span>'+(g.t.conv>=5?'<span><b>'+dinheiro(g.t.inv/g.t.conv)+'</b> por conversa</span>':'')+'</div></summary>'+
+        '<div class="det"><div class="ad-tw"><table class="tabela"><thead><tr><th>Onde</th><th class="v">Investido</th><th class="v">Alcance</th><th class="v">Cliques</th><th class="v">WhatsApp</th></tr></thead><tbody>'+
+        linha('Facebook',g.f)+linha('Instagram',g.i)+(g.o.inv>0.5?linha('Outros lugares da Meta',g.o):'')+
+        '</tbody></table></div>'+(g.partes.length>1?'<p class="ia-nota">Esta ação rodou em '+g.partes.length+' campanhas: uma para aparecer para mais gente (alcance) e outra para levar ao WhatsApp e ao link.</p>':'')+'</div></details>';
+    }).join('') : '<p class="vazio">Nenhuma campanha começou neste período.</p>';
+  }
+  function linha(nome,x){return '<tr><td>'+nome+'</td><td class="v">'+dinheiro(x.inv)+'</td><td class="v">'+n(x.alc)+'</td><td class="v">'+n(x.clk)+'</td><td class="v">'+n(x.conv)+'</td></tr>'}
+  function pct(a,b){if(!b)return '–'; var v=a/b*100; return (v<1?v.toLocaleString('pt-BR',{maximumFractionDigits:1}):Math.round(v))+'%'}
+  function big(rot,num,det,dest){return '<div class="kpi'+(dest?' destaque':'')+'"><div class="rot">'+rot+'</div><div class="num">'+num+'</div><div class="det">'+det+'</div></div>'}
 })();
 </script>
 <script src="/borrar.js" data-so-equipe></script>
