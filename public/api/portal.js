@@ -23,6 +23,16 @@ module.exports = async (req, res) => {
   if (req.method === 'POST') { // Raio-X da loja: o cliente (ou a GST na reunião) salva as respostas pelo próprio link
     let b = req.body;
     if (typeof b === 'string') { try { b = JSON.parse(b); } catch { b = {}; } }
+    if (b && typeof b.dispensar === 'string') { // Central de Atendimento: "Já atendi" tira o cliente da fila
+      const k = b.dispensar.slice(0, 120);
+      if (!/^\d+-\d{1,6}-[\dT:\-]+$/.test(k)) return res.status(400).json({ ok: false, erro: 'Pedido inválido.' });
+      try {
+        const ok = await rpc('gst_portal_ia_dispensar', { p_codigo: codigo, p_chave: k });
+        return ok ? res.json({ ok: true }) : res.status(404).json({ ok: false, erro: 'Link não encontrado.' });
+      } catch (e) {
+        return res.status(500).json({ ok: false, erro: 'Não consegui salvar agora. Tente de novo.' });
+      }
+    }
     const resp = b && typeof b.respostas === 'object' && !Array.isArray(b.respostas) ? b.respostas : null;
     if (!resp || JSON.stringify(resp).length > 40000) return res.status(400).json({ ok: false, erro: 'Respostas inválidas.' });
     try {
@@ -37,7 +47,10 @@ module.exports = async (req, res) => {
     // ?i=1 = aberto de dentro do escritório: não conta como visita do cliente
     const dados = await rpc('gst_portal_cliente', { p_codigo: codigo, p_contar: String(req.query.i || '') !== '1' });
     if (!dados) return res.status(404).json({ ok: false, erro: 'Link não encontrado ou desativado.' });
-    return res.json({ ok: true, v: 'portal-1', ...dados });
+    // Painéis extras do menu lateral (Natal Premiado, Central de Atendimento); se falhar, o portal abre sem eles
+    let mods = null;
+    try { mods = await rpc('gst_portal_modulos', { p_codigo: codigo }); } catch (e) { mods = null; }
+    return res.json({ ok: true, v: 'portal-2', ...dados, ...(mods || {}) });
   } catch (e) {
     return res.status(500).json({ ok: false, erro: 'Não consegui carregar agora. Tente de novo em instantes.' });
   }
