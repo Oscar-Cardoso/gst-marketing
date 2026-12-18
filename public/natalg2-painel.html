@@ -15,14 +15,14 @@
   *{box-sizing:border-box}
   body{margin:0;font-family:Poppins,system-ui,sans-serif;background:var(--fundo);color:var(--tinta);font-size:14px}
   header{background:linear-gradient(135deg,#8e1518,var(--vinho) 60%,#3f0608);color:#fff;padding:18px 16px 22px}
-  .top{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .top{max-width:1560px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
   .top img{height:54px;width:auto}
   .top h1{margin:0;font-size:20px;line-height:1.2}
   .top p{margin:2px 0 0;opacity:.85;font-size:13px}
   .top .dir{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .pill{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:99px;padding:7px 12px;font:inherit;font-size:12px;cursor:pointer}
   .pill.on{background:var(--ouro);color:var(--vinho);border-color:var(--ouro);font-weight:700}
-  main{max-width:1180px;margin:-12px auto 40px;padding:0 16px}
+  main{max-width:1560px;margin:-12px auto 40px;padding:0 clamp(12px,2.5vw,32px)}
   .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
   .k{background:var(--card);border-radius:14px;padding:14px 16px;box-shadow:0 2px 10px rgba(60,20,10,.07)}
   .k small{display:block;color:var(--cinza);font-size:12px}
@@ -48,8 +48,8 @@
   .btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:8px 12px;background:var(--vinho);color:#fff;cursor:pointer}
   .btn.cl{background:#efe4d3;color:var(--vinho)}
   .tab{overflow-x:auto;border:1px solid var(--linha);border-radius:12px}
-  table{border-collapse:collapse;width:100%;min-width:900px;font-size:13px}
-  th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--linha);white-space:nowrap}
+  table{border-collapse:collapse;width:100%;min-width:880px;font-size:13px}
+  th,td{padding:9px 8px;text-align:left;border-bottom:1px solid var(--linha);white-space:nowrap}
   th{background:#faf5ee;font-size:12px;color:var(--cinza);position:sticky;top:0}
   tr:last-child td{border-bottom:0}
   td.n{font-weight:700;color:var(--vinho);font-variant-numeric:tabular-nums}
@@ -63,7 +63,10 @@
   .rod{color:var(--cinza);font-size:12px;margin-top:12px}
   .ptot{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--cinza);margin:0 0 10px}
   .ptot b{color:var(--tinta);font-size:15px}
-  .tab.rolar{max-height:560px;overflow:auto}
+  .tab.rolar{max-height:min(560px,70vh);overflow:auto}
+  .tab.cads{max-height:min(780px,72vh);overflow:auto}
+  #tab td.p.nm{white-space:normal;min-width:170px}
+  #tab th:nth-child(3){min-width:170px}
   th button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px;color:inherit;font:inherit}
   th button:focus-visible{outline:2px solid var(--vinho);outline-offset:2px;border-radius:4px}
   th button i{font-style:normal;font-size:11px;opacity:.35}
@@ -148,11 +151,11 @@
       return '<div title="'+dia(d)+': '+j.porDia[d]+'"><b>'+j.porDia[d]+'</b><span style="height:'+(j.porDia[d]*100/md)+'%"></span>'+dia(d)+'</div>'}).join('')+'</div>':'<p class="rod">Nenhum cadastro ainda.</p>');
     var m=Object.keys(j.motivos);
     h+='<h2 style="margin-top:16px">Por que a foto foi recusada</h2>'+(m.length?'<div class="mot">'+m.sort(function(a,b){return j.motivos[b]-j.motivos[a]}).map(function(x){return '<span>'+esc(MOT[x]||x)+': <b>'+j.motivos[x]+'</b></span>'}).join('')+'</div>':'<p class="rod">Nenhuma recusa.</p>')+'</div></div>';
-    h+='<div class="box" style="margin-top:12px"><h2>Produtos mais comprados</h2><div class="barra"><select id="pLoja"><option value="">Todas as lojas</option>'+lojas.map(function(l){return '<option'+(l===pLoja?' selected':'')+'>'+esc(l)+'</option>'}).join('')+'</select><span class="rod" style="margin:0">Lido das fotos de '+num(j.comItens||0)+' de '+num(r.cupons)+' cupons</span><input id="pBusca" placeholder="Buscar produto" value="'+esc(pBusca)+'"></div><div class="ptot" id="ptot"></div><div class="tab rolar" id="ptab"></div><p class="rod">Toque no nome de uma coluna para ordenar por ela. Leitura automática da foto: cupons longos podem sair cortados, então use como tendência (ranking), não como número exato de vendas.</p></div>';
+    h+='<div class="box" style="margin-top:12px"><h2>Produtos mais comprados</h2><div class="barra"><select id="pLoja"><option value="">Todas as lojas</option>'+lojas.map(function(l){return '<option'+(l===pLoja?' selected':'')+'>'+esc(l)+'</option>'}).join('')+'</select><span class="rod" style="margin:0">Lido das fotos de '+num(j.comItens||0)+' de '+num(r.cupons)+' cupons</span><input id="pBusca" placeholder="Buscar produto" value="'+esc(pBusca)+'"><button class="btn" id="pcsv" type="button">Baixar planilha (CSV)</button></div><div class="ptot" id="ptot"></div><div class="tab rolar" id="ptab"></div><p class="rod">Toque no nome de uma coluna para ordenar por ela. Leitura automática da foto: cupons longos podem sair cortados, então use como tendência (ranking), não como número exato de vendas.</p></div>';
     h+='<div class="box" style="margin-top:12px"><h2>Cadastros</h2><div class="barra">'+
       '<input id="busca" placeholder="Buscar nome, número da sorte, NFC-e, CPF ou WhatsApp" value="'+esc(busca)+'">'+
       '<select id="loja"><option value="">Todas as lojas</option>'+lojas.map(function(l){return '<option'+(l===loja?' selected':'')+'>'+esc(l)+'</option>'}).join('')+'</select>'+
-      '<button class="btn" id="csv" type="button">Baixar planilha (CSV)</button></div><div class="tab" id="tab"></div>'+
+      '<button class="btn" id="csv" type="button">Baixar planilha (CSV)</button></div><div class="tab cads" id="tab"></div>'+
       '<p class="rod">Status “revisar”: o cadastro entrou, mas a leitura da foto não teve certeza de algum dado (data, CNPJ ou chave). Vale conferir a foto.</p></div>';
     $('app').innerHTML=h;
     tabela();
@@ -161,6 +164,7 @@
     $('csv').onclick=csv;
     produtos();
     $('pLoja').onchange=function(e){pLoja=e.target.value;produtos()};
+    $('pcsv').onclick=csvProdutos;
     $('pBusca').oninput=function(e){pBusca=e.target.value;produtos()};
     $('ptab').onclick=function(e){var b=e.target.closest('button[data-o]');if(!b)return;var o=b.getAttribute('data-o');if(pOrdem===o)pDesc=!pDesc;else{pOrdem=o;pDesc=o!=='produto'}produtos()};
     $('tab').onclick=function(e){if(e.target.closest('a'))return;var tr=e.target.closest('tr.cad');if(!tr)return;var id=tr.getAttribute('data-id');abertos[id]=!abertos[id];tabela()};
@@ -175,7 +179,7 @@
         st+=c.status==='revisar'?'<span class="tag r" title="'+esc(c.obs)+'">revisar</span>':'<span class="tag">ok</span>';
         var it=c.itens||[], ab=!!abertos[c.id];
         var det=ab?'<tr class="itens"><td colspan="11">'+(it.length?'<div class="it"><div class="tt"><span>Qtd</span><span>Produto</span><span>Valor</span></div>'+it.map(function(x){return '<div><span>'+num(Number(x.qtd)||1)+'x</span><span>'+esc(x.descricao)+'</span><span>'+(x.valor!=null?brl(Number(x.valor)||0):'—')+'</span></div>'}).join('')+'<div class="tt"><span></span><span>'+it.length+(it.length>1?' itens lidos da foto':' item lido da foto')+'</span><span>'+brl(it.reduce(function(s,x){return s+(Number(x.valor)||0)},0))+'</span></div></div>':'<p class="rod" style="margin:6px 0 0">Os produtos deste cupom não foram lidos da foto.'+(c.foto?' Abra a foto em “ver”.':'')+'</p>')+'</td></tr>':'';
-        return '<tr class="cad'+(ab?' aberto':'')+'" data-id="'+c.id+'" tabindex="0" aria-expanded="'+ab+'" title="Ver os produtos do cupom"><td class="n">'+esc(c.numero)+'</td><td>'+dt(c.em)+'</td><td class="p"><span class="seta" aria-hidden="true">▸</span>'+esc(c.nome)+'</td><td class="p">'+tel(c.whatsapp)+'</td><td class="p">'+cpfF(c.cpf)+'</td><td>'+esc(c.loja)+'</td><td>'+esc(c.cupom)+'</td><td>'+brl(c.valor)+'</td><td>'+(c.ofertas?'Sim':'—')+'</td><td>'+st+'</td><td>'+(c.foto?'<a class="f" target="_blank" rel="noopener noreferrer" href="/api/sorteio-g2-painel?k='+encodeURIComponent(k)+'&foto='+c.id+'">ver</a>':'—')+'</td></tr>'+det}).join(''):'<tr><td colspan="11">Nenhum cadastro encontrado.</td></tr>')+
+        return '<tr class="cad'+(ab?' aberto':'')+'" data-id="'+c.id+'" tabindex="0" aria-expanded="'+ab+'" title="Ver os produtos do cupom"><td class="n">'+esc(c.numero)+'</td><td>'+dt(c.em)+'</td><td class="p nm"><span class="seta" aria-hidden="true">▸</span>'+esc(c.nome)+'</td><td class="p">'+tel(c.whatsapp)+'</td><td class="p">'+cpfF(c.cpf)+'</td><td>'+esc(c.loja)+'</td><td>'+esc(c.cupom)+'</td><td>'+brl(c.valor)+'</td><td>'+(c.ofertas?'Sim':'—')+'</td><td>'+st+'</td><td>'+(c.foto?'<a class="f" target="_blank" rel="noopener noreferrer" href="/api/sorteio-g2-painel?k='+encodeURIComponent(k)+'&foto='+c.id+'">ver</a>':'—')+'</td></tr>'+det}).join(''):'<tr><td colspan="11">Nenhum cadastro encontrado.</td></tr>')+
       '</tbody></table>'+(l.length>500?'<p class="rod" style="padding:0 10px">Mostrando os 500 mais recentes de '+num(l.length)+'. Use a busca ou baixe a planilha para ver todos.</p>':'');
   }
 
@@ -188,10 +192,19 @@
     var o=pOrdem, s=pDesc?-1:1;
     mostra.sort(function(x,y){var r=o==='produto'?x.produto.localeCompare(y.produto,'pt-BR'):(x[o]-y[o]);return r*s||(y.cupons-x.cupons)||(y.valor-x.valor)});
     function th(c,rot,cls){var on=pOrdem===c;return '<th'+(cls?' class="'+cls+'"':'')+(on?' aria-sort="'+(pDesc?'descending':'ascending')+'"':'')+'><button type="button" data-o="'+c+'" class="'+(on?'on':'')+'">'+rot+' <i>'+(on?(pDesc?'▼':'▲'):'↕')+'</i></button></th>'}
+    ultimosProdutos=mostra;
     $('ptab').innerHTML='<table style="min-width:560px"><thead><tr><th>#</th>'+th('produto','Produto')+th('cupons','Em quantos cupons','v')+th('qtd','Quantidade','v')+th('valor','Valor','v')+'</tr></thead><tbody>'+
       (mostra.length?mostra.map(function(p,i){return '<tr><td class="n">'+(i+1)+'</td><td>'+esc(p.produto)+'</td><td class="v">'+num(p.cupons)+'</td><td class="v">'+num(p.qtd)+'</td><td class="v">'+brl(p.valor)+'</td></tr>'}).join(''):'<tr><td colspan="5">'+(l.length?'Nenhum produto com esse nome.':'Ainda sem produtos lidos.')+'</td></tr>')+'</tbody></table>';
   }
 
+  var ultimosProdutos=[];
+  function csvProdutos(){
+    var q=function(v){v=String(v==null?'':v);return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}, d=function(v){return String((Math.round(v*100)/100).toFixed(2)).replace('.',',')};
+    var linhas=[['Posicao','Produto','Em quantos cupons','Quantidade','Valor'+(pLoja?' (loja '+pLoja+')':'')].map(q).join(';')];
+    ultimosProdutos.forEach(function(p,i){linhas.push([i+1,p.produto,p.cupons,String(p.qtd).replace('.',','),d(p.valor)].map(q).join(';'))});
+    var b=new Blob(['\ufeff'+linhas.join('\n')],{type:'text/csv;charset=utf-8'});
+    var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='natal-premiado-g2-produtos'+(pLoja?'-'+pLoja.toLowerCase().replace(/[^a-z0-9]+/g,'-'):'')+'-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();
+  }
   function csv(){
     var l=filtrados(), q=function(v){v=String(v==null?'':v);return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
     var linhas=[['Numero da sorte','Data','Nome','WhatsApp','CPF','Loja','NFC-e','Valor','Quer ofertas','Status','Observacao','Teste','Produtos (lidos da foto)'].join(';')];
