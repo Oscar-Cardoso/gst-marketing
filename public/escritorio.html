@@ -261,6 +261,29 @@ label.chk{display:flex;flex-direction:row;gap:8px;align-items:center;margin:0;fo
 .topo h1{font-size:18px}
 }
 @media (max-width:640px){.topo .btn{padding:7px 10px;font-size:13px}.topo .atual{display:none}.t{grid-template-columns:1fr}.t .acoes{grid-column:1;grid-row:auto;justify-content:flex-start}.linha{grid-template-columns:1fr}nav button{padding:9px 10px}main{padding:14px}.col{flex-basis:86vw}.kanban{padding:14px}.kb-nav{display:none}}
+/* organograma da equipe de IA */
+.org-vis{display:inline-flex;gap:4px;background:var(--cinza-bg);padding:4px;border-radius:12px;margin:2px 0 8px}
+.org-bt{border:0;background:transparent;padding:7px 14px;border-radius:9px;font:inherit;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer}
+.org-bt.on{background:var(--card,#fff);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.org{display:flex;flex-direction:column;align-items:center}
+.org-top{display:flex;justify-content:center;width:100%}
+.org-linha{width:2px;height:22px;background:var(--line)}
+.org-sub{margin:6px 0 0;font-size:12.5px;color:var(--muted);text-align:center;max-width:420px}
+.org-ag,.org-dono{display:flex;align-items:center;gap:10px;background:var(--card,#fff);border:1px solid var(--line);border-radius:14px;padding:10px 12px;width:100%;box-sizing:border-box}
+.org-dono,.org-chefe{max-width:340px}
+.org-dono{border:2px solid var(--fg)}
+.org-chefe{border:2px solid #6447b1;box-shadow:0 4px 14px rgba(100,71,177,.12)}
+.org-ic{font-size:22px;width:38px;height:38px;border-radius:11px;background:var(--cinza-bg);display:grid;place-items:center;flex:0 0 38px}
+.org-tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.org-tx b{font-size:14px;line-height:1.25}
+.org-tx small{font-size:12px;color:var(--muted)}
+.org-st{font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.org-setores{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;width:100%;position:relative;padding-top:18px;border-top:2px solid var(--line)}
+.org-setor{background:var(--cinza-bg);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px;border-top:4px solid var(--sc)}
+.org-setor h3{margin:0 0 2px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--sc)}
+.org-ent{margin:auto 0 0;padding-top:6px;font-size:12px;color:var(--muted)}
+@media (max-width:1100px){.org-setores{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.org-setores{grid-template-columns:1fr;border-top:0;padding-top:0}.org-st{font-size:11px}}
 </style>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -562,8 +585,19 @@ async function carregarAgentes() {
   try { AG = await api('agentes'); } catch (e) { toast(e.message); }
   if (aba === 'agentes') render();
 }
+// agentes desligados de propósito: aparecem como "Pausado", não como problema
+const AG_PAUSADOS = { resumo: 'Pausado pelo Oscar em 12/12' };
+// organograma: setores, quem fica em cada um e para quem cada setor reporta
+const AG_SETORES = [
+  { nome: 'Operação', cor: '#6447b1', ids: ['resumo', 'reunioes', 'rotinas'], entrega: 'Jéssica, Ester e equipe' },
+  { nome: 'Tráfego', cor: '#1f7ae0', ids: ['vigia', 'meta'], entrega: 'Felipe e Daniel' },
+  { nome: 'Clientes', cor: '#0e9f6e', ids: ['portal', 'botconversa', 'grupos'], entrega: 'Portal dos mercados e Oscar' },
+  { nome: 'Comercial', cor: '#d97706', ids: ['comercial'], entrega: 'Leads do site e do quiz' },
+];
+let agVisao = (() => { try { return localStorage.getItem('gst_ag_visao') || 'org'; } catch (e) { return 'org'; } })();
 function situacaoAgente(x, agora) {
   if (x.construcao) return ['construcao', 'Em construção'];
+  if (x.id && AG_PAUSADOS[x.id]) return ['pausado', 'Pausado'];
   if (x.erros) return ['erro', x.erros + (x.erros > 1 ? ' falhas' : ' falha') + ' em 24h'];
   if (!x.ultima) return ['parado', 'Nunca rodou'];
   if (x.janela_h == null) return ['ok', 'Funcionando'];
@@ -584,7 +618,7 @@ function haQuanto(t, agora) {
 function renderAgentes() {
   if (!AG) return '<section class="sec"><p class="vazio">Carregando a equipe de IA…</p></section>';
   const agora = new Date(AG.agora || Date.now());
-  const cor = { ok: ['var(--verde)', 'var(--verde-bg)'], atraso: ['var(--amar)', 'var(--amar-bg)'], parado: ['var(--verm)', 'var(--verm-bg)'], erro: ['var(--verm)', 'var(--verm-bg)'], construcao: ['var(--muted)', 'var(--cinza-bg)'] };
+  const cor = { ok: ['var(--verde)', 'var(--verde-bg)'], atraso: ['var(--amar)', 'var(--amar-bg)'], parado: ['var(--verm)', 'var(--verm-bg)'], erro: ['var(--verm)', 'var(--verm-bg)'], construcao: ['var(--muted)', 'var(--cinza-bg)'], pausado: ['var(--muted)', 'var(--cinza-bg)'] };
   const sit = AG.agentes.map((x) => situacaoAgente(x, agora));
   const nOk = sit.filter((s) => s[0] === 'ok').length, nMal = sit.filter((s) => ['parado', 'erro', 'atraso'].includes(s[0])).length;
   const cards = AG.agentes.map((x, i) => { const [k, rot] = sit[i]; const [c, bg] = cor[k];
@@ -595,7 +629,7 @@ function renderAgentes() {
         <span class="tag" style="background:${bg};color:${c};white-space:nowrap">${k === 'ok' ? '● ' : ''}${esc(rot)}</span>
       </div>
       <p style="margin:0;font-size:13.5px;line-height:1.45;color:var(--fg)">${esc(x.faz || '')}</p>
-      <div style="background:var(--cinza-bg);border-radius:10px;padding:10px 12px;font-size:13px"><b>Agora:</b> ${esc(x.hoje || '—')}</div>
+      <div style="background:var(--cinza-bg);border-radius:10px;padding:10px 12px;font-size:13px"><b>Agora:</b> ${esc(k === 'pausado' ? AG_PAUSADOS[x.id] : (x.hoje || '—'))}</div>
       <small style="color:var(--muted)">Última atividade: ${esc(haQuanto(x.ultima, agora))}${x.ultima ? ' · ' + new Date(x.ultima).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''}</small>
     </section>`; }).join('');
   const integ = (AG.integracoes || []).map((x) => { const [k] = situacaoAgente(x, agora); const [c, bg] = cor[k];
@@ -604,13 +638,34 @@ function renderAgentes() {
       <b style="flex:1;font-size:14px">${esc(x.nome)}</b>
       <small style="color:var(--muted);text-align:right">${esc(x.obs || '')}${x.obs ? ' · ' : ''}${esc(haQuanto(x.ultima, agora))}</small></div>`; }).join('');
   const k = (t, v, s, cls = '') => `<div class="kpi painel ${cls}"><span>${t}</span><b>${v}</b>${s ? `<small>${s}</small>` : ''}</div>`;
+  const nPaus = sit.filter((s) => s[0] === 'pausado').length;
+  const porId = {}; AG.agentes.forEach((x, i) => { porId[x.id] = [x, sit[i]]; });
+  const caixa = (id) => { const p = porId[id]; if (!p) return ''; const [x, [st, rot]] = p; const [c, bg] = cor[st];
+    return `<div class="org-ag" title="${esc(x.faz || '')}">
+      <span class="org-ic" aria-hidden="true">${esc(x.icone || '🤖')}</span>
+      <span class="org-tx"><b>${esc(x.nome)}</b><small>${esc(x.cargo || '')}</small></span>
+      <span class="org-st" style="background:${bg};color:${c}">${esc(rot)}</span></div>`; };
+  const fiscal = porId.fiscal ? porId.fiscal : null;
+  const org = `<div class="org">
+      <div class="org-top"><div class="org-dono"><span class="org-ic" aria-hidden="true">👤</span><span class="org-tx"><b>Oscar</b><small>Dono · decide e aprova</small></span></div></div>
+      <div class="org-linha"></div>
+      <div class="org-top">${fiscal ? caixa('fiscal').replace('org-ag', 'org-ag org-chefe') : ''}</div>
+      <p class="org-sub">Recebe os pedidos no WhatsApp, distribui as tarefas e coordena os outros agentes.</p>
+      <div class="org-linha"></div>
+      <div class="org-setores">${AG_SETORES.map((s) => `<section class="org-setor" style="--sc:${s.cor}">
+        <h3>${esc(s.nome)}</h3>
+        ${s.ids.map(caixa).join('')}
+        <p class="org-ent">Entrega para: <b>${esc(s.entrega)}</b></p></section>`).join('')}</div>
+    </div>`;
+  const bt = (v, t) => `<button type="button" class="org-bt${agVisao === v ? ' on' : ''}" data-agvisao="${v}">${t}</button>`;
   return `<section class="kpis">
       ${k('Agentes', AG.agentes.length, AG.agentes.filter((x) => !x.construcao).length + ' trabalhando')}
-      ${k('Funcionando', nOk, 'dentro do horário esperado')}
+      ${k('Funcionando', nOk, nPaus ? nPaus + ' pausado de propósito' : 'dentro do horário esperado')}
       ${k('Precisam de atenção', nMal, 'parados, atrasados ou com falha', nMal ? 'alerta' : '')}
     </section>
-    <p class="nota" style="margin:4px 2px 14px">Cada agente é um robô da GST. "Atrasado" ou "Parado" quer dizer que a rotina não rodou no horário em que deveria; vale abrir o agendamento no Claude e conferir.</p>
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px">${cards}</div>
+    <div class="org-vis" role="group" aria-label="Visualização">${bt('org', 'Organograma')}${bt('cards', 'Detalhe de cada agente')}</div>
+    <p class="nota" style="margin:4px 2px 14px">Cada agente é um robô da GST. "Atrasado" ou "Parado" quer dizer que a rotina não rodou no horário em que deveria; "Pausado" foi desligado de propósito.</p>
+    ${agVisao === 'org' ? org : `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px">${cards}</div>`}
     <section class="sec" style="margin-top:16px"><h2>Integrações</h2><p class="nota">Ferramentas que os agentes usam e a última vez que cada uma respondeu.</p>${integ}</section>`;
 }
 // ---------- portal clientes: o que cada supermercado vê no link dele ----------
@@ -1440,6 +1495,7 @@ function abrirEdicao(id) {
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button, tr[data-hist], .kb-c[data-crm]'); if (!b) return;
+  if (b.dataset.agvisao) { agVisao = b.dataset.agvisao; try { localStorage.setItem('gst_ag_visao', agVisao); } catch (er) {} render(); return; }
   if (b.dataset.aba) { aba = b.dataset.aba; render(); if (aba === 'painel') carregarPainel(); if (aba === 'anuncios') carregarAnuncios(); if (aba === 'portal') carregarPortais(); if (aba === 'agentes') carregarAgentes(); if (aba === 'financeiro' && F) carregarFinanceiro(); if (aba === 'crm' && CRM) carregarCrm(); if ((aba === 'diario' || aba === 'mapa') && DI) carregarDiario(); }
   else if (b.id === 'bFoto') $('#fotoArq').click();
   else if (b.dataset.pasta) abrirPasta(b.dataset.pasta);
