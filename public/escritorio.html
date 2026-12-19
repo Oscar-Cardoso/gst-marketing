@@ -650,7 +650,7 @@ function renderAgentes() {
       <span class="org-st" style="background:${bg};color:${c}">${esc(rot)}</span></div>`; };
   const fiscal = porId.fiscal ? porId.fiscal : null;
   const org = `<div class="org">
-      <div class="org-top"><div class="org-dono"><span class="org-ic" aria-hidden="true">${(() => { const o = (typeof D !== 'undefined' && D && D.equipe || []).find((p) => p.acesso === 'admin' && /^oscar/i.test(p.nome || '')); return o && o.foto_v ? `<img src="/api/escritorio?acao=foto&id=${o.id}&v=${o.foto_v}" alt="" style="width:100%;height:100%;object-fit:cover" onerror="this.replaceWith('👤')">` : '👤'; })()}</span><span class="org-tx"><b>Oscar</b><small>Dono · decide e aprova</small></span></div></div>
+      <div class="org-top"><div class="org-dono"><span class="org-ic" aria-hidden="true">${(() => { const o = (typeof D !== 'undefined' && D && D.equipe || []).find((p) => /^oscar\b/i.test(p.nome || '')); return o && o.foto_v ? `<img src="/api/escritorio?acao=foto&id=${o.id}&v=${o.foto_v}" alt="" style="width:100%;height:100%;object-fit:cover" onerror="this.replaceWith('👤')">` : '👤'; })()}</span><span class="org-tx"><b>Oscar</b><small>Dono · decide e aprova</small></span></div></div>
       <div class="org-linha"></div>
       <div class="org-top">${fiscal ? caixa('fiscal').replace('org-ag', 'org-ag org-chefe') : ''}</div>
       <p class="org-sub">Recebe os pedidos no WhatsApp, distribui as tarefas e coordena os outros agentes.</p>
