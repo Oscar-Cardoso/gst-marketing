@@ -596,7 +596,7 @@ const AG_SETORES = [
 ];
 // avatares dos agentes (public/img/agentes/<id>.webp); quem não tem usa o emoji
 const AG_AVATAR = new Set(['resumo', 'reunioes', 'vigia', 'meta', 'portal', 'botconversa', 'rotinas', 'grupos', 'comercial']);
-const agIcone = (x, px) => AG_AVATAR.has(x.id) ? `<img src="/img/agentes/${x.id}.webp" alt="" width="${px}" height="${px}" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">` : esc(x.icone || '🤖');
+const agIcone = (x, px) => x.id === 'fiscal' ? `<img src="/api/escritorio?acao=foto_fiscal" alt="" width="${px}" height="${px}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit" onerror="this.replaceWith('${esc(x.icone || '🧭')}')">` : AG_AVATAR.has(x.id) ? `<img src="/img/agentes/${x.id}.webp" alt="" width="${px}" height="${px}" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">` : esc(x.icone || '🤖');
 let agVisao = (() => { try { return localStorage.getItem('gst_ag_visao') || 'org'; } catch (e) { return 'org'; } })();
 function situacaoAgente(x, agora) {
   if (x.construcao) return ['construcao', 'Em construção'];
@@ -650,7 +650,7 @@ function renderAgentes() {
       <span class="org-st" style="background:${bg};color:${c}">${esc(rot)}</span></div>`; };
   const fiscal = porId.fiscal ? porId.fiscal : null;
   const org = `<div class="org">
-      <div class="org-top"><div class="org-dono"><span class="org-ic" aria-hidden="true">👤</span><span class="org-tx"><b>Oscar</b><small>Dono · decide e aprova</small></span></div></div>
+      <div class="org-top"><div class="org-dono"><span class="org-ic" aria-hidden="true">${(() => { const o = (typeof D !== 'undefined' && D && D.equipe || []).find((p) => p.acesso === 'admin' && /^oscar/i.test(p.nome || '')); return o && o.foto_v ? `<img src="/api/escritorio?acao=foto&id=${o.id}&v=${o.foto_v}" alt="" style="width:100%;height:100%;object-fit:cover" onerror="this.replaceWith('👤')">` : '👤'; })()}</span><span class="org-tx"><b>Oscar</b><small>Dono · decide e aprova</small></span></div></div>
       <div class="org-linha"></div>
       <div class="org-top">${fiscal ? caixa('fiscal').replace('org-ag', 'org-ag org-chefe') : ''}</div>
       <p class="org-sub">Recebe os pedidos no WhatsApp, distribui as tarefas e coordena os outros agentes.</p>

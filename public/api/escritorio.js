@@ -513,6 +513,39 @@ async function servirFoto(id, res) {
   res.setHeader('Cache-Control', 'private, max-age=604800');
   return res.status(200).send(Buffer.from(f.dados, 'base64'));
 }
+// foto do Fiscal = foto de perfil do WhatsApp do escritório (guardada 7 dias em configuracoes)
+async function servirFotoFiscal(res) {
+  const c = (await sb('configuracoes?select=valor,updated_at&chave=eq.fiscal_foto'))[0];
+  let f = null; try { f = c && JSON.parse(c.valor); } catch {}
+  const velha = !c || Date.now() - Date.parse(c.updated_at) > 7 * 864e5;
+  if (velha) {
+    try {
+      const j = await uazapi('/instance/status');
+      const inst = j.instance || j;
+      let url = inst.profilePicUrl || inst.profilePicture || inst.image || null;
+      const dono = String(inst.owner || inst.phone || '').replace(/\D/g, '');
+      if (!url && dono) {
+        for (const cam of ['/chat/details', '/chat/GetNameAndImageURL']) {
+          try { const d = await uazapi(cam, { method: 'POST', body: { number: dono, preview: false } }); url = d && (d.image || d.imageUrl || d.profilePicUrl || (d.chat && d.chat.image)); if (url) break; } catch {}
+        }
+      }
+      if (url && /^https:\/\//.test(url)) {
+        const r = await fetch(url); const mime = (r.headers.get('content-type') || 'image/jpeg').split(';')[0];
+        if (r.ok && /^image\//.test(mime)) {
+          const buf = Buffer.from(await r.arrayBuffer());
+          if (buf.length < 1.5e6) {
+            f = { mime, dados: buf.toString('base64') };
+            await sb('configuracoes?on_conflict=chave', { method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal', body: { chave: 'fiscal_foto', valor: JSON.stringify(f), updated_at: new Date().toISOString() } });
+          }
+        }
+      }
+    } catch {}
+  }
+  if (!f || !f.dados) return res.status(404).end();
+  res.setHeader('Content-Type', f.mime || 'image/jpeg');
+  res.setHeader('Cache-Control', 'private, max-age=86400');
+  return res.status(200).send(Buffer.from(f.dados, 'base64'));
+}
 async function subirFoto(b, eu, papel) {
   const alvo = papel === 'admin' && b.equipe_id ? String(b.equipe_id) : eu && eu.id;
   if (!alvo) throw Object.assign(new Error('Entre com o seu WhatsApp para trocar a sua foto.'), { status: 400 });
@@ -578,6 +611,7 @@ module.exports = async (req, res) => {
     if (acao === 'dados' && req.method === 'GET') return res.json({ ok: true, papel, eu, ...(await carregarDados(papel)) });
     if (acao === 'painel' && req.method === 'GET') return res.json({ ok: true, ...(await sb('rpc/gst_painel', { method: 'POST', body: {} })) });
     if (acao === 'foto' && req.method === 'GET') return servirFoto(req.query.id, res);
+    if (acao === 'foto_fiscal' && req.method === 'GET') return servirFotoFiscal(res);
     if (acao === 'foto' && req.method === 'POST') return res.json(await subirFoto(await lerCorpo(req), eu, papel));
     if (acao === 'pasta_cliente' && req.method === 'GET') return res.json({ ok: true, ...(await carregarPastaCliente(req.query.id, papel)) });
     if (acao === 'anuncios' && req.method === 'GET') return res.json({ ok: true, ...(await carregarAnuncios(req.query.mes)) });
