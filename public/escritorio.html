@@ -294,6 +294,8 @@ label.chk{display:flex;flex-direction:row;gap:8px;align-items:center;margin:0;fo
       <button data-aba="mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="7" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8.2 7.2l7.4-.2M7.3 8.2l3.6 7.6M16.8 9.2l-3.7 6.7"/></svg>Mapa</button>
       <button data-aba="portal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18"/><path d="M7 14l2.5-2.5 2 2L16 9"/><path d="M8 21h8"/></svg>Portal clientes</button>
       <button data-aba="anuncios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v3a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>Anúncios</button>
+      <p class="grupo">Equipe de IA</p>
+      <button data-aba="agentes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9.5 16.5h5"/><path d="M3 12v3M21 12v3"/></svg>Agentes</button>
       <p class="grupo">Registro</p>
       <button data-aba="diario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8h6"/></svg>Diário</button>
       <p class="grupo" id="grpCom">Comercial</p>
@@ -553,6 +555,63 @@ function renderPainel() {
         ${P.sem_grupo.length ? `<p class="nota" style="margin-top:12px"><b>Fora do radar</b> (o Fiscal não está no grupo): ${P.sem_grupo.map(esc).join(', ')}.</p>` : ''}</section>
       <section class="sec"><h2>Clientes com tarefas atrasadas</h2><p class="nota">Onde o cliente está esperando a gente.</p>${barrasN(atrasos)}</section>
     </div>`;
+}
+// ---------- equipe de IA: o que cada agente fez e se está funcionando ----------
+let AG = null;
+async function carregarAgentes() {
+  try { AG = await api('agentes'); } catch (e) { toast(e.message); }
+  if (aba === 'agentes') render();
+}
+function situacaoAgente(x, agora) {
+  if (x.construcao) return ['construcao', 'Em construção'];
+  if (x.erros) return ['erro', x.erros + (x.erros > 1 ? ' falhas' : ' falha') + ' em 24h'];
+  if (!x.ultima) return ['parado', 'Nunca rodou'];
+  if (x.janela_h == null) return ['ok', 'Funcionando'];
+  const h = (agora - new Date(x.ultima)) / 36e5;
+  if (h <= x.janela_h) return ['ok', 'Funcionando'];
+  if (h <= x.janela_h * 2) return ['atraso', 'Atrasado'];
+  return ['parado', 'Parado'];
+}
+function haQuanto(t, agora) {
+  if (!t) return 'nunca';
+  const m = Math.round((agora - new Date(t)) / 6e4);
+  if (m < 1) return 'agora';
+  if (m < 60) return 'há ' + m + ' min';
+  const h = Math.round(m / 60);
+  if (h < 36) return 'há ' + h + 'h';
+  return 'há ' + Math.round(h / 24) + ' dias';
+}
+function renderAgentes() {
+  if (!AG) return '<section class="sec"><p class="vazio">Carregando a equipe de IA…</p></section>';
+  const agora = new Date(AG.agora || Date.now());
+  const cor = { ok: ['var(--verde)', 'var(--verde-bg)'], atraso: ['var(--amar)', 'var(--amar-bg)'], parado: ['var(--verm)', 'var(--verm-bg)'], erro: ['var(--verm)', 'var(--verm-bg)'], construcao: ['var(--muted)', 'var(--cinza-bg)'] };
+  const sit = AG.agentes.map((x) => situacaoAgente(x, agora));
+  const nOk = sit.filter((s) => s[0] === 'ok').length, nMal = sit.filter((s) => ['parado', 'erro', 'atraso'].includes(s[0])).length;
+  const cards = AG.agentes.map((x, i) => { const [k, rot] = sit[i]; const [c, bg] = cor[k];
+    return `<section class="sec ag-card" style="display:flex;flex-direction:column;gap:10px;border-top:3px solid ${c}">
+      <div style="display:flex;gap:12px;align-items:flex-start">
+        <div style="font-size:28px;line-height:1;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--cinza-bg);flex:0 0 46px" aria-hidden="true">${esc(x.icone || '🤖')}</div>
+        <div style="flex:1;min-width:0"><h3 style="margin:0;font-size:16px">${esc(x.nome)}</h3><small style="color:var(--muted)">${esc(x.cargo || '')}</small></div>
+        <span class="tag" style="background:${bg};color:${c};white-space:nowrap">${k === 'ok' ? '● ' : ''}${esc(rot)}</span>
+      </div>
+      <p style="margin:0;font-size:13.5px;line-height:1.45;color:var(--fg)">${esc(x.faz || '')}</p>
+      <div style="background:var(--cinza-bg);border-radius:10px;padding:10px 12px;font-size:13px"><b>Agora:</b> ${esc(x.hoje || '—')}</div>
+      <small style="color:var(--muted)">Última atividade: ${esc(haQuanto(x.ultima, agora))}${x.ultima ? ' · ' + new Date(x.ultima).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''}</small>
+    </section>`; }).join('');
+  const integ = (AG.integracoes || []).map((x) => { const [k] = situacaoAgente(x, agora); const [c, bg] = cor[k];
+    return `<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)">
+      <span style="width:10px;height:10px;border-radius:50%;background:${c};flex:0 0 10px"></span>
+      <b style="flex:1;font-size:14px">${esc(x.nome)}</b>
+      <small style="color:var(--muted);text-align:right">${esc(x.obs || '')}${x.obs ? ' · ' : ''}${esc(haQuanto(x.ultima, agora))}</small></div>`; }).join('');
+  const k = (t, v, s, cls = '') => `<div class="kpi painel ${cls}"><span>${t}</span><b>${v}</b>${s ? `<small>${s}</small>` : ''}</div>`;
+  return `<section class="kpis">
+      ${k('Agentes', AG.agentes.length, AG.agentes.filter((x) => !x.construcao).length + ' trabalhando')}
+      ${k('Funcionando', nOk, 'dentro do horário esperado')}
+      ${k('Precisam de atenção', nMal, 'parados, atrasados ou com falha', nMal ? 'alerta' : '')}
+    </section>
+    <p class="nota" style="margin:4px 2px 14px">Cada agente é um robô da GST. "Atrasado" ou "Parado" quer dizer que a rotina não rodou no horário em que deveria; vale abrir o agendamento no Claude e conferir.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px">${cards}</div>
+    <section class="sec" style="margin-top:16px"><h2>Integrações</h2><p class="nota">Ferramentas que os agentes usam e a última vez que cada uma respondeu.</p>${integ}</section>`;
 }
 // ---------- portal clientes: o que cada supermercado vê no link dele ----------
 let PT = null;
@@ -1317,7 +1376,7 @@ async function desenharMapa() {
 function render() {
   const c = $('#conteudo');
   if (simMapa && aba !== 'mapa') { simMapa.stop(); simMapa = null; }
-  c.innerHTML = aba === 'painel' ? renderPainel() : aba === 'hoje' ? renderHoje() : aba === 'pessoas' ? renderPessoas() : aba === 'financeiro' ? renderFinanceiro() : aba === 'crm' ? renderCrm() : aba === 'diario' ? renderDiario() : aba === 'mapa' ? renderMapa() : aba === 'anuncios' ? renderAnuncios() : aba === 'portal' ? renderPortais() : renderClientes();
+  c.innerHTML = aba === 'painel' ? renderPainel() : aba === 'hoje' ? renderHoje() : aba === 'pessoas' ? renderPessoas() : aba === 'financeiro' ? renderFinanceiro() : aba === 'crm' ? renderCrm() : aba === 'diario' ? renderDiario() : aba === 'mapa' ? renderMapa() : aba === 'anuncios' ? renderAnuncios() : aba === 'portal' ? renderPortais() : aba === 'agentes' ? renderAgentes() : renderClientes();
   if (aba === 'mapa') desenharMapa();
   const bd = $('#buscaDia');
   if (bd) { bd.oninput = (e) => { diaBusca = e.target.value; const pos = e.target.selectionStart; render(); const nb = $('#buscaDia'); nb.focus(); nb.setSelectionRange(pos, pos); }; }
@@ -1381,7 +1440,7 @@ function abrirEdicao(id) {
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button, tr[data-hist], .kb-c[data-crm]'); if (!b) return;
-  if (b.dataset.aba) { aba = b.dataset.aba; render(); if (aba === 'painel') carregarPainel(); if (aba === 'anuncios') carregarAnuncios(); if (aba === 'portal') carregarPortais(); if (aba === 'financeiro' && F) carregarFinanceiro(); if (aba === 'crm' && CRM) carregarCrm(); if ((aba === 'diario' || aba === 'mapa') && DI) carregarDiario(); }
+  if (b.dataset.aba) { aba = b.dataset.aba; render(); if (aba === 'painel') carregarPainel(); if (aba === 'anuncios') carregarAnuncios(); if (aba === 'portal') carregarPortais(); if (aba === 'agentes') carregarAgentes(); if (aba === 'financeiro' && F) carregarFinanceiro(); if (aba === 'crm' && CRM) carregarCrm(); if ((aba === 'diario' || aba === 'mapa') && DI) carregarDiario(); }
   else if (b.id === 'bFoto') $('#fotoArq').click();
   else if (b.dataset.pasta) abrirPasta(b.dataset.pasta);
   else if (b.id === 'pcFechar') $('#dCliente').close();

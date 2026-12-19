@@ -586,6 +586,7 @@ module.exports = async (req, res) => {
     if (acao === 'financeiro' && req.method === 'GET') return res.json({ ok: true, ...(await carregarFinanceiro()) });
     if (acao === 'crm' && req.method === 'GET') return res.json({ ok: true, ...(await carregarCrm()) });
     if (acao === 'portais' && req.method === 'GET') return res.json({ ok: true, ...(await carregarPortais()) });
+    if (acao === 'agentes' && req.method === 'GET') return res.json({ ok: true, ...(await sb('rpc/gst_agentes_status', { method: 'POST', body: {} })) });
     if (req.method !== 'POST') return res.status(405).json({ ok: false });
     const b = await lerCorpo(req);
     if (eu) b.ator_id = eu.id; // quem está logado assina a mudança
