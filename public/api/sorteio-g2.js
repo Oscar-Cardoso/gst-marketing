@@ -58,8 +58,11 @@ function chaveValida(c) {
   return (dv >= 10 ? 0 : dv) === Number(c[43]);
 }
 
-// Lê a foto do cupom com a OpenAI (visão): valor, chave, número da NFC-e, data e CNPJ.
-async function lerCupom(dataUrl) {
+// Lê a foto do cupom: valor, chave, número da NFC-e, data, CNPJ e itens.
+// Tenta a OpenAI e, se ela falhar (limite, sem crédito, fora do ar), usa o Claude (Anthropic) com o mesmo pedido.
+const PEDIDO_CUPOM = 'Esta foto deveria ser um cupom fiscal (NFC-e, DANFE NFC-e) de um supermercado brasileiro. Responda só JSON: {"e_cupom_fiscal": true/false, "valor_total": número em reais do campo "Valor a Pagar" ou "Valor total" (ex.: 187.40) ou null se não der para ler com certeza, "chave_acesso": os 44 dígitos da chave de acesso só com números ou null, "numero_nfce": o número após "NFC-e nº" só com números ou null, "data_emissao": "AAAA-MM-DD" da data de emissão ou null, "cnpj": CNPJ do emitente (topo do cupom) só números ou null, "itens": lista dos produtos do cupom na ordem impressa, cada um {"descricao": texto do produto como impresso, "qtd": número, "valor": valor total do item em reais} (no máximo 80; deixe de fora as linhas que não der para ler; [] se nenhuma)}. Copie exatamente o que está impresso. Se algum campo estiver ilegível, cortado ou borrado, use null. Não invente nem deduza.';
+
+async function lerCupomOpenAI(dataUrl) {
   if (!process.env.OPENAI_API_KEY) throw new Error('sem OPENAI_API_KEY');
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), 25000);
@@ -69,13 +72,46 @@ async function lerCupom(dataUrl) {
       headers: { Authorization: 'Bearer ' + process.env.OPENAI_API_KEY, 'Content-Type': 'application/json' },
       body: JSON.stringify({ model: process.env.OPENAI_CUPOM_MODELO || 'gpt-4.1-mini', temperature: 0, max_tokens: 4000, response_format: { type: 'json_object' },
         messages: [{ role: 'user', content: [
-          { type: 'text', text: 'Esta foto deveria ser um cupom fiscal (NFC-e, DANFE NFC-e) de um supermercado brasileiro. Responda só JSON: {"e_cupom_fiscal": true/false, "valor_total": número em reais do campo "Valor a Pagar" ou "Valor total" (ex.: 187.40) ou null se não der para ler com certeza, "chave_acesso": os 44 dígitos da chave de acesso só com números ou null, "numero_nfce": o número após "NFC-e nº" só com números ou null, "data_emissao": "AAAA-MM-DD" da data de emissão ou null, "cnpj": CNPJ do emitente (topo do cupom) só números ou null, "itens": lista dos produtos do cupom na ordem impressa, cada um {"descricao": texto do produto como impresso, "qtd": número, "valor": valor total do item em reais} (no máximo 80; deixe de fora as linhas que não der para ler; [] se nenhuma)}. Copie exatamente o que está impresso. Se algum campo estiver ilegível, cortado ou borrado, use null. Não invente nem deduza.' },
+          { type: 'text', text: PEDIDO_CUPOM },
           { type: 'image_url', image_url: { url: dataUrl, detail: 'high' } }] }] }),
     });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error('visão ' + r.status);
+    if (!r.ok) throw new Error('visão ' + r.status + (j.error && j.error.code ? ' ' + j.error.code : ''));
     return JSON.parse(j.choices[0].message.content);
   } finally { clearTimeout(t); }
+}
+
+async function lerCupomClaude(dataUrl) {
+  if (!process.env.ANTHROPIC_API_KEY) throw new Error('sem ANTHROPIC_API_KEY');
+  const m = dataUrl.match(/^data:(image\/(?:jpeg|png|webp));base64,(.+)$/);
+  if (!m) throw new Error('imagem inválida');
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), 28000);
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST', signal: ctl.signal,
+      headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+      body: JSON.stringify({ model: process.env.ANTHROPIC_CUPOM_MODELO || 'claude-sonnet-5-5', max_tokens: 4000, temperature: 0,
+        messages: [{ role: 'user', content: [
+          { type: 'image', source: { type: 'base64', media_type: m[1], data: m[2] } },
+          { type: 'text', text: PEDIDO_CUPOM + ' Responda apenas com o objeto JSON, sem texto antes ou depois.' }] }] }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error('claude ' + r.status);
+    const txt = ((j.content || []).find((b) => b.type === 'text') || {}).text || '';
+    const a = txt.indexOf('{'), b = txt.lastIndexOf('}');
+    if (a < 0 || b <= a) throw new Error('claude sem json');
+    return JSON.parse(txt.slice(a, b + 1));
+  } finally { clearTimeout(t); }
+}
+
+async function lerCupom(dataUrl) {
+  try { return await lerCupomOpenAI(dataUrl); } catch (e1) {
+    console.error('Leitura do cupom pela OpenAI falhou, tentando o Claude:', e1.message);
+    try { return await lerCupomClaude(dataUrl); } catch (e2) {
+      throw new Error(e1.message + ' / ' + e2.message);
+    }
+  }
 }
 
 const diaSP = (ms) => new Date(ms).toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
@@ -151,7 +187,7 @@ module.exports = async (req, res) => {
     };
     let lido = null;
     try { lido = await lerCupom(foto); } catch (e) {
-      return recusa('leitura falhou: ' + String(e.message || e).slice(0, 60), 'Não conseguimos conferir a foto agora. Tente de novo em instantes.');
+      return recusa('leitura falhou: ' + String(e.message || e).slice(0, 120), 'Não conseguimos conferir a foto agora. Tente de novo em instantes.');
     }
     {
       if (lido.e_cupom_fiscal === false) return recusa('não é cupom', 'A foto não parece um cupom fiscal. Fotografe o cupom inteiro, de perto e com boa luz.');
@@ -255,3 +291,5 @@ module.exports = async (req, res) => {
     return res.status(500).json({ ok: false, erro: 'Não conseguimos cadastrar agora. Tente de novo em instantes.' });
   }
 };
+
+module.exports.config = { maxDuration: 60 };
