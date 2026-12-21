@@ -145,6 +145,29 @@ body.com-menu #side{display:flex;flex-direction:column;position:fixed;inset:0 au
 .ia-pedidos small{display:block;font-weight:500;color:var(--muted);font-size:12px}
 .ia-pedidos span:first-child{background:var(--green-t);color:var(--green-d)}
 .ia-nota{color:var(--muted);font-size:12.5px;margin:12px 0 0}
+/* Pesquisa com clientes */
+.ps-big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:640px){.ps-big{grid-template-columns:1fr}}
+.ps-big .kpi{padding:18px}.ps-big .kpi .num{font-size:34px}
+.ps-big .kpi.destaque{background:var(--navy);color:#fff}.ps-big .kpi.destaque .rot,.ps-big .kpi.destaque .det{color:#c7d3df}
+.ps-dest{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.ps-dest li{background:var(--bg);border-radius:12px;padding:10px 12px 10px 34px;position:relative;font-size:14.5px}
+.ps-dest li:before{content:"";position:absolute;left:13px;top:16px;width:9px;height:9px;border-radius:50%;background:var(--green)}
+.ps-q{margin:0 0 18px}.ps-q:last-child{margin-bottom:0}
+.ps-q h3{font-size:15px;margin:0 0 2px}.ps-q .nota{color:var(--muted);font-size:12px;margin:0 0 8px}
+.ps-q .lin{grid-template-columns:minmax(0,12em) minmax(0,1fr) 5.4em}
+.ps-q .lin:first-of-type .tr i{background:var(--green-d)}
+.ps-zap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.ps-zap svg{width:110px;flex:none}.ps-zap>div{flex:1 1 180px;min-width:0}
+.ps-zap .num{font-size:30px;font-weight:800;line-height:1}
+.ps-temas{display:grid;gap:12px}@media(min-width:820px){.ps-temas{grid-template-columns:1fr 1fr}}
+.ps-tema{border-radius:14px;padding:14px;background:var(--bg)}
+.ps-tema h3{margin:0 0 8px;font-size:14px;display:flex;align-items:center;gap:8px}
+.ps-tema h3 span{font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px}
+.ps-tema.atencao h3 span{background:#fde7df;color:var(--red)}.ps-tema.ideia h3 span{background:var(--yellow-t);color:#8a5a00}.ps-tema.bom h3 span{background:var(--green-t);color:var(--green-d)}
+.ps-tema blockquote{margin:6px 0 0;padding:0 0 0 10px;border-left:3px solid var(--line);font-size:13.5px;color:#33475b}
+.ps-falta{display:flex;flex-wrap:wrap;gap:8px}
+.ps-falta span{background:var(--bg);border-radius:99px;padding:6px 12px;font-size:13.5px;font-weight:600}
 /* Anúncios */
 .ad-filtros{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
 .ad-datas[hidden]{display:none}
@@ -336,6 +359,53 @@ body.com-menu #side{display:flex;flex-direction:column;position:fixed;inset:0 au
     <div id="ad-lista"></div>
   </section>
   <p class="ia-nota" style="text-align:center" id="ad-fonte"></p>
+</main>
+</div>
+<div id="v-pesquisa" hidden>
+<header>
+  <div class="topo"><div class="selo">G</div><div><small>Portal do cliente · GST Marketing</small><b id="ps-cli"></b></div></div>
+  <div class="hero"><div><h1>Pesquisa com clientes</h1><p id="ps-sub">O que os clientes da loja responderam pelo QR Code e pelo anúncio da pesquisa.</p></div></div>
+</header>
+<main>
+  <section class="ps-big" id="ps-big"></section>
+  <section class="card">
+    <h2>O que a pesquisa mostrou</h2>
+    <p class="sub">Os pontos principais, em poucas linhas.</p>
+    <ul class="ps-dest" id="ps-dest"></ul>
+  </section>
+  <section class="card">
+    <h2>As respostas</h2>
+    <p class="sub" id="ps-resp-sub"></p>
+    <div id="ps-perguntas"></div>
+  </section>
+  <div class="grade dois" style="align-items:start">
+    <section class="card">
+      <h2>Ofertas no WhatsApp</h2>
+      <p class="sub">"Você gostaria de receber nossas ofertas diariamente no WhatsApp?"</p>
+      <div class="ps-zap" id="ps-zap"></div>
+    </section>
+    <section class="card">
+      <h2>Respostas por dia</h2>
+      <p class="sub" id="ps-dia-sub"></p>
+      <div id="ps-dias"></div>
+    </section>
+  </div>
+  <section class="card">
+    <h2>O que os clientes disseram</h2>
+    <p class="sub">Comentários escritos na pesquisa, agrupados por assunto.</p>
+    <div class="ps-temas" id="ps-temas"></div>
+  </section>
+  <section class="card">
+    <h2>Produtos que procuraram e não encontraram</h2>
+    <p class="sub">Pedidos dos clientes. Vale avaliar a entrada dos que fazem sentido para a loja.</p>
+    <div class="ps-falta" id="ps-falta"></div>
+  </section>
+  <section class="card">
+    <h2>Próximos passos</h2>
+    <p class="sub">O que fazer com o que os clientes disseram.</p>
+    <ul class="pl-itens" id="ps-prox"></ul>
+  </section>
+  <p class="ia-nota" style="text-align:center" id="ps-fonte"></p>
 </main>
 </div>
 <div id="v-ia" hidden>
@@ -780,15 +850,17 @@ body.com-menu #side{display:flex;flex-direction:column;position:fixed;inset:0 au
     geral:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V10M10 19V5M16 19v-6M22 19H2"/></svg>',
     natal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8S10 3 7.5 4.5 9 8 12 8zm0 0s2-5 4.5-3.5S15 8 12 8z"/></svg>',
     ia:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg>',
-    ads:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>'
+    ads:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>',
+    pesquisa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v2h6V3M9 11l1.5 1.5L13 10M9 16h6"/></svg>'
   };
   var PAINEIS = [
     {id:'geral', nome:'Visão geral', sempre:true},
+    {id:'pesquisa', nome:'Pesquisa com clientes', modulo:'pesquisa', novo:true},
     {id:'ads', nome:'Anúncios', modulo:'anuncios', novo:true},
     {id:'ia', nome:'Central de Atendimento', modulo:'atendimento_ia', novo:true},
     {id:'natal', nome:'Natal Premiado', modulo:'natal_g2'}
   ];
-  var D, COD, atual, iaPronto = false, natalPronto = false, adsPronto = false, filtroLoja = '';
+  var D, COD, atual, iaPronto = false, natalPronto = false, adsPronto = false, psPronto = false, filtroLoja = '';
 
   window.montarModulos = function(d, codigo){
     var mods = d.modulos || [];
@@ -817,7 +889,7 @@ body.com-menu #side{display:flex;flex-direction:column;position:fixed;inset:0 au
   }
   function abrir(id, empurrar){
     atual = id;
-    ['geral','natal','ia','ads'].forEach(function(k){ var el=$('v-'+k); if(el) el.hidden = (k!==id) });
+    ['geral','natal','ia','ads','pesquisa'].forEach(function(k){ var el=$('v-'+k); if(el) el.hidden = (k!==id) });
     Array.prototype.forEach.call(document.querySelectorAll('.sd-item'), function(b){
       var on = b.getAttribute('data-p')===id; b.classList.toggle('on', on); if(on) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
     });
@@ -836,7 +908,57 @@ body.com-menu #side{display:flex;flex-direction:column;position:fixed;inset:0 au
     }
     if(id==='ia' && !iaPronto){ iaPronto = true; montarIA(); }
     if(id==='ads' && !adsPronto){ adsPronto = true; if(window.montarAds) window.montarAds(D); }
+    if(id==='pesquisa' && !psPronto){ psPronto = true; montarPesquisa(); }
     if(id==='geral' && window.dispatchEvent) window.dispatchEvent(new Event('resize'));
+  }
+
+  // ---------- Pesquisa com clientes (portal_pesquisas) ----------
+  function montarPesquisa(){
+    var P = D.pesquisa, brl = new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
+    $('ps-cli').textContent = D.cliente || '';
+    if(!P || !P.dados){ $('ps-big').innerHTML = '<p class="vazio">O resultado da pesquisa aparece aqui assim que for publicado.</p>'; return; }
+    var d = P.dados, N = d.respostas || 0;
+    function pct(n){ return N ? Math.round(n/N*100) : 0 }
+    function dt(s){ var p=String(s).slice(0,10).split('-'); return p[2]+'/'+p[1] }
+    $('ps-sub').textContent = 'O que '+nf.format(N)+' clientes responderam entre '+dt(d.de)+' e '+dt(d.ate)+', pelo QR Code na loja e pelo anúncio da pesquisa.';
+    var z = d.whatsapp || {}, zt = (z.sim||0)+(z.nao||0);
+    var top = function(id){ var q=(d.perguntas||[]).filter(function(x){return x.id===id})[0]; return q && q.itens && q.itens[0] };
+    var mot = top('motivo'), set = top('setor');
+    $('ps-big').innerHTML =
+      '<div class="kpi destaque"><div class="rot">Clientes que responderam</div><div class="num">'+nf.format(N)+'</div><div class="det">'+(d.campanha?nf.format(d.campanha.cliques)+' pessoas abriram a pesquisa pelo anúncio':'')+'</div></div>'+
+      (mot?'<div class="kpi"><div class="rot">Principal motivo para comprar</div><div class="num">'+esc(mot.rotulo)+'</div><div class="det">'+pct(mot.n)+'% dos clientes</div></div>':'')+
+      (set?'<div class="kpi"><div class="rot">Setor preferido</div><div class="num">'+esc(set.rotulo)+'</div><div class="det">'+pct(set.n)+'% dos clientes</div></div>':'');
+    $('ps-dest').innerHTML = (d.destaques||[]).map(function(t){return '<li>'+esc(t)+'</li>'}).join('');
+    $('ps-resp-sub').textContent = 'Percentual sobre os '+nf.format(N)+' clientes que responderam.';
+    $('ps-perguntas').innerHTML = (d.perguntas||[]).map(function(q){
+      var mx = Math.max.apply(null, q.itens.map(function(i){return i.n}).concat([1]));
+      return '<div class="ps-q"><h3>'+esc(q.titulo)+'</h3><p class="nota">'+esc(q.nota||'')+'</p>'+
+        q.itens.map(function(i){ return '<div class="lin"><span>'+esc(i.rotulo)+'</span><div class="tr"><i style="width:'+(i.n/mx*100)+'%"></i></div><span>'+pct(i.n)+'% <small style="color:var(--muted);font-weight:500">('+i.n+')</small></span></div>' }).join('')+'</div>';
+    }).join('');
+    var ps = zt ? (z.sim||0)/zt : 0, R=15.9, C=2*Math.PI*R;
+    $('ps-zap').innerHTML = '<svg viewBox="0 0 36 36" role="img" aria-label="'+Math.round(ps*100)+'% querem receber"><circle cx="18" cy="18" r="'+R+'" fill="none" stroke="#e2e8f0" stroke-width="4"/><circle cx="18" cy="18" r="'+R+'" fill="none" stroke="#00c46a" stroke-width="4" stroke-dasharray="'+(ps*C)+' '+C+'" transform="rotate(-90 18 18)" stroke-linecap="round"/></svg>'+
+      '<div><div class="num">'+Math.round(ps*100)+'%</div><p style="margin:6px 0 0;font-size:14px"><b>'+nf.format(z.sim||0)+' clientes</b> querem receber as ofertas do dia no WhatsApp.</p><p style="margin:4px 0 0;color:var(--muted);font-size:13px">'+nf.format(z.nao||0)+' preferiram não receber.</p></div>';
+    var h = d.por_dia || [];
+    if(h.length){
+      var W=520,H=150,pl=24,pr=6,pt=14,pb=24, mx=Math.max.apply(null,h.map(function(x){return x.n}).concat([1])), bw=(W-pl-pr)/h.length;
+      var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Respostas por dia">';
+      h.forEach(function(x,i){ var bh=(H-pt-pb)*x.n/mx, cx=pl+i*bw;
+        s+='<rect x="'+(cx+bw*.15)+'" y="'+(H-pb-bh)+'" width="'+(bw*.7)+'" height="'+bh+'" rx="3" fill="#00c46a"><title>'+dt(x.dia)+': '+x.n+'</title></rect>';
+        s+='<text class="eixo" x="'+(cx+bw/2)+'" y="'+(H-pb-bh-4)+'" text-anchor="middle">'+x.n+'</text>';
+        if(i===0||i===h.length-1||i%3===0) s+='<text class="eixo" x="'+(cx+bw/2)+'" y="'+(H-6)+'" text-anchor="middle">'+dt(x.dia)+'</text>';
+      });
+      $('ps-dias').innerHTML = s+'</svg>';
+      $('ps-dia-sub').textContent = d.campanha ? 'O anúncio da pesquisa começou em '+dt(d.campanha.inicio)+'.' : '';
+    }
+    var TOM = {atencao:'Atenção', ideia:'Sugestão', bom:'Elogio'};
+    $('ps-temas').innerHTML = (d.temas||[]).map(function(t){
+      return '<div class="ps-tema '+esc(t.tom)+'"><h3>'+esc(t.tema)+'<span>'+esc(TOM[t.tom]||'')+'</span></h3>'+(t.citacoes||[]).map(function(c){return '<blockquote>“'+esc(c)+'”</blockquote>'}).join('')+'</div>';
+    }).join('');
+    $('ps-falta').innerHTML = (d.faltou||[]).map(function(f){return '<span>'+esc(f)+'</span>'}).join('');
+    $('ps-prox').innerHTML = (d.proximos||[]).map(function(p){
+      return '<li><b>'+esc(p.acao)+'</b><br><span class="pl-quem'+(p.quem==='loja'?' loja':'')+'">'+(p.quem==='loja'?'Loja':'GST')+'</span></li>';
+    }).join('');
+    $('ps-fonte').textContent = d.campanha ? 'Anúncio da pesquisa: '+brl.format(d.campanha.investido)+' investidos de '+dt(d.campanha.inicio)+' a '+dt(d.campanha.ate)+', '+nf.format(d.campanha.alcance)+' pessoas alcançadas.' : '';
   }
 
   // ---------- Central de Atendimento ----------
