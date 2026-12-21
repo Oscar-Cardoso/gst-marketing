@@ -284,6 +284,20 @@ label.chk{display:flex;flex-direction:row;gap:8px;align-items:center;margin:0;fo
 .org-ent{margin:auto 0 0;padding-top:6px;font-size:12px;color:var(--muted)}
 @media (max-width:1100px){.org-setores{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.org-setores{grid-template-columns:1fr;border-top:0;padding-top:0}.org-st{font-size:11px}}
+.mu-lista{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.mu-dia{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:10px 2px 0}
+.mu-it{display:flex;gap:12px;background:var(--cinza-bg);border-radius:14px;padding:12px;border-left:4px solid var(--verde)}
+.mu-it.atencao{border-left-color:var(--amar)}.mu-it.resumo{border-left-color:var(--azul);background:var(--card,#fff);border:1px solid var(--line);border-left:4px solid var(--azul)}.mu-it.resolvido{opacity:.75}
+.mu-quem{display:flex;align-items:center;gap:2px;flex:0 0 auto}
+.mu-av{width:34px;height:34px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--card,#fff);font-size:18px}
+.mu-seta{color:var(--muted);font-size:13px;padding:0 2px}
+.mu-corpo{flex:1;min-width:0}.mu-corpo p{margin:4px 0 6px;font-size:14px;line-height:1.45}
+.mu-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13.5px}.mu-top small{margin-left:auto;color:var(--muted)}
+.mu-para{color:var(--muted)}
+.mu-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.mu-acoes small{color:var(--muted);font-size:12px}
+.mu-b{border:1px solid var(--line);background:var(--card,#fff);border-radius:999px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer}
+.mu-b.on{border-color:var(--fg);background:var(--fg);color:var(--card,#fff)}
+@media (max-width:640px){.mu-it{flex-direction:column;gap:8px}}
 </style>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -618,6 +632,39 @@ function haQuanto(t, agora) {
   if (h < 36) return 'há ' + h + 'h';
   return 'há ' + Math.round(h / 24) + ' dias';
 }
+// mural: um agente conferindo o trabalho do outro (gst_agentes_conferir, todo dia 8h20)
+let muralFiltro = 'tudo';
+function muralAgentes(porId) {
+  const M = (AG && AG.mural) || [];
+  const nomeCurto = (id) => { const p = porId[id]; return p ? String(p[0].nome).split(' – ')[0] : id; };
+  const ava = (id) => { const p = porId[id]; return `<span class="mu-av" aria-hidden="true">${p ? agIcone(p[0], 34) : '🤖'}</span>`; };
+  const pend = M.filter((m) => m.situacao === 'atencao');
+  const lista = muralFiltro === 'pend' ? pend : M;
+  const dia = (iso) => new Date(iso).toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' });
+  let ult = '';
+  const itens = lista.map((m) => {
+    const d = dia(m.criado_em); const cab = d !== ult ? `<div class="mu-dia">${esc(d)}</div>` : ''; ult = d;
+    const tag = m.situacao === 'atencao' ? '<span class="tag amar">Precisa de alguém</span>' : m.situacao === 'resumo' ? '<span class="tag azul">Resumo</span>' : m.situacao === 'resolvido' ? '<span class="tag verde">Resolvido</span>' : '<span class="tag verde">Tudo certo</span>';
+    return `${cab}<div class="mu-it ${m.situacao}">
+      <div class="mu-quem">${ava(m.de)}<span class="mu-seta">→</span>${ava(m.para)}</div>
+      <div class="mu-corpo"><div class="mu-top"><b>${esc(nomeCurto(m.de))}</b> <span class="mu-para">para ${esc(nomeCurto(m.para))}</span> ${tag}
+        <small>${new Date(m.criado_em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</small></div>
+        <p>${esc(m.texto)}</p>
+        <div class="mu-acoes">
+          <button type="button" class="mu-b${m.avaliacao === 1 ? ' on' : ''}" data-mural="${m.id}" data-nota="${m.avaliacao === 1 ? 0 : 1}" title="Útil">👍</button>
+          <button type="button" class="mu-b${m.avaliacao === -1 ? ' on' : ''}" data-mural="${m.id}" data-nota="${m.avaliacao === -1 ? 0 : -1}" title="Não ajudou ou está errado">👎</button>
+          ${m.situacao === 'atencao' ? `<button type="button" class="mu-b" data-mural="${m.id}" data-resolver="1">Marcar resolvido</button>` : ''}
+          ${m.avaliado_por && m.avaliacao ? `<small>avaliado por ${esc(m.avaliado_por)}</small>` : ''}
+        </div></div></div>`;
+  }).join('');
+  const util = M.filter((m) => m.avaliacao === 1).length, ruim = M.filter((m) => m.avaliacao === -1).length;
+  return `<section class="sec" style="margin-top:16px">
+    <h2>Mural da equipe de IA <span class="n">${pend.length}</span></h2>
+    <p class="nota">Todo dia às 8h20 um agente confere o trabalho do outro com os dados reais: o Nilo confere se o portal mostra ao cliente o mesmo investimento do Meta, o Zé confere se o que foi combinado em reunião está andando e o Tião confere se as conversas dos anúncios chegaram no WhatsApp da loja. Use 👍 e 👎 para dizer se o aviso ajudou.${util + ruim ? ` Últimos 7 dias: ${util} 👍 · ${ruim} 👎.` : ''}</p>
+    <div class="org-vis" role="group" aria-label="Filtro do mural"><button type="button" class="org-bt${muralFiltro === 'tudo' ? ' on' : ''}" data-mufiltro="tudo">Tudo</button><button type="button" class="org-bt${muralFiltro === 'pend' ? ' on' : ''}" data-mufiltro="pend">Precisa de alguém (${pend.length})</button></div>
+    <div class="mu-lista">${itens || '<div class="vazio">Nada no mural ainda. A primeira conferência roda amanhã às 8h20.</div>'}</div>
+  </section>`;
+}
 function renderAgentes() {
   if (!AG) return '<section class="sec"><p class="vazio">Carregando a equipe de IA…</p></section>';
   const agora = new Date(AG.agora || Date.now());
@@ -669,6 +716,7 @@ function renderAgentes() {
     <div class="org-vis" role="group" aria-label="Visualização">${bt('org', 'Organograma')}${bt('cards', 'Detalhe de cada agente')}</div>
     <p class="nota" style="margin:4px 2px 14px">Cada agente é um robô da GST. "Atrasado" ou "Parado" quer dizer que a rotina não rodou no horário em que deveria; "Pausado" foi desligado de propósito.</p>
     ${agVisao === 'org' ? org : `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px">${cards}</div>`}
+    ${muralAgentes(porId)}
     <section class="sec" style="margin-top:16px"><h2>Integrações</h2><p class="nota">Ferramentas que os agentes usam e a última vez que cada uma respondeu.</p>${integ}</section>`;
 }
 // ---------- portal clientes: o que cada supermercado vê no link dele ----------
@@ -1498,6 +1546,13 @@ function abrirEdicao(id) {
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button, tr[data-hist], .kb-c[data-crm]'); if (!b) return;
+  if (b.dataset.mufiltro) { muralFiltro = b.dataset.mufiltro; render(); return; }
+  if (b.dataset.mural) {
+    const id = +b.dataset.mural, m = (AG.mural || []).find((x) => x.id === id); if (!m) return;
+    const corpo = b.dataset.resolver ? { id, resolvido: true } : { id, nota: +b.dataset.nota };
+    if (b.dataset.resolver) m.situacao = 'resolvido'; else { m.avaliacao = corpo.nota || null; m.avaliado_por = (D && D.eu && D.eu.nome) || 'você'; }
+    render(); api('mural', corpo).catch((er) => toast(er.message)); return;
+  }
   if (b.dataset.agvisao) { agVisao = b.dataset.agvisao; try { localStorage.setItem('gst_ag_visao', agVisao); } catch (er) {} render(); return; }
   if (b.dataset.aba) { aba = b.dataset.aba; render(); if (aba === 'painel') carregarPainel(); if (aba === 'anuncios') carregarAnuncios(); if (aba === 'portal') carregarPortais(); if (aba === 'agentes') carregarAgentes(); if (aba === 'financeiro' && F) carregarFinanceiro(); if (aba === 'crm' && CRM) carregarCrm(); if ((aba === 'diario' || aba === 'mapa') && DI) carregarDiario(); }
   else if (b.id === 'bFoto') $('#fotoArq').click();

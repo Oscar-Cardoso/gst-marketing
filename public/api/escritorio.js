@@ -620,7 +620,24 @@ module.exports = async (req, res) => {
     if (acao === 'financeiro' && req.method === 'GET') return res.json({ ok: true, ...(await carregarFinanceiro()) });
     if (acao === 'crm' && req.method === 'GET') return res.json({ ok: true, ...(await carregarCrm()) });
     if (acao === 'portais' && req.method === 'GET') return res.json({ ok: true, ...(await carregarPortais()) });
-    if (acao === 'agentes' && req.method === 'GET') return res.json({ ok: true, ...(await sb('rpc/gst_agentes_status', { method: 'POST', body: {} })) });
+    if (acao === 'agentes' && req.method === 'GET') {
+      const desde = new Date(Date.now() - 7 * 864e5).toISOString();
+      const [st, mural] = await Promise.all([
+        sb('rpc/gst_agentes_status', { method: 'POST', body: {} }),
+        sb(`agentes_mural?select=id,criado_em,de,para,cliente_id,situacao,texto,avaliacao,avaliado_por&criado_em=gte.${desde}&order=criado_em.desc,id.desc&limit=80`).catch(() => []),
+      ]);
+      return res.json({ ok: true, ...st, mural });
+    }
+    if (acao === 'mural' && req.method === 'POST') {
+      const b = await lerCorpo(req); const id = parseInt(b.id, 10);
+      if (!id) return res.status(400).json({ ok: false, erro: 'Item inválido' });
+      const corpo = {};
+      if (b.nota === 1 || b.nota === -1 || b.nota === 0) Object.assign(corpo, { avaliacao: b.nota || null, avaliado_por: eu ? eu.nome : 'admin', avaliado_em: new Date().toISOString() });
+      if (b.resolvido === true) corpo.situacao = 'resolvido';
+      if (!Object.keys(corpo).length) return res.status(400).json({ ok: false, erro: 'Nada para salvar' });
+      await sb('agentes_mural?id=eq.' + id, { method: 'PATCH', prefer: 'return=minimal', body: corpo });
+      return res.json({ ok: true });
+    }
     if (req.method !== 'POST') return res.status(405).json({ ok: false });
     const b = await lerCorpo(req);
     if (eu) b.ator_id = eu.id; // quem está logado assina a mudança
