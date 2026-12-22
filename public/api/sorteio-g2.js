@@ -205,6 +205,18 @@ module.exports = async (req, res) => {
         obs.push('chave de acesso não lida');
       }
       if (/^\d{4}-\d{2}-\d{2}$/.test(String(lido.data_emissao || ''))) ia.ia_data = lido.data_emissao;
+      // Ano/mês lidos errados (tinta falhando: "2026" vira "2022"). A chave de acesso traz AAMM da emissão (posições 3 a 6):
+      // se ela é válida, vale o ano e o mês dela; sem chave, se só o ano não bate mas dia/mês caem no período, corrige para o ano da campanha.
+      if (ia.ia_data) {
+        const anoCamp = diaSP(inicio).slice(0, 4);
+        if (ia.chave_nfce) {
+          const aamm = '20' + ia.chave_nfce.slice(2, 4) + '-' + ia.chave_nfce.slice(4, 6);
+          if (ia.ia_data.slice(0, 7) !== aamm) { obs.push('data lida ' + ia.ia_data + ', corrigida pela chave'); ia.ia_data = aamm + ia.ia_data.slice(7); }
+        } else if (ia.ia_data.slice(0, 4) !== anoCamp) {
+          const tent = anoCamp + ia.ia_data.slice(4);
+          if (tent >= diaSP(inicio) && tent <= diaSP(fim)) { obs.push('ano lido ' + ia.ia_data.slice(0, 4) + ', corrigido'); ia.ia_data = tent; ia.ia_status = 'revisar'; }
+        }
+      }
 
       const v = Number(lido.valor_total);
       if (!isFinite(v) || v <= 0) return recusa('valor ilegível', 'Não conseguimos ler o valor na foto. Tire outra foto do cupom inteiro, de perto e com boa luz, mostrando o "Valor a Pagar".');
