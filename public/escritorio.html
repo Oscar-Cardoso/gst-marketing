@@ -202,7 +202,8 @@ label input:focus,label select:focus,label textarea:focus,.busca:focus,.mens:foc
 .crm-vista button.on{background:var(--navy);color:#fff}
 .an-mes{display:inline-flex;align-items:center;gap:6px;margin-left:8px;font-size:13px}.an-mes select{font:inherit;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
 .kb{display:flex;gap:12px;overflow-x:auto;padding-bottom:10px;align-items:flex-start}
-.kb-col{flex:0 0 250px;background:#f4f6f9;border-radius:12px;padding:10px;display:flex;flex-direction:column;max-height:72vh}
+main.largo{max-width:none}
+.kb-col{flex:1 0 250px;max-width:340px;background:var(--green-t);border:1px solid #c9f0db;border-radius:12px;padding:10px;display:flex;flex-direction:column;max-height:72vh}
 .kb-col h3{font-size:13px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center;gap:6px}
 .kb-col h3 span{font-weight:500;color:var(--muted);font-size:12px}
 .kb-col .kb-l{overflow-y:auto;display:flex;flex-direction:column;gap:8px;min-height:60px;border-radius:8px;padding:2px}
@@ -1492,6 +1493,7 @@ function render() {
   $('#tituloAba').textContent = { painel: 'Painel', hoje: 'Hoje', pessoas: 'Por pessoa', clientes: 'Clientes', diario: 'Diário', mapa: 'Mapa', anuncios: 'Anúncios', financeiro: 'Financeiro', crm: 'CRM' }[aba] || '';
   fecharMenu();
   c.classList.toggle('quadro', aba === 'pessoas' || aba === 'mapa');
+  c.classList.toggle('largo', aba === 'crm');
   document.documentElement.style.setProperty('--hdr', document.querySelector('header.topo').offsetHeight + 'px');
   const kb = $('#kanban');
   if (kb) {
