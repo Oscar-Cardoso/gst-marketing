@@ -114,6 +114,25 @@ async function lerCupom(dataUrl) {
   }
 }
 
+// Avisa o Oscar pelo Fiscal quando a recusa é falha do sistema (leitura fora do ar, ano lido errado), no máximo 1 aviso a cada 30 min por tipo
+async function alertarFalha(motivo, ia) {
+  let tipo = null, texto = null;
+  if (/^leitura falhou/.test(motivo)) {
+    tipo = 'leitura';
+    const saldo = /429|credit|quota|balance/i.test(motivo);
+    texto = `⚠️ *Natal Premiado G2*: os cadastros estão falhando agora porque a leitura da foto não está funcionando${saldo ? ' (OpenAI sem saldo)' : ''}. Os clientes estão vendo erro.\nDetalhe técnico: ${motivo.slice(15, 120)}\n_Fiscal · GST_`;
+  } else if (motivo === 'fora do período' && ia && ia.ia_data && ia.ia_data < '2026-01-01') {
+    tipo = 'data';
+    texto = `⚠️ *Natal Premiado G2*: um cupom foi recusado porque a data foi lida como ${ia.ia_data.split('-').reverse().join('/')}. Pode ser tinta fraca no cupom; vale conferir.\n_Fiscal · GST_`;
+  }
+  if (!tipo) return;
+  const origem = 'alerta natal g2 ' + tipo;
+  const desde = new Date(Date.now() - 30 * 60e3).toISOString();
+  const ja = await sb(`whatsapp_fila?select=id&origem=eq.${encodeURIComponent(origem)}&created_at=gte.${desde}&limit=1`);
+  if (ja.length) return;
+  await sb('whatsapp_fila', { method: 'POST', body: { destino: 'oscar', tipo: 'texto', texto, origem } });
+}
+
 const diaSP = (ms) => new Date(ms).toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
 const br = (iso) => iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4);
 const reais = (v) => 'R$ ' + v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
@@ -183,6 +202,7 @@ module.exports = async (req, res) => {
     const obs = [];
     const recusa = async (motivo, msg) => {
       await sb('g2_sorteio_recusas', { method: 'POST', body: { loja: d.loja, cupom: d.cupom, valor_digitado: d.valor, ia_valor: ia.ia_valor, ia_data: ia.ia_data, ia_cnpj: ia.ia_cnpj, chave_nfce: ia.chave_nfce, motivo, teste } }).catch(() => {});
+      if (!teste) await alertarFalha(motivo, ia).catch(() => {});
       return erro(msg);
     };
     let lido = null;

@@ -55,7 +55,7 @@ module.exports = async (req, res) => {
     const testes = q.testes === '1';
     const filtro = testes ? '' : '&teste=eq.false';
     const linhas = await sb(`g2_sorteio_natal?select=id,created_at,numero_sorte,nome,whatsapp,cpf,loja,cupom,valor,aceite_ofertas,ia_status,ia_obs,foto_path,teste,botconversa_status,itens${filtro}&order=id.desc&limit=5000`);
-    const recusas = await sb(`g2_sorteio_recusas?select=created_at,loja,motivo,ia_valor,teste${filtro}&order=id.desc&limit=5000`).catch(() => []);
+    const recusas = await sb(`g2_sorteio_recusas?select=created_at,loja,motivo,ia_valor,ia_data,teste${filtro}&order=id.desc&limit=5000`).catch(() => []);
 
     const porLoja = {}, porDia = {}, motivos = {}, prod = {};
     let comItens = 0;
@@ -83,7 +83,7 @@ module.exports = async (req, res) => {
       }
     }
     // Falha técnica de leitura (serviço fora do ar) não é recusa do cupom: fica fora do painel
-    const recusasCupom = recusas.filter((r) => !/^leitura falhou/.test(r.motivo || ''));
+    const recusasCupom = recusas.filter((r) => !/^leitura falhou/.test(r.motivo || '') && !(r.motivo === 'fora do período' && r.ia_data && r.ia_data < '2026-01-01'));
     for (const r of recusasCupom) {
       const m = r.motivo || 'outro';
       motivos[m] = (motivos[m] || 0) + 1;
