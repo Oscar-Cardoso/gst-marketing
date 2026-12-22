@@ -82,15 +82,17 @@ module.exports = async (req, res) => {
         }
       }
     }
-    for (const r of recusas) {
-      const m = /^leitura falhou/.test(r.motivo || '') ? 'leitura falhou' : (r.motivo || 'outro');
+    // Falha técnica de leitura (serviço fora do ar) não é recusa do cupom: fica fora do painel
+    const recusasCupom = recusas.filter((r) => !/^leitura falhou/.test(r.motivo || ''));
+    for (const r of recusasCupom) {
+      const m = r.motivo || 'outro';
       motivos[m] = (motivos[m] || 0) + 1;
     }
 
     return res.json({
       ok: true, agora: new Date().toISOString(), testes,
       campanha: { inicio: cfg.inicio, fim: cfg.fim, sorteio: cfg.sorteio || null },
-      resumo: { cupons: linhas.length, participantes: cpfs.size, valor: Math.round(valor * 100) / 100, ofertas, revisar, recusas: recusas.length },
+      resumo: { cupons: linhas.length, participantes: cpfs.size, valor: Math.round(valor * 100) / 100, ofertas, revisar, recusas: recusasCupom.length },
       porLoja, porDia, motivos, comItens,
       produtos: Object.values(prod).sort((a, b) => b.cupons - a.cupons || b.valor - a.valor).map((p) => {
         const lojas = {};
