@@ -91,13 +91,13 @@ async function lerCupomClaude(dataUrl) {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST', signal: ctl.signal,
       headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: process.env.ANTHROPIC_CUPOM_MODELO || 'claude-sonnet-5-5', max_tokens: 4000, temperature: 0,
+      body: JSON.stringify({ model: process.env.ANTHROPIC_CUPOM_MODELO || 'claude-sonnet-5-5', max_tokens: 4000,
         messages: [{ role: 'user', content: [
           { type: 'image', source: { type: 'base64', media_type: m[1], data: m[2] } },
           { type: 'text', text: PEDIDO_CUPOM + ' Responda apenas com o objeto JSON, sem texto antes ou depois.' }] }] }),
     });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error('claude ' + r.status);
+    if (!r.ok) throw new Error('claude ' + r.status + (j.error && j.error.message ? ' ' + String(j.error.message).slice(0, 120) : ''));
     const txt = ((j.content || []).find((b) => b.type === 'text') || {}).text || '';
     const a = txt.indexOf('{'), b = txt.lastIndexOf('}');
     if (a < 0 || b <= a) throw new Error('claude sem json');
