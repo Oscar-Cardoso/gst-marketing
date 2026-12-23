@@ -27,6 +27,7 @@ h1,h2,h3,.marca,.kpi b,.col-nome{font-family:'Plus Jakarta Sans',Inter,sans-seri
 .marca{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;letter-spacing:.01em}
 .marca .nome{display:flex;flex-direction:column;line-height:1.15}
 .marca .nome small{font-family:Inter,sans-serif;font-size:12px;font-weight:400;color:#8ea3b8;letter-spacing:0;text-transform:none;background:none;padding:0}
+.logo-marca img{height:52px;width:auto;display:block}.logo-marca{align-items:flex-end}.logo-marca .nome small{padding-bottom:4px}
 .selo{width:34px;height:34px;border-radius:10px;background:var(--green);display:grid;place-items:center;color:var(--navy);font-weight:700;font-size:15px;flex:none}
 nav{display:flex;flex-direction:column;gap:2px}
 nav .grupo{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#6f859b;margin:16px 12px 6px}
@@ -308,7 +309,7 @@ label.chk{display:flex;flex-direction:row;gap:8px;align-items:center;margin:0;fo
 
 <div id="login" class="hidden">
   <form id="fLogin">
-    <div class="marca"><span class="selo">G</span><span class="nome">GST Marketing<small>Escritório virtual</small></span></div>
+    <div class="marca logo-marca"><img src="/img/gst-logo-navy.png" alt="GST Marketing" width="91" height="60"><span class="nome"><small>Escritório virtual</small></span></div>
     <p id="lgTexto">Entre com o seu WhatsApp. O Fiscal manda um código de acesso.</p>
     <div id="lgFone"><label>Seu WhatsApp<input type="tel" id="lgTel" inputmode="tel" autocomplete="tel" placeholder="(12) 98765-4321"></label></div>
     <div id="lgCod" class="hidden"><label>Código de 6 dígitos<input type="text" id="lgCodigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"></label></div>
@@ -321,7 +322,7 @@ label.chk{display:flex;flex-direction:row;gap:8px;align-items:center;margin:0;fo
 
 <div id="app" class="hidden">
   <aside class="lado" id="lado">
-    <div class="marca"><span class="selo">G</span><span class="nome">GST Marketing<small>Escritório virtual</small></span></div>
+    <div class="marca logo-marca"><img src="/img/gst-logo-branco.png" alt="GST Marketing" width="91" height="60"><span class="nome"><small>Escritório virtual</small></span></div>
     <nav aria-label="Seções do escritório">
       <p class="grupo">Painel</p>
       <button data-aba="painel" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Painel</button>
