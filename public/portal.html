@@ -209,6 +209,18 @@ body.com-menu #side{display:flex;flex-direction:column;position:fixed;inset:0 au
 .ad-camp .det{padding:0 14px 14px}
 .ad-camp .det .tabela{font-size:13px}.ad-camp .det .tabela td,.ad-camp .det .tabela th{padding:7px 8px 7px 0}
 .ad-chip{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:1px;background:var(--green-t);color:var(--green-d)}
+/* Artistas (Bold e Showtime): uma aba por artista */
+.at-pr{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,minmax(82px,auto));gap:4px 18px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.at-pr:last-child{border-bottom:0}
+.at-pr h3{margin:0;font-size:15.5px}.at-pr p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.at-pr .c{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;font-size:15px;white-space:nowrap}
+.at-pr .c small{display:block;font-weight:500;font-size:12px;color:var(--muted)}
+.at-pr .c.inv{font:800 18px 'Plus Jakarta Sans',Inter,sans-serif}
+.at-ses{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.at-ses span{background:var(--bg);border-radius:99px;padding:3px 10px;font-size:12.5px;color:#33475b}
+.at-tot{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-top:2px solid var(--fg);padding-top:12px;font-weight:700}
+.at-tot b{font:800 20px 'Plus Jakarta Sans',Inter,sans-serif}
+@media(max-width:760px){#v-artista .kpi .num{font-size:20px}.at-pr{grid-template-columns:1fr 1fr;gap:10px 14px}.at-pr .t{grid-column:1/-1}.at-pr .c{text-align:left}}
 </style>
 </head>
 <body>
@@ -408,6 +420,27 @@ body.com-menu #side{display:flex;flex-direction:column;position:fixed;inset:0 au
   <p class="ia-nota" style="text-align:center" id="ps-fonte"></p>
 </main>
 </div>
+<div id="v-artista" hidden>
+<header>
+  <div class="topo"><div class="selo">G</div><div><small>Portal do cliente · GST Marketing</small><b id="at-cli"></b></div></div>
+  <div class="hero"><div><h1 id="at-nome"></h1><p>Quanto já foi investido nos anúncios do Facebook e do Instagram em cada praça, com os ingressos vendidos.</p>
+    <div class="ia-hero-at" id="at-at"><i></i><span></span></div></div></div>
+</header>
+<main>
+  <section class="kpis k4" id="at-kpis"></section>
+  <section class="card">
+    <h2>Praça por praça</h2>
+    <p class="sub">Investimento desde o começo das campanhas de cada praça.</p>
+    <div id="at-pracas"></div>
+    <p class="ia-nota" id="at-nota"></p>
+  </section>
+  <section class="card">
+    <h2>Investimento por dia</h2>
+    <p class="sub">Últimos 30 dias, somando todas as praças. O dia de hoje ainda está em andamento.</p>
+    <div id="at-dias"></div>
+  </section>
+</main>
+</div>
 <div id="v-ia" hidden>
 <header>
   <div class="topo"><div class="selo">G</div><div><small>Portal do cliente · GST Marketing</small><b id="ia-cli"></b></div></div>
@@ -464,7 +497,8 @@ body.com-menu #side{display:flex;flex-direction:column;position:fixed;inset:0 au
   if(!codigo){mostrarErro();return}
   fetch('/api/portal?c='+encodeURIComponent(codigo)+(new URLSearchParams(location.search).get('i')==='1'?'&i=1':'')).then(function(r){return r.json()}).then(function(d){
     if(!d||!d.ok){mostrarErro();return}
-    montar(d);
+    if((d.modulos||[]).indexOf('artistas')<0) montar(d);
+    else { window.GST_NOMES=[d.cliente].concat((d.artistas||[]).map(function(a){return a.nome})); $('carregando').hidden=true; $('app').hidden=false; $('v-geral').hidden=true; }
     try{ if(window.montarModulos) window.montarModulos(d, codigo); }catch(e){}
   }).catch(mostrarErro);
 
@@ -851,6 +885,7 @@ body.com-menu #side{display:flex;flex-direction:column;position:fixed;inset:0 au
     natal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8S10 3 7.5 4.5 9 8 12 8zm0 0s2-5 4.5-3.5S15 8 12 8z"/></svg>',
     ia:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg>',
     ads:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>',
+    artista:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
     pesquisa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v2h6V3M9 11l1.5 1.5L13 10M9 16h6"/></svg>'
   };
   var PAINEIS = [
@@ -868,9 +903,14 @@ body.com-menu #side{display:flex;flex-direction:column;position:fixed;inset:0 au
     D = d; COD = codigo;
     document.body.classList.add('com-menu');
     $('sd-cli').textContent = d.cliente || '';
+    if(mods.indexOf('artistas') >= 0){ // cliente com artistas: uma aba por artista, sem os painéis de supermercado
+      PAINEIS = (d.artistas||[]).map(function(a){return {id:'artista-'+a.slug, nome:a.nome, ico:'artista', sempre:true}});
+      if(!PAINEIS.length) PAINEIS = [{id:'artista-', nome:'Artistas', ico:'artista', sempre:true}];
+      setInterval(function(){ if(!document.hidden) recarregarArtistas() }, 600000);
+    }
     var lista = PAINEIS.filter(function(p){return p.sempre || mods.indexOf(p.modulo) >= 0});
     $('sd-itens').innerHTML = lista.map(function(p){
-      return '<button type="button" class="sd-item" data-p="'+p.id+'">'+ICO[p.id]+'<span>'+esc(p.nome)+'</span>'+(p.novo?'<span class="sd-novo">novo</span>':'')+'</button>';
+      return '<button type="button" class="sd-item" data-p="'+p.id+'">'+ICO[p.ico||p.id]+'<span>'+esc(p.nome)+'</span>'+(p.novo?'<span class="sd-novo">novo</span>':'')+'</button>';
     }).join('');
     $('sd-itens').addEventListener('click', function(e){
       var b = e.target.closest('.sd-item'); if(!b) return;
@@ -885,11 +925,12 @@ body.com-menu #side{display:flex;flex-direction:column;position:fixed;inset:0 au
   };
   function painelDaUrl(lista){
     var s = new URLSearchParams(location.search).get('p') || 'geral';
-    return lista.some(function(p){return p.id===s}) ? s : 'geral';
+    return lista.some(function(p){return p.id===s}) ? s : lista[0].id;
   }
   function abrir(id, empurrar){
     atual = id;
     ['geral','natal','ia','ads','pesquisa'].forEach(function(k){ var el=$('v-'+k); if(el) el.hidden = (k!==id) });
+    $('v-artista').hidden = id.indexOf('artista-')!==0;
     Array.prototype.forEach.call(document.querySelectorAll('.sd-item'), function(b){
       var on = b.getAttribute('data-p')===id; b.classList.toggle('on', on); if(on) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
     });
@@ -909,7 +950,57 @@ body.com-menu #side{display:flex;flex-direction:column;position:fixed;inset:0 au
     if(id==='ia' && !iaPronto){ iaPronto = true; montarIA(); }
     if(id==='ads' && !adsPronto){ adsPronto = true; if(window.montarAds) window.montarAds(D); }
     if(id==='pesquisa' && !psPronto){ psPronto = true; montarPesquisa(); }
+    if(id.indexOf('artista-')===0) montarArtista(id.slice(8));
     if(id==='geral' && window.dispatchEvent) window.dispatchEvent(new Event('resize'));
+  }
+
+  // ---------- Artistas (portal_artistas) ----------
+  function recarregarArtistas(){
+    fetch('/api/portal?i=1&c='+encodeURIComponent(COD)).then(function(r){return r.json()}).then(function(n){
+      if(n && n.ok && n.artistas){ D.artistas = n.artistas; if(atual.indexOf('artista-')===0) montarArtista(atual.slice(8)); }
+    }).catch(function(){});
+  }
+  function montarArtista(slug){
+    $('at-cli').textContent = D.cliente || '';
+    var a = (D.artistas||[]).filter(function(x){return x.slug===slug})[0];
+    if(!a){ $('at-nome').textContent='Artistas'; $('at-at').hidden=true; $('at-pracas').innerHTML='<p class="vazio">Os números aparecem aqui assim que o primeiro artista for publicado.</p>'; return; }
+    var din = new Intl.NumberFormat('pt-BR',{style:'currency',currency:a.moeda||'BRL'});
+    function f(v){return din.format(Number(v)||0)}
+    function dt(s){var p=String(s).slice(0,10).split('-');return p[2]+'/'+p[1]}
+    var ps = a.pracas||[];
+    function soma(k){return ps.reduce(function(s,p){return s+(Number(p[k])||0)},0)}
+    $('at-nome').textContent = a.nome;
+    var horas = a.atualizado_em ? (Date.now()-new Date(a.atualizado_em).getTime())/3600000 : 999;
+    $('at-at').hidden = !a.atualizado_em; $('at-at').classList.toggle('velho', horas>12);
+    if(a.atualizado_em) $('at-at').querySelector('span').textContent = 'Atualizado em '+dm(a.atualizado_em)+' às '+hm(a.atualizado_em);
+    var comB = ps.filter(function(p){return p.ingressos!=null}), datasB = comB.map(function(p){return p.bilheteria_em}).filter(Boolean).sort();
+    $('at-kpis').innerHTML = kpi('Investido até agora', f(soma('investido')), 'somando '+ps.length+(ps.length===1?' praça':' praças'))+
+      kpi('Hoje, até agora', f(soma('hoje')), 'o dia ainda está em andamento')+
+      kpi('Ontem', f(soma('ontem')), f(soma('sete'))+' nos últimos 7 dias')+
+      kpi('Ingressos vendidos', comB.length?nf.format(soma('ingressos')):'–', datasB.length?'bilheteria de '+dt(datasB[0]):'aguardando bilheteria');
+    $('at-pracas').innerHTML = ps.map(function(p){
+      var cpi = p.ingressos>0 && p.investido_bilheteria!=null ? p.investido_bilheteria/p.ingressos : null;
+      return '<div class="at-pr"><div class="t"><h3>'+esc(p.cidade)+' · '+esc(p.show)+'</h3><p>'+esc([p.local,p.datas].filter(Boolean).join(' · '))+'</p></div>'+
+        '<div class="c inv"><small>Investido</small>'+f(p.investido)+'</div>'+
+        '<div class="c"><small>Ontem</small>'+f(p.ontem)+'</div>'+
+        '<div class="c"><small>Ingressos</small>'+(p.ingressos!=null?nf.format(p.ingressos):'–')+'</div>'+
+        '<div class="c"><small>Por ingresso</small>'+(cpi!=null?f(cpi):'–')+'</div>'+
+        ((p.sessoes||[]).length?'<div class="at-ses">'+p.sessoes.map(function(x){return '<span>'+esc(x.nome)+': '+nf.format(x.ingressos)+' ingressos</span>'}).join('')+'</div>':'')+'</div>';
+    }).join('')+'<div class="at-tot"><span>Total investido</span><b>'+f(soma('investido'))+'</b></div>';
+    $('at-nota').textContent = datasB.length ? 'Ingressos: só os pagos, sem cortesia, na bilheteria de '+dt(datasB[0])+'. O valor por ingresso usa o investimento até essa mesma data.' : '';
+    var h = a.por_dia||[];
+    if(!h.length){ $('at-dias').innerHTML='<p class="vazio">Sem investimento nos últimos 30 dias.</p>'; return; }
+    var W=Math.max(320,Math.min(900,$('at-dias').clientWidth||320)),H=190,pl=48,pr=4,pt=10,pb=24, mx=Math.max.apply(null,h.map(function(x){return x.gasto}).concat([1]));
+    var passo=[10,20,50,100,200,500,1000,2000,5000,10000].filter(function(v){return mx/v<=5})[0]||20000, topo=Math.ceil(mx/passo)*passo, bw=(W-pl-pr)/h.length;
+    function y(v){return pt+(H-pt-pb)*(1-v/topo)}
+    var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Investimento por dia">';
+    for(var v=0;v<=topo;v+=passo) s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#e2e8f0"/><text class="eixo" x="'+(pl-6)+'" y="'+(y(v)+4)+'" text-anchor="end">'+nf.format(v)+'</text>';
+    var st=Math.max(1,Math.ceil(h.length/Math.floor(W/60)));
+    h.forEach(function(x,i){ var cx=pl+i*bw, ult=String(x.dia).slice(0,10)===String(D.hoje).slice(0,10);
+      s+='<rect x="'+(cx+bw*.14)+'" y="'+y(x.gasto)+'" width="'+(bw*.72)+'" height="'+(y(0)-y(x.gasto))+'" rx="2" fill="'+(ult?'#9fe3c3':'#00c46a')+'"><title>'+dt(x.dia)+': '+f(x.gasto)+(ult?' até agora':'')+'</title></rect>';
+      if((h.length-1-i)%st===0) s+='<text class="eixo" x="'+(cx+bw/2)+'" y="'+(H-7)+'" text-anchor="'+(i===h.length-1?'end':'middle')+'"'+(i===h.length-1?' dx="'+(bw/2)+'"':'')+'>'+dt(x.dia)+'</text>';
+    });
+    $('at-dias').innerHTML = s+'</svg>';
   }
 
   // ---------- Pesquisa com clientes (portal_pesquisas) ----------

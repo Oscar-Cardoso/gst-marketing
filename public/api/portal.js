@@ -50,6 +50,10 @@ module.exports = async (req, res) => {
     // Painéis extras do menu lateral (Natal Premiado, Central de Atendimento); se falhar, o portal abre sem eles
     let mods = null;
     try { mods = await rpc('gst_portal_modulos', { p_codigo: codigo }); } catch (e) { mods = null; }
+    // Portal de artistas (Bold e Showtime): devolve só o que as abas mostram
+    if (mods && Array.isArray(mods.modulos) && mods.modulos.includes('artistas')) {
+      return res.json({ ok: true, v: 'portal-2', cliente: dados.cliente, hoje: dados.hoje, modulos: mods.modulos, artistas: mods.artistas || [] });
+    }
     return res.json({ ok: true, v: 'portal-2', ...dados, ...(mods || {}) });
   } catch (e) {
     return res.status(500).json({ ok: false, erro: 'Não consegui carregar agora. Tente de novo em instantes.' });
