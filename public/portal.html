@@ -209,18 +209,49 @@ body.com-menu #side{display:flex;flex-direction:column;position:fixed;inset:0 au
 .ad-camp .det{padding:0 14px 14px}
 .ad-camp .det .tabela{font-size:13px}.ad-camp .det .tabela td,.ad-camp .det .tabela th{padding:7px 8px 7px 0}
 .ad-chip{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:1px;background:var(--green-t);color:var(--green-d)}
-/* Artistas (Bold e Showtime): uma aba por artista */
-.at-pr{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,minmax(82px,auto));gap:4px 18px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
-.at-pr:last-child{border-bottom:0}
-.at-pr h3{margin:0;font-size:15.5px}.at-pr p{margin:2px 0 0;color:var(--muted);font-size:13px}
-.at-pr .c{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;font-size:15px;white-space:nowrap}
-.at-pr .c small{display:block;font-weight:500;font-size:12px;color:var(--muted)}
-.at-pr .c.inv{font:800 18px 'Plus Jakarta Sans',Inter,sans-serif}
-.at-ses{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
-.at-ses span{background:var(--bg);border-radius:99px;padding:3px 10px;font-size:12.5px;color:#33475b}
-.at-tot{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-top:2px solid var(--fg);padding-top:12px;font-weight:700}
-.at-tot b{font:800 20px 'Plus Jakarta Sans',Inter,sans-serif}
-@media(max-width:760px){#v-artista .kpi .num{font-size:20px}.at-pr{grid-template-columns:1fr 1fr;gap:10px 14px}.at-pr .t{grid-column:1/-1}.at-pr .c{text-align:left}}
+/* Artistas (Bold e Showtime): uma aba por artista, no padrão dos relatórios HTML da GST */
+#v-artista header{padding-bottom:28px;border-bottom:4px solid var(--green)}
+#v-artista main{margin-top:24px}
+#v-artista .hero h1 span{color:var(--green)}
+.at-badge{display:inline-block;background:rgba(0,196,106,.16);color:#5fe3a6;border:1px solid rgba(0,196,106,.35);border-radius:99px;padding:4px 12px;font-size:12px;font-weight:600;margin:0 0 10px}
+.at-stats{max-width:960px;margin:24px auto 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:rgba(255,255,255,.12);border-radius:14px;overflow:hidden}
+.at-stats div{background:var(--navy-2);padding:14px 16px}
+.at-stats b{display:block;font:800 clamp(18px,2.4vw,24px)/1.15 'Plus Jakarta Sans',Inter,sans-serif;color:#fff;white-space:nowrap}
+.at-stats small{color:#a9bacb;font-size:12px}
+.at-nav{position:sticky;top:0;z-index:20;background:var(--bg);display:flex;gap:6px;overflow-x:auto;padding:10px 0;margin:-10px 0 -6px}
+.at-nav a{flex:none;font-weight:600;font-size:13px;color:var(--muted);text-decoration:none;padding:7px 13px;border-radius:99px;background:var(--card)}
+.at-nav a:hover,.at-nav a:focus-visible{color:var(--navy);outline:2px solid var(--green)}
+.at-sec{scroll-margin-top:64px}
+.at-sec>h2{margin:8px 0 2px;font-size:21px}.at-sec>.sub{margin:0 0 14px;color:var(--muted);font-size:13.5px}
+.at-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px}
+.at-card{background:var(--card);border-radius:16px;box-shadow:var(--sombra);overflow:hidden;display:flex;flex-direction:column}
+.at-card .topo-c{padding:16px 18px 0;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.at-card h3{margin:0;font-size:17px;line-height:1.25}.at-card h3 small{display:block;font:600 13px Inter,sans-serif;color:var(--green-d)}
+.at-card .meta{margin:6px 18px 0;color:var(--muted);font-size:13px}
+.at-tag{flex:none;font-size:11.5px;font-weight:700;border-radius:99px;padding:3px 10px;white-space:nowrap}
+.at-tag.verde{background:var(--green-t);color:var(--green-d)}.at-tag.amarelo{background:var(--yellow-t);color:#8a5a00}.at-tag.vermelho{background:#fde7df;color:var(--red)}.at-tag.cinza{background:#e8eef5;color:#4a5b6e}
+.at-m{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;padding:14px 18px}
+.at-m div{min-width:0}.at-m b{display:block;font:700 17px 'Plus Jakarta Sans',Inter,sans-serif;font-variant-numeric:tabular-nums}
+.at-m small{color:var(--muted);font-size:12px}.at-m .up{color:var(--green-d);font:600 12px Inter,sans-serif}
+.at-occ{padding:0 18px 14px}.at-occ .l{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:#33475b;margin:8px 0 4px}
+.at-occ .b{height:9px;border-radius:99px;background:var(--bg);overflow:hidden}.at-occ .b i{display:block;height:100%;border-radius:99px;background:var(--green)}
+.at-occ .b i.amarelo{background:var(--yellow)}.at-occ .b i.vermelho{background:#e2673b}.at-occ .b i.off{background:#b4c0cd}
+.at-card .pe{margin-top:auto;border-top:1px solid var(--line);padding:12px 18px;font-size:13.5px;color:#33475b}
+.at-ins{background:var(--navy);border-radius:18px;padding:22px 20px;color:#fff}
+.at-ins>h2{margin:0 0 14px;font-size:21px}
+.at-ins .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.at-ins .g div{background:var(--navy-2);border-radius:14px;padding:16px}
+.at-ins h3{margin:0;font:600 13px Inter,sans-serif;color:#a9bacb}.at-ins b.n{display:block;font:800 26px/1.15 'Plus Jakarta Sans',Inter,sans-serif;color:#3ddc97;margin:4px 0 6px}
+.at-ins p{margin:0;font-size:13.5px;color:#d5dfe9}
+.at-ops{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.at-op{background:var(--card);border-radius:14px;box-shadow:var(--sombra);padding:16px;display:grid;grid-template-columns:12px 1fr;gap:4px 12px;align-content:start}
+.at-op i{width:12px;height:12px;border-radius:4px;margin-top:5px;background:var(--green)}.at-op i.amarelo{background:var(--yellow)}.at-op i.vermelho{background:#e2673b}
+.at-op h3{margin:0;font-size:15px}.at-op p{margin:0;grid-column:2;font-size:13.5px;color:#33475b}
+.at-tw{overflow-x:auto}.at-tw .tabela{min-width:760px}.at-tw td,.at-tw th{white-space:nowrap}
+.at-tw tr.tot td{font-weight:800;border-top:2px solid var(--fg);border-bottom:0}
+.at-tw td small{display:block;color:var(--muted);font-size:12px}
+@media(max-width:760px){.at-stats{grid-template-columns:1fr 1fr}.at-stats div:first-child{grid-column:1/-1}.at-stats div:first-child b{font-size:28px}
+body.com-menu .at-nav{top:52px}}
 </style>
 </head>
 <body>
@@ -422,24 +453,20 @@ body.com-menu #side{display:flex;flex-direction:column;position:fixed;inset:0 au
 </div>
 <div id="v-artista" hidden>
 <header>
-  <div class="topo"><div class="selo">G</div><div><small>Portal do cliente · GST Marketing</small><b id="at-cli"></b></div></div>
-  <div class="hero"><div><h1 id="at-nome"></h1><p>Quanto já foi investido nos anúncios do Facebook e do Instagram em cada praça, com os ingressos vendidos.</p>
+  <div class="topo"><div class="selo">G</div><div><small>Relatório de performance · GST Marketing</small><b id="at-cli"></b></div></div>
+  <div class="hero"><div><span class="at-badge" id="at-badge"></span><h1 id="at-nome"></h1><p id="at-sub"></p>
     <div class="ia-hero-at" id="at-at"><i></i><span></span></div></div></div>
+  <div class="at-stats" id="at-stats"></div>
 </header>
 <main>
-  <section class="kpis k4" id="at-kpis"></section>
-  <section class="card">
-    <h2>Praça por praça</h2>
-    <p class="sub">Investimento desde o começo das campanhas de cada praça.</p>
-    <div id="at-pracas"></div>
-    <p class="ia-nota" id="at-nota"></p>
-  </section>
-  <section class="card">
-    <h2>Investimento por dia</h2>
-    <p class="sub">Últimos 30 dias, somando todas as praças. O dia de hoje ainda está em andamento.</p>
-    <div id="at-dias"></div>
-  </section>
+  <nav class="at-nav" id="at-nav" aria-label="Partes do relatório"></nav>
+  <section class="at-sec" id="at-campanhas"><h2>Campanhas</h2><p class="sub">Cada praça, em ordem de data: o que foi investido e o que a bilheteria vendeu.</p><div class="at-cards" id="at-cards"></div></section>
+  <section class="card at-sec" id="at-comparativo"><h2>Comparativo por sessão</h2><p class="sub">Todas as praças lado a lado.</p><div class="at-tw"><table class="tabela" id="at-tab"></table></div><p class="ia-nota" id="at-nota"></p></section>
+  <section class="card at-sec" id="at-ritmo"><h2>Investimento por dia</h2><p class="sub">Últimos 30 dias, somando todas as praças. O dia de hoje ainda está em andamento.</p><div id="at-dias"></div></section>
+  <section class="at-ins at-sec" id="at-insights"><h2>Insights</h2><div class="g" id="at-ins"></div></section>
+  <section class="at-sec" id="at-oportunidades"><h2>Oportunidades de mídia</h2><p class="sub" id="at-op-sub"></p><div class="at-ops" id="at-ops"></div></section>
 </main>
+<footer>Relatório gerado por GST Marketing · Mídia paga medida pela bilheteria real</footer>
 </div>
 <div id="v-ia" hidden>
 <header>
@@ -963,32 +990,86 @@ body.com-menu #side{display:flex;flex-direction:column;position:fixed;inset:0 au
   function montarArtista(slug){
     $('at-cli').textContent = D.cliente || '';
     var a = (D.artistas||[]).filter(function(x){return x.slug===slug})[0];
-    if(!a){ $('at-nome').textContent='Artistas'; $('at-at').hidden=true; $('at-pracas').innerHTML='<p class="vazio">Os números aparecem aqui assim que o primeiro artista for publicado.</p>'; return; }
-    var din = new Intl.NumberFormat('pt-BR',{style:'currency',currency:a.moeda||'BRL'});
+    if(!a){ $('at-nome').textContent='Artistas'; $('at-at').hidden=true; $('at-cards').innerHTML='<p class="vazio">Os números aparecem aqui assim que o primeiro artista for publicado.</p>'; return; }
+    var din = new Intl.NumberFormat('pt-BR',{style:'currency',currency:a.moeda||'BRL'}), din0 = new Intl.NumberFormat('pt-BR',{style:'currency',currency:a.moeda||'BRL',maximumFractionDigits:0});
+    var n1 = new Intl.NumberFormat('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
     function f(v){return din.format(Number(v)||0)}
+    function f0(v){return din0.format(Number(v)||0)}
     function dt(s){var p=String(s).slice(0,10).split('-');return p[2]+'/'+p[1]}
-    var ps = a.pracas||[];
-    function soma(k){return ps.reduce(function(s,p){return s+(Number(p[k])||0)},0)}
-    $('at-nome').textContent = a.nome;
-    var horas = a.atualizado_em ? (Date.now()-new Date(a.atualizado_em).getTime())/3600000 : 999;
-    $('at-at').hidden = !a.atualizado_em; $('at-at').classList.toggle('velho', horas>12);
-    if(a.atualizado_em) $('at-at').querySelector('span').textContent = 'Atualizado em '+dm(a.atualizado_em)+' às '+hm(a.atualizado_em);
+    function dias(x,y){return Math.round((new Date(String(y).slice(0,10)+'T12:00:00Z')-new Date(String(x).slice(0,10)+'T12:00:00Z'))/864e5)}
+    var ps = (a.pracas||[]).map(function(p){
+      p.nome = p.cidade+' · '+p.show;
+      p.cpi = p.ingressos>0 ? p.investido_bilheteria/p.ingressos : null;
+      p.roi = p.receita>0 && p.investido_bilheteria>0 ? p.receita/p.investido_bilheteria : null;
+      p.occ = p.ingressos!=null && p.lugares ? p.ingressos/p.lugares*100 : null;
+      p.mais = p.ingressos_ant!=null ? p.ingressos-p.ingressos_ant : null;
+      p.difDias = p.bilheteria_ant_em ? dias(p.bilheteria_ant_em,p.bilheteria_em) : 0;
+      p.falta = p.ultima_data ? dias(D.hoje,p.ultima_data) : null;
+      p.cor = p.falta!=null&&p.falta<0 ? 'cinza' : p.cpi==null ? 'cinza' : p.cpi<=15 ? 'verde' : p.cpi<=20 ? 'amarelo' : 'vermelho';
+      p.selo = p.falta!=null&&p.falta<0 ? 'Encerrado' : p.cpi==null ? (p.investido<30?'Começando':'No ar') : p.cor==='verde' ? 'Vai bem' : p.cor==='amarelo' ? 'Acompanhar' : 'Atenção';
+      return p;
+    });
+    function soma(k,l){return (l||ps).reduce(function(s,p){return s+(Number(p[k])||0)},0)}
+    function corOcc(v){return v>=50?'':v>=25?'amarelo':'vermelho'}
     var comB = ps.filter(function(p){return p.ingressos!=null}), datasB = comB.map(function(p){return p.bilheteria_em}).filter(Boolean).sort();
     var ultB = datasB[datasB.length-1], faixaB = datasB.length ? (datasB[0]===ultB ? dt(ultB) : dt(datasB[0])+' a '+dt(ultB)) : '';
-    $('at-kpis').innerHTML = kpi('Investido até agora', f(soma('investido')), 'somando '+ps.length+(ps.length===1?' praça':' praças'))+
-      kpi('Hoje, até agora', f(soma('hoje')), 'o dia ainda está em andamento')+
-      kpi('Ontem', f(soma('ontem')), f(soma('sete'))+' nos últimos 7 dias')+
-      kpi('Ingressos vendidos', comB.length?nf.format(soma('ingressos')):'–', datasB.length?'bilheteria de '+faixaB:'aguardando bilheteria');
-    $('at-pracas').innerHTML = ps.map(function(p){
-      var cpi = p.ingressos>0 && p.investido_bilheteria!=null ? p.investido_bilheteria/p.ingressos : null;
-      return '<div class="at-pr"><div class="t"><h3>'+esc(p.cidade)+' · '+esc(p.show)+'</h3><p>'+esc([p.local,p.datas].filter(Boolean).join(' · '))+'</p></div>'+
-        '<div class="c inv"><small>Investido</small>'+f(p.investido)+'</div>'+
-        '<div class="c"><small>Ontem</small>'+f(p.ontem)+'</div>'+
-        '<div class="c"><small>Ingressos'+(p.ingressos!=null&&p.bilheteria_em?' em '+dt(p.bilheteria_em):'')+'</small>'+(p.ingressos!=null?nf.format(p.ingressos):'–')+'</div>'+
-        '<div class="c"><small>Por ingresso</small>'+(cpi!=null?f(cpi):'–')+'</div>'+
-        ((p.sessoes||[]).length?'<div class="at-ses">'+p.sessoes.map(function(x){return '<span>'+esc(x.nome)+': '+nf.format(x.ingressos)+' ingressos</span>'}).join('')+'</div>':'')+'</div>';
-    }).join('')+'<div class="at-tot"><span>Total investido</span><b>'+f(soma('investido'))+'</b></div>';
-    $('at-nota').textContent = datasB.length ? 'Ingressos: só os pagos, sem cortesia, na bilheteria da data indicada em cada praça. O valor por ingresso usa o investimento até essa mesma data.' : '';
+    var shows = ps.map(function(p){return p.show}).filter(function(x,i,l){return l.indexOf(x)===i});
+    var invB = soma('investido_bilheteria',comB), ing = soma('ingressos',comB), rec = soma('receita',comB);
+    $('at-nome').innerHTML = esc(a.nome)+(shows.length?' <span>'+esc(shows.join(' e '))+'</span>':'');
+    $('at-badge').textContent = 'Meta Ads'+(faixaB?' + bilheteria de '+faixaB:'');
+    var prox = ps.filter(function(p){return p.falta!=null&&p.falta>=0});
+    var cids = ps.map(function(p){return p.cidade.replace(/ \(.*/,'')}).filter(function(x,i,l){return l.indexOf(x)===i});
+    $('at-sub').textContent = cids.length+(cids.length===1?' cidade':' cidades')+(prox.length?' · de '+prox[0].cidade.replace(/ \(.*/,'')+', em '+prox[0].datas.split(',')[0]+', até '+prox[prox.length-1].cidade+', em '+prox[prox.length-1].datas.split(',')[0]:'');
+    var horas = a.atualizado_em ? (Date.now()-new Date(a.atualizado_em).getTime())/3600000 : 999;
+    $('at-at').hidden = !a.atualizado_em; $('at-at').classList.toggle('velho', horas>12);
+    if(a.atualizado_em) $('at-at').querySelector('span').textContent = 'Investimento atualizado em '+dm(a.atualizado_em)+' às '+hm(a.atualizado_em);
+    $('at-stats').innerHTML = [[f(soma('investido')),'Investido · '+f(soma('hoje'))+' hoje'],[comB.length?nf.format(ing):'–','Ingressos vendidos'],[rec?f0(rec):'–','Receita da bilheteria'],[ing?f(invB/ing):'–','Investido por ingresso'],[rec&&invB?n1.format(rec/invB)+'x':'–','Receita ÷ investido']]
+      .map(function(x){return '<div><b>'+x[0]+'</b><small>'+x[1]+'</small></div>'}).join('');
+    $('at-cards').innerHTML = ps.map(function(p){
+      var m = [['Investido',f(p.investido)],['Ingressos vendidos',p.ingressos!=null?nf.format(p.ingressos)+(p.mais?' <span class="up">+'+nf.format(p.mais)+'</span>':''):'–'],
+        ['Investido por ingresso',p.cpi!=null?f(p.cpi):'–'],['Receita',p.receita!=null?f0(p.receita):'–'],['Receita ÷ investido',p.roi!=null?n1.format(p.roi)+'x':'–'],
+        ['Cliques no link',nf.format(p.cliques)],['Impressões',nf.format(p.impressoes)],['CPM',p.impressoes?f(p.investido/p.impressoes*1000):'–']];
+      var barra = function(nome,i,l,txt,off){var v=i/l*100;return '<div class="l"><span>'+esc(nome)+'</span><span>'+txt+'</span></div><div class="b"><i class="'+(off?'off':corOcc(v))+'" style="width:'+Math.min(100,v)+'%"></i></div>'};
+      var occ = (p.sessoes||[]).length ? p.sessoes.map(function(x){return x.lugares?barra(x.nome+(x.status?' · '+x.status:''),x.ingressos,x.lugares,nf.format(x.ingressos)+' de '+nf.format(x.lugares)+' · '+Math.round(x.ingressos/x.lugares*100)+'%',!!x.status):''}).join('')
+        : p.occ!=null ? barra('Ocupação'+(p.lugares_estimados?'*':''),p.ingressos,p.lugares,nf.format(p.ingressos)+' de '+nf.format(p.lugares)+' · '+Math.round(p.occ)+'%') : '';
+      var pe = p.nota ? p.nota : p.ingressos==null ? 'Os ingressos entram aqui assim que a bilheteria chegar.' :
+        p.mais!=null ? (p.mais>0 ? nf.format(p.mais)+(p.mais===1?' ingresso':' ingressos')+' a mais desde '+dt(p.bilheteria_ant_em)+(p.difDias>0?', cerca de '+nf.format(Math.round(p.mais/p.difDias))+' por dia.':'.') : 'Sem venda nova desde '+dt(p.bilheteria_ant_em)+'.') :
+        p.occ>=90 ? 'Casa quase cheia: '+nf.format(Math.max(0,p.lugares-p.ingressos))+' lugares restantes na posição de '+dt(p.bilheteria_em)+'.' : 'Bilheteria de '+dt(p.bilheteria_em)+'.';
+      return '<article class="at-card"><div class="topo-c"><h3>'+esc(p.cidade)+'<small>'+esc(p.show)+'</small></h3><span class="at-tag '+p.cor+'">'+p.selo+'</span></div>'+
+        '<p class="meta">'+esc([p.local,p.datas].filter(Boolean).join(' · '))+(p.falta!=null&&p.falta>=0&&!(p.sessoes||[]).length?' · '+(p.falta===0?'show hoje':p.falta===1?'falta 1 dia':'faltam '+p.falta+' dias'):'')+'</p>'+
+        '<div class="at-m">'+m.map(function(x){return '<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>'}).join('')+'</div>'+
+        (occ?'<div class="at-occ">'+occ+'</div>':'')+'<div class="pe">'+esc(pe)+'</div></article>';
+    }).join('');
+    var linhas = [];
+    ps.forEach(function(p){
+      var ss = p.sessoes||[];
+      if(!ss.length) linhas.push({o:p.ultima_data,d:p.datas,p:p,ing:p.ingressos,rec:p.receita,inv:p.investido,invB:p.investido_bilheteria,lug:p.lugares,est:p.lugares_estimados});
+      else ss.forEach(function(x){ var m=x.nome.split('/'); linhas.push({o:String(p.ultima_data).slice(0,4)+'-'+m[1]+'-'+m[0],d:x.nome,st:x.status,p:p,ing:x.ingressos,rec:x.receita,inv:p.investido/ss.length,invB:p.investido_bilheteria/ss.length,lug:x.lugares,div:true}) });
+    });
+    linhas.sort(function(x,y){return x.o<y.o?-1:x.o>y.o?1:0});
+    $('at-tab').innerHTML = '<tr><th>Sessão</th><th>Praça</th><th class="v">Investido</th><th class="v">Ingressos</th><th class="v">Por ingresso</th><th class="v">Receita</th><th class="v">Receita ÷ inv.</th><th class="v">Ocupação</th></tr>'+
+      linhas.map(function(l){return '<tr><td>'+esc(l.d)+(l.st?'<small>'+esc(l.st)+'</small>':'')+'</td><td><b>'+esc(l.p.cidade)+'</b><small>'+esc(l.p.show)+'</small></td><td class="v">'+f(l.inv)+(l.div?' †':'')+'</td><td class="v">'+(l.ing!=null?nf.format(l.ing):'–')+'</td><td class="v">'+(l.ing?f(l.invB/l.ing):'–')+'</td><td class="v">'+(l.rec!=null?f0(l.rec):'–')+'</td><td class="v">'+(l.rec&&l.invB?n1.format(l.rec/l.invB)+'x':'–')+'</td><td class="v">'+(l.ing!=null&&l.lug?Math.round(l.ing/l.lug*100)+'%'+(l.est?'*':''):'–')+'</td></tr>'}).join('')+
+      '<tr class="tot"><td>Total</td><td></td><td class="v">'+f(soma('investido'))+'</td><td class="v">'+(ing?nf.format(ing):'–')+'</td><td class="v">'+(ing?f(invB/ing):'–')+'</td><td class="v">'+(rec?f0(rec):'–')+'</td><td class="v">'+(rec&&invB?n1.format(rec/invB)+'x':'–')+'</td><td class="v"></td></tr>';
+    $('at-nota').textContent = (faixaB?'Ingressos: só os pagos, sem cortesia, na bilheteria de '+faixaB+'. ':'')+'Nem toda venda vem dos anúncios: entram também parcerias, canais do teatro e divulgação do artista. O investido por ingresso e a receita ÷ investido usam só as praças com bilheteria.'+
+      (linhas.some(function(l){return l.div})?' † Uma campanha só para as sessões da praça: o valor foi dividido por igual entre elas.':'')+
+      (ps.some(function(p){return p.lugares_estimados})?' * Lugares estimados. Os ingressos somam todas as sessões abertas na plataforma, inclusive de datas anteriores da programação.':'');
+    // insights calculados dos próprios números, para nunca ficarem velhos
+    var I = [], viva = comB.filter(function(p){return p.falta==null||p.falta>=0});
+    function top(l,k,menor){return l.filter(function(p){return p[k]!=null}).sort(function(x,y){return menor?x[k]-y[k]:y[k]-x[k]})[0]}
+    if(rec&&invB) I.push(['Retorno geral',n1.format(rec/invB)+'x','Cada R$ 1 investido em anúncio acompanha '+f(rec/invB)+' de receita na bilheteria.']);
+    var v = viva.filter(function(p){return p.mais>0}), tm = top(v,'mais');
+    if(v.length) I.push(['Vendas desde a última posição','+'+nf.format(soma('mais',v)),'ingressos novos somando '+v.length+(v.length===1?' praça':' praças')+'. '+tm.nome+' puxou, com '+nf.format(tm.mais)+'.']);
+    var c1 = top(viva,'cpi',true); if(c1) I.push(['Menor custo por ingresso',f(c1.cpi),c1.nome+(c1.datas?', '+c1.datas:'')+'.']);
+    var o1 = top(viva,'occ'); if(o1) I.push(['Sessão mais cheia',Math.round(o1.occ)+'%',o1.nome+', '+o1.datas+': '+nf.format(o1.ingressos)+' de '+nf.format(o1.lugares)+' lugares.']);
+    var r1 = top(comB,'receita'); if(r1) I.push(['Maior receita',f0(r1.receita),r1.nome+', com '+nf.format(r1.ingressos)+' ingressos.']);
+    var imp = soma('impressoes'), clq = soma('cliques'); if(imp) I.push(['Impressões dos anúncios',nf.format(imp),'vezes que os anúncios apareceram, com '+nf.format(clq)+' cliques para as páginas de venda ('+f(soma('investido')/clq)+' por clique).']);
+    $('at-ins').innerHTML = I.map(function(x){return '<div><h3>'+esc(x[0])+'</h3><b class="n">'+esc(x[1])+'</b><p>'+esc(x[2])+'</p></div>'}).join('');
+    var L = a.leitura, temOp = !!(L && L.em && (L.oportunidades||[]).length && dias(L.em,D.hoje)<=7);
+    $('at-oportunidades').hidden = !temOp;
+    if(temOp){ $('at-op-sub').textContent = 'Próximos passos dos anúncios, na leitura de '+dt(L.em)+'.';
+      $('at-ops').innerHTML = L.oportunidades.map(function(o){return '<div class="at-op"><i class="'+esc(o.cor)+'"></i><h3>'+esc(o.titulo)+'</h3><p>'+esc(o.texto)+'</p></div>'}).join(''); }
+    $('at-nav').innerHTML = [['campanhas','Campanhas'],['comparativo','Comparativo'],['ritmo','Por dia'],['insights','Insights']].concat(temOp?[['oportunidades','Oportunidades']]:[]).map(function(x){return '<a href="#at-'+x[0]+'">'+x[1]+'</a>'}).join('');
+    $('at-nav').onclick = function(e){ var l=e.target.closest('a'); if(!l) return; e.preventDefault(); $(l.getAttribute('href').slice(1)).scrollIntoView({behavior:'smooth'}); };
     var h = a.por_dia||[];
     if(!h.length){ $('at-dias').innerHTML='<p class="vazio">Sem investimento nos últimos 30 dias.</p>'; return; }
     var W=Math.max(320,Math.min(900,$('at-dias').clientWidth||320)),H=190,pl=48,pr=4,pt=10,pb=24, mx=Math.max.apply(null,h.map(function(x){return x.gasto}).concat([1]));
