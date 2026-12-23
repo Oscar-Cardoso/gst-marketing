@@ -18,6 +18,16 @@ async function sb(caminho) {
   if (!r.ok) throw new Error('banco ' + r.status);
   return r.json();
 }
+// O banco devolve no máximo 1000 linhas por pedido: busca em páginas até acabar
+async function sbTodos(caminho) {
+  const todos = [];
+  for (let ini = 0; ini < 50000; ini += 1000) {
+    const pag = await sb(caminho + '&limit=1000&offset=' + ini);
+    todos.push(...pag);
+    if (pag.length < 1000) break;
+  }
+  return todos;
+}
 function igual(a, b) {
   const x = Buffer.from(String(a || '')), y = Buffer.from(String(b || ''));
   return x.length === y.length && x.length > 0 && crypto.timingSafeEqual(x, y);
@@ -54,8 +64,8 @@ module.exports = async (req, res) => {
 
     const testes = q.testes === '1';
     const filtro = testes ? '' : '&teste=eq.false';
-    const linhas = await sb(`g2_sorteio_natal?select=id,created_at,numero_sorte,nome,whatsapp,cpf,loja,cupom,valor,aceite_ofertas,ia_status,ia_obs,foto_path,teste,botconversa_status,itens${filtro}&order=id.desc&limit=5000`);
-    const recusas = await sb(`g2_sorteio_recusas?select=created_at,loja,motivo,ia_valor,ia_data,teste${filtro}&order=id.desc&limit=5000`).catch(() => []);
+    const linhas = await sbTodos(`g2_sorteio_natal?select=id,created_at,numero_sorte,nome,whatsapp,cpf,loja,cupom,valor,aceite_ofertas,ia_status,ia_obs,foto_path,teste,botconversa_status,itens${filtro}&order=id.desc`);
+    const recusas = await sbTodos(`g2_sorteio_recusas?select=created_at,loja,motivo,ia_valor,ia_data,teste${filtro}&order=id.desc`).catch(() => []);
 
     const porLoja = {}, porDia = {}, motivos = {}, prod = {};
     let comItens = 0;
