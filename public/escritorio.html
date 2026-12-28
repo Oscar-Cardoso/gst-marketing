@@ -165,6 +165,14 @@ label input:focus,label select:focus,label textarea:focus,.busca:focus,.mens:foc
 .mens{width:96px;border:1px solid var(--line);border-radius:8px;padding:4px 6px;text-align:right}
 .mens.falta{border-color:var(--yellow);background:var(--yellow-t)}
 .neg{color:var(--verm)}
+.dre-topo{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.dre-per{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--muted)}.dre-per select{min-width:180px}
+table.dre td{padding:7px 10px}table.dre td:first-child{padding-left:22px}table.dre small{display:block;font-size:11.5px;color:var(--muted);font-weight:400}
+table.dre tr.tot td{font-weight:700;padding-left:10px;border-top:1px solid var(--line)}table.dre tr.tot td:first-child{padding-left:10px}
+table.dre tr.sub td{font-weight:600;background:var(--green-t)}table.dre tr.soc td{color:var(--navy)}
+table.dre tr.fim td{background:var(--navy);color:#fff;font-size:15px}table.dre tr.fim td.neg{color:#ffb4b4}
+tr.dre-sel td{background:var(--green-t)}
+.dre-graf{gap:8px}.dre-graf .hb{min-width:50px}.dre-graf .hb-col{width:32px;gap:3px}.hb.sel b{color:var(--green)}
 .aviso{background:var(--yellow-t);color:var(--amar);border-radius:12px;padding:11px 14px;font-size:13px;border-left:4px solid var(--yellow)}
 /* histórico */
 .hist-graf{display:flex;align-items:flex-end;gap:18px;padding:6px 4px 10px;flex-wrap:wrap}
@@ -341,6 +349,7 @@ label.chk{display:flex;flex-direction:row;gap:8px;align-items:center;margin:0;fo
       <button data-aba="crm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg>CRM</button>
       <p class="grupo">Gestão</p>
       <button data-aba="financeiro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Financeiro</button>
+      <button data-aba="dre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10l3 3v15H4V3z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>DRE</button>
     </nav>
     <div class="lado-pe">
       <button class="wa" id="bWa" title="WhatsApp do escritório"><i></i><span>WhatsApp</span></button>
@@ -1308,6 +1317,181 @@ function renderFinanceiro() {
     <section class="sec"><h2>Por cliente <span class="n">${F.clientes.length}</span></h2><p class="nota">Digite a mensalidade direto na tabela; salva sozinho. Ordenado do maior para o menor lucro.</p>
       <div class="tab"><table><thead><tr><th>Cliente</th><th>Sócio</th><th class="num">Mensalidade</th><th class="num">Repasse Dimas</th><th class="num">Custo equipe</th><th class="num">Lucro GST</th><th class="num">Margem</th></tr></thead><tbody>${linhas}</tbody></table></div></section>`;
 }
+// ---------- DRE ----------
+let DRE = null, dreVisao = 'soc', dreMes = '';
+const DRE_PROG = { 'Venda Todo Dia': 'Venda Todo Dia', 'MKT Completo': 'Marketing completo', 'Tráfego Pago': 'Tráfego pago', 'Comissão Botconversa': 'Comissão BotConversa' };
+async function carregarDre() {
+  try { DRE = await api('dre'); } catch (e) { toast(e.message); }
+  if (aba === 'dre') render();
+}
+const n2 = (v) => Number(v) || 0;
+const pctR = (v, base) => base ? (Math.round((v / base) * 1000) / 10).toString().replace('.', ',') + '%' : '—';
+function dreMesesSel(lista) {
+  // dreMes = 'AAAA-MM-01' (um mês) ou 'ano-AAAA' (todos os meses do ano que existirem)
+  if (dreMes.startsWith('ano-')) { const a = dreMes.slice(4); return new Set(lista.filter((m) => m.startsWith(a))); }
+  return new Set([dreMes]);
+}
+function dreLinha(rot, v, base, cls = '', obs = '') {
+  return `<tr class="dre-l ${cls}"><td>${rot}${obs ? `<small>${obs}</small>` : ''}</td><td class="num ${v < 0 ? 'neg' : ''}">${R$(v)}</td><td class="num">${base == null ? '' : pctR(v, base)}</td></tr>`;
+}
+function dreSoc(M) {
+  const S = DRE.sociedade.filter((r) => M.has(r.mes));
+  const t = S.reduce((a, r) => ({ rec: a.rec + n2(r.receita), nf: a.nf + n2(r.nf), des: a.des + n2(r.design), luc: a.luc + n2(r.lucro) }), { rec: 0, nf: 0, des: 0, luc: 0 });
+  t.aberto = Math.round((t.rec - t.nf - t.des - t.luc) * 100) / 100;
+  return { S, t };
+}
+function dreGst(M) {
+  const G = DRE.fechamentos.filter((r) => M.has(r.mes) && r.socio !== 'dimas');
+  const t = G.reduce((a, r) => ({ rec: a.rec + n2(r.receita), des: a.des + n2(r.custo_design), tra: a.tra + n2(r.custo_trafego), soc: a.soc + n2(r.custo_social), luc: a.luc + n2(r.lucro_oscar) }), { rec: 0, des: 0, tra: 0, soc: 0, luc: 0 });
+  return { G, t };
+}
+function dreDespesas(M, receitaBase) {
+  // despesas lançadas no mês; se o mês não tiver nenhuma, usa os custos fixos ativos
+  let total = 0, det = [];
+  for (const m of M) {
+    const d = DRE.despesas.filter((x) => x.mes === m);
+    if (d.length) { for (const x of d) { total += n2(x.valor); det.push(x.descricao); } }
+    else for (const f of DRE.fixos) { const v = f.tipo === 'percentual_receita' ? receitaBase / M.size * n2(f.valor) / 100 : n2(f.valor); total += v; det.push(f.descricao); }
+  }
+  return { total, det: [...new Set(det)] };
+}
+function renderDre() {
+  if (!DRE) { carregarDre(); return '<section class="sec"><p class="vazio">Carregando a DRE…</p></section>'; }
+  const mesesSoc = [...new Set(DRE.sociedade.map((r) => r.mes))].sort();
+  const mesesGst = [...new Set(DRE.fechamentos.map((r) => r.mes))].sort();
+  const todos = [...new Set([...mesesSoc, ...mesesGst])].sort();
+  if (!dreMes) dreMes = mesesSoc[mesesSoc.length - 1] || todos[todos.length - 1];
+  const anos = [...new Set(todos.map((m) => m.slice(0, 4)))];
+  const M = dreMesesSel(todos);
+  const ehAno = dreMes.startsWith('ano-');
+  const rotPer = ehAno ? 'Ano ' + dreMes.slice(4) : nomeMes(dreMes);
+  const kpi = (tt, v, s, cls = '') => `<div class="kpi fin ${cls}"><span>${tt}</span><b>${v}</b>${s ? `<small>${s}</small>` : ''}</div>`;
+  const visoes = [['soc', 'Sociedade com o Dimas'], ['gst', 'Só GST'], ['cons', 'Consolidado (Oscar)']].map(([v, tt]) => `<button class="chip ${dreVisao === v ? 'on' : ''}" data-drev="${v}">${tt}</button>`).join('');
+  const opMes = todos.slice().reverse().map((m) => `<option value="${m}" ${m === dreMes ? 'selected' : ''}>${nomeMes(m)}${mesesSoc.includes(m) ? '' : ' (sem planilha)'}</option>`).join('')
+    + anos.slice().reverse().map((a) => `<option value="ano-${a}" ${dreMes === 'ano-' + a ? 'selected' : ''}>Ano ${a} (acumulado)</option>`).join('');
+  const topo = `<section class="sec dre-topo"><div class="chips" style="margin:0">${visoes}</div><label class="dre-per">Período <select id="dreMes">${opMes}</select></label></section>`;
+  const soc = dreSoc(M), gst = dreGst(M);
+  let corpo = '';
+  if (dreVisao === 'soc') {
+    const { S, t } = soc;
+    if (!S.length) corpo = `<section class="sec"><p class="vazio">A planilha do Dimas não tem ${rotPer}. Ela vai de ${nomeMes(mesesSoc[0])} a ${nomeMes(mesesSoc[mesesSoc.length - 1])}.</p></section>`;
+    else {
+      const progs = {};
+      for (const r of S) { const p = (progs[r.programa] = progs[r.programa] || { rec: 0, luc: 0, n: new Set() }); p.rec += n2(r.receita); p.luc += n2(r.lucro); if (n2(r.receita) > 0) p.n.add(r.empresa || r.mentorado); }
+      const porCli = {};
+      for (const r of S) { const k = r.empresa || r.mentorado; const c = (porCli[k] = porCli[k] || { nome: k, quem: r.mentorado, prog: r.programa, rec: 0, nf: 0, des: 0, luc: 0 }); c.rec += n2(r.receita); c.nf += n2(r.nf); c.des += n2(r.design); c.luc += n2(r.lucro); }
+      const clis = Object.values(porCli).filter((c) => c.rec || c.luc || c.des).sort((a, b) => b.luc - a.luc);
+      const ativos = clis.filter((c) => c.rec > 0).length;
+      const linhasCli = clis.map((c) => { const ab = Math.round((c.rec - c.nf - c.des - c.luc) * 100) / 100; return `<tr><td><b>${esc(c.nome)}</b><div style="color:var(--muted);font-size:12px">${esc(c.quem)} · ${esc(DRE_PROG[c.prog] || c.prog)}</div></td><td class="num">${R$(c.rec)}</td><td class="num">${c.nf ? R$(c.nf) : '—'}</td><td class="num">${c.des ? R$(c.des) : '—'}</td><td class="num">${ab > 0 ? `<span class="tag verm">${R$(ab)}</span>` : '—'}</td><td class="num ${c.luc < 0 ? 'neg' : ''}"><b>${R$(c.luc)}</b></td><td class="num">${R$(c.luc / 2)}</td></tr>`; }).join('');
+      // evolução mês a mês (todos os meses da planilha)
+      const evo = mesesSoc.map((m) => { const x = dreSoc(new Set([m])).t; return { m, ...x }; });
+      const maxE = Math.max(...evo.map((e) => e.rec));
+      const graf = evo.map((e) => `<div class="hb ${M.has(e.m) ? 'sel' : ''}"><div class="hb-col"><div class="hb-r" style="height:${(e.rec / maxE) * 100}%" title="Receita ${R$(e.rec)}"></div><div class="hb-l" style="height:${(Math.max(0, e.luc) / maxE) * 100}%" title="Lucro ${R$(e.luc)}"></div></div><b>${nomeMes(e.m)}</b><span>${R$(e.luc / 2)}</span></div>`).join('');
+      const evoLin = evo.slice().reverse().map((e) => `<tr class="${M.has(e.m) ? 'dre-sel' : ''}"><td><b>${nomeMes(e.m)}</b></td><td class="num">${R$(e.rec)}</td><td class="num">${R$(e.nf)}</td><td class="num">${R$(e.des)}</td><td class="num">${e.aberto > 0 ? R$(e.aberto) : '—'}</td><td class="num"><b>${R$(e.luc)}</b></td><td class="num">${pctR(e.luc, e.rec)}</td><td class="num">${R$(e.luc / 2)}</td></tr>`).join('');
+      // conferência com o escritório (fechamentos dos clientes do Dimas)
+      const fd = DRE.fechamentos.filter((r) => M.has(r.mes) && r.socio === 'dimas');
+      const confRec = fd.reduce((a, r) => a + n2(r.receita), 0), confDes = fd.reduce((a, r) => a + n2(r.custo_design), 0);
+      const conf = fd.length ? `<section class="sec"><h2>Conferência com o escritório</h2><p class="nota">Os mesmos clientes, pelo fechamento que a gente lança aqui no escritório. Diferença = alguém precisa ajustar uma das duas pontas.</p>
+        <div class="tab"><table><thead><tr><th></th><th class="num">Planilha do Dimas</th><th class="num">Escritório</th><th class="num">Diferença</th></tr></thead><tbody>
+        <tr><td>Receita</td><td class="num">${R$(t.rec)}</td><td class="num">${R$(confRec)}</td><td class="num ${Math.abs(t.rec - confRec) > 1 ? 'neg' : ''}">${R$(confRec - t.rec)}</td></tr>
+        <tr><td>Design</td><td class="num">${R$(t.des)}</td><td class="num">${R$(confDes)}</td><td class="num ${Math.abs(t.des - confDes) > 1 ? 'neg' : ''}">${R$(confDes - t.des)}</td></tr>
+        <tr><td>Clientes com receita</td><td class="num">${ativos}</td><td class="num">${fd.filter((r) => n2(r.receita) > 0).length}</td><td></td></tr></tbody></table></div></section>` : '';
+      corpo = `<div class="kpis">
+        ${kpi('Receita faturada', R$(t.rec), ativos + ' clientes pagantes')}
+        ${kpi('Não recebido / ajustes', R$(t.aberto), t.aberto > 0 ? 'faturado e não entrou no lucro' : 'nada em aberto')}
+        ${kpi('Custos (NF + design)', R$(t.nf + t.des), 'NF ' + R$(t.nf) + ' · design ' + R$(t.des))}
+        ${kpi('Lucro da sociedade', R$(t.luc), 'margem ' + pctR(t.luc, t.rec))}
+        ${kpi('Cada sócio (50%)', R$(t.luc / 2), 'Dimas e Oscar', 'lucro')}
+      </div>
+      <div class="duas">
+        <section class="sec"><h2>DRE da sociedade · ${rotPer}</h2><p class="nota">Fonte: planilha "Controle Financeiro – MKT" do Dimas.</p>
+          <div class="tab"><table class="dre"><tbody>
+          ${dreLinha('Receita faturada', t.rec, t.rec, 'tot')}
+          ${dreLinha('(−) Não recebido / ajustes', -t.aberto, t.rec, '', 'cliente que não pagou ou desconto')}
+          ${dreLinha('= Receita recebida', t.rec - t.aberto, t.rec, 'sub')}
+          ${dreLinha('(−) Nota fiscal', -t.nf, t.rec)}
+          ${dreLinha('(−) Design', -t.des, t.rec)}
+          ${dreLinha('= Lucro da sociedade', t.luc, t.rec, 'tot')}
+          ${dreLinha('Dimas (50%)', t.luc / 2, t.rec, 'soc')}
+          ${dreLinha('Oscar (50%)', t.luc / 2, t.rec, 'soc')}
+          </tbody></table></div></section>
+        <section class="sec"><h2>Por programa</h2><p class="nota">Quanto cada produto da sociedade fatura e deixa de lucro.</p>
+          ${barras(Object.entries(progs).filter(([, p]) => p.rec).map(([k, p]) => ({ v: p.rec, k, p })), (x) => '<b>' + esc(DRE_PROG[x.k] || x.k) + '</b>', (x) => x.p.n.size + ' cliente' + (x.p.n.size === 1 ? '' : 's') + ' · lucro ' + R$(x.p.luc))}</section>
+      </div>
+      <section class="sec"><h2>Mês a mês</h2><p class="nota">Barra clara = receita, verde = lucro da sociedade. Embaixo, a parte de cada sócio.</p>
+        <div class="hist-graf dre-graf">${graf}<div class="hist-leg"><span><i style="background:#c9d6e3"></i>Receita</span><span><i style="background:var(--green)"></i>Lucro da sociedade</span></div></div>
+        <div class="tab"><table><thead><tr><th>Mês</th><th class="num">Receita</th><th class="num">NF</th><th class="num">Design</th><th class="num">Não recebido</th><th class="num">Lucro</th><th class="num">Margem</th><th class="num">Cada sócio</th></tr></thead><tbody>${evoLin}</tbody></table></div></section>
+      <section class="sec"><h2>Por cliente · ${rotPer} <span class="n">${clis.length}</span></h2><p class="nota">Em vermelho, o que foi faturado e não virou lucro.</p>
+        <div class="tab"><table><thead><tr><th>Cliente</th><th class="num">Receita</th><th class="num">NF</th><th class="num">Design</th><th class="num">Não recebido</th><th class="num">Lucro</th><th class="num">Cada sócio</th></tr></thead><tbody>${linhasCli}</tbody></table></div></section>
+      ${conf}`;
+    }
+  } else if (dreVisao === 'gst') {
+    const { G, t } = gst;
+    if (!G.length) corpo = `<section class="sec"><p class="vazio">Sem fechamento dos clientes só da GST em ${rotPer}. O escritório tem de ${nomeMes(mesesGst[0])} a ${nomeMes(mesesGst[mesesGst.length - 1])}.</p></section>`;
+    else {
+      const proj = G.some((r) => r.projecao);
+      const porCli = {};
+      for (const r of G) { const c = (porCli[r.cliente_nome] = porCli[r.cliente_nome] || { nome: r.cliente_nome, serv: r.servico, rec: 0, des: 0, tra: 0, soc: 0, luc: 0 }); c.rec += n2(r.receita); c.des += n2(r.custo_design); c.tra += n2(r.custo_trafego); c.soc += n2(r.custo_social); c.luc += n2(r.lucro_oscar); }
+      const clis = Object.values(porCli).sort((a, b) => b.luc - a.luc);
+      const lin = clis.map((c) => `<tr><td><b>${esc(c.nome)}</b>${c.serv ? `<div style="color:var(--muted);font-size:12px">${esc(c.serv)}</div>` : ''}</td><td class="num">${R$(c.rec)}</td><td class="num">${R$(c.des)}</td><td class="num">${R$(c.tra)}</td><td class="num">${R$(c.soc)}</td><td class="num ${c.luc < 0 ? 'neg' : ''}"><b>${R$(c.luc)}</b></td><td class="num">${pctR(c.luc, c.rec)}</td></tr>`).join('');
+      const custo = t.des + t.tra + t.soc;
+      corpo = `${proj ? '<div class="aviso"><b>Projeção.</b> Este período tem mês ainda não fechado; os números podem mudar.</div>' : ''}
+      <div class="kpis">
+        ${kpi('Receita', R$(t.rec), clis.length + ' clientes')}
+        ${kpi('Custo da equipe', R$(custo), 'design, tráfego e social')}
+        ${kpi('Lucro', R$(t.luc), 'margem ' + pctR(t.luc, t.rec), 'lucro')}
+      </div>
+      <section class="sec"><h2>DRE só GST · ${rotPer}</h2><p class="nota">Clientes que são só seus, sem o Dimas. Fonte: fechamento mensal do escritório.</p>
+        <div class="tab"><table class="dre"><tbody>
+        ${dreLinha('Receita', t.rec, t.rec, 'tot')}
+        ${dreLinha('(−) Design', -t.des, t.rec)}
+        ${dreLinha('(−) Tráfego', -t.tra, t.rec)}
+        ${dreLinha('(−) Social media', -t.soc, t.rec)}
+        ${Math.abs(t.rec - custo - t.luc) > 1 ? dreLinha('(−) Outros ajustes', -(t.rec - custo - t.luc), t.rec) : ''}
+        ${dreLinha('= Lucro', t.luc, t.rec, 'tot')}
+        </tbody></table></div></section>
+      <section class="sec"><h2>Por cliente <span class="n">${clis.length}</span></h2>
+        <div class="tab"><table><thead><tr><th>Cliente</th><th class="num">Receita</th><th class="num">Design</th><th class="num">Tráfego</th><th class="num">Social</th><th class="num">Lucro</th><th class="num">Margem</th></tr></thead><tbody>${lin}</tbody></table></div></section>`;
+    }
+  } else {
+    const ts = soc.t, tg = gst.t;
+    const fd = DRE.fechamentos.filter((r) => M.has(r.mes) && r.socio === 'dimas');
+    const traSoc = fd.reduce((a, r) => a + n2(r.custo_trafego) + n2(r.custo_social), 0);
+    const temSoc = soc.S.length > 0, temGst = gst.G.length > 0;
+    const metade = ts.luc / 2;
+    const operacional = metade - traSoc + tg.luc;
+    const desp = dreDespesas(M, ts.rec + tg.rec);
+    const final = operacional - desp.total;
+    const faltas = [!temSoc && 'a planilha do Dimas não tem esse período', !temGst && 'o escritório não tem fechamento desse período', temSoc && !fd.length && 'falta o fechamento do escritório para saber tráfego e social dos clientes da sociedade'].filter(Boolean);
+    const recTotal = ts.rec + tg.rec;
+    corpo = `${faltas.length ? `<div class="aviso"><b>Números parciais.</b> ${faltas.join('; ')}.</div>` : ''}
+      <div class="kpis">
+        ${kpi('Receita total da operação', R$(recTotal), 'sociedade ' + R$(ts.rec) + ' · só GST ' + R$(tg.rec))}
+        ${kpi('Sua parte da sociedade', R$(metade - traSoc), '50% menos tráfego e social')}
+        ${kpi('Lucro só GST', R$(tg.luc))}
+        ${kpi('Despesas da empresa', R$(desp.total), desp.det.join(', ') || 'nenhuma lançada')}
+        ${kpi('Resultado do Oscar', R$(final), 'margem ' + pctR(final, recTotal), 'lucro')}
+      </div>
+      <section class="sec"><h2>DRE consolidada · ${rotPer}</h2><p class="nota">Junta as duas frentes: a sua metade da sociedade (planilha do Dimas) e os clientes só da GST (escritório).</p>
+        <div class="tab"><table class="dre"><tbody>
+        ${dreLinha('Receita da sociedade', ts.rec, recTotal, 'tot', 'planilha do Dimas')}
+        ${dreLinha('(−) Não recebido, NF e design', -(ts.rec - ts.luc), recTotal)}
+        ${dreLinha('= Lucro da sociedade', ts.luc, recTotal, 'sub')}
+        ${dreLinha('(−) Parte do Dimas (50%)', -metade, recTotal)}
+        ${dreLinha('(−) Tráfego e social dos clientes da sociedade', -traSoc, recTotal, '', 'pagos pela GST · escritório')}
+        ${dreLinha('= Resultado da sociedade para a GST', metade - traSoc, recTotal, 'sub')}
+        ${dreLinha('Receita só GST', tg.rec, recTotal, 'tot', 'escritório')}
+        ${dreLinha('(−) Equipe (design, tráfego, social)', -(tg.rec - tg.luc), recTotal)}
+        ${dreLinha('= Lucro só GST', tg.luc, recTotal, 'sub')}
+        ${dreLinha('= Resultado operacional', operacional, recTotal, 'tot')}
+        ${dreLinha('(−) Despesas da empresa', -desp.total, recTotal, '', desp.det.join(', '))}
+        ${dreLinha('= Resultado do Oscar', final, recTotal, 'tot fim')}
+        </tbody></table></div>
+        <p class="nota" style="margin-top:8px">Percentuais sobre a receita total da operação (${R$(recTotal)}).</p></section>`;
+  }
+  const imp = DRE.sociedade[0] && DRE.sociedade[0].importado_em ? new Date(DRE.sociedade[0].importado_em).toLocaleDateString('pt-BR') : '';
+  return topo + corpo + `<p class="nota" style="margin:6px 2px 20px">Planilha do Dimas importada em ${imp}. Quando ele atualizar a planilha, é preciso importar de novo.</p>`;
+}
 // ---------- diário ----------
 let DI = null, diaBusca = '', diaCli = '', diaTipo = '';
 const TIPO = { reuniao: ['Reunião', 'R'], decisao: ['Decisão', 'D'], tarefa_concluida: ['Concluída', '✓'], tarefa_criada: ['Tarefas novas', '+'], oferta: ['Oferta', 'O'], cliente: ['Cliente', 'C'], equipe: ['Equipe', 'E'], financeiro: ['Financeiro', '$'], nota: ['Nota', 'N'] };
@@ -1484,14 +1668,14 @@ async function desenharMapa() {
 function render() {
   const c = $('#conteudo');
   if (simMapa && aba !== 'mapa') { simMapa.stop(); simMapa = null; }
-  c.innerHTML = aba === 'painel' ? renderPainel() : aba === 'hoje' ? renderHoje() : aba === 'pessoas' ? renderPessoas() : aba === 'financeiro' ? renderFinanceiro() : aba === 'crm' ? renderCrm() : aba === 'diario' ? renderDiario() : aba === 'mapa' ? renderMapa() : aba === 'anuncios' ? renderAnuncios() : aba === 'portal' ? renderPortais() : aba === 'agentes' ? renderAgentes() : renderClientes();
+  c.innerHTML = aba === 'painel' ? renderPainel() : aba === 'hoje' ? renderHoje() : aba === 'pessoas' ? renderPessoas() : aba === 'financeiro' ? renderFinanceiro() : aba === 'dre' ? renderDre() : aba === 'crm' ? renderCrm() : aba === 'diario' ? renderDiario() : aba === 'mapa' ? renderMapa() : aba === 'anuncios' ? renderAnuncios() : aba === 'portal' ? renderPortais() : aba === 'agentes' ? renderAgentes() : renderClientes();
   if (aba === 'mapa') desenharMapa();
   const bd = $('#buscaDia');
   if (bd) { bd.oninput = (e) => { diaBusca = e.target.value; const pos = e.target.selectionStart; render(); const nb = $('#buscaDia'); nb.focus(); nb.setSelectionRange(pos, pos); }; }
   const cd = $('#cliDia'); if (cd) cd.onchange = (e) => { diaCli = e.target.value; render(); };
   document.querySelectorAll('[data-mens]').forEach((i) => { i.onchange = async () => { try { await api('mensalidade', { cliente_id: i.dataset.mens, mensalidade: i.value }); toast('Mensalidade salva'); carregarFinanceiro(); } catch (e) { toast(e.message); } }; });
   document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.aba === aba));
-  $('#tituloAba').textContent = { painel: 'Painel', hoje: 'Hoje', pessoas: 'Por pessoa', clientes: 'Clientes', diario: 'Diário', mapa: 'Mapa', anuncios: 'Anúncios', financeiro: 'Financeiro', crm: 'CRM' }[aba] || '';
+  $('#tituloAba').textContent = { painel: 'Painel', hoje: 'Hoje', pessoas: 'Por pessoa', clientes: 'Clientes', diario: 'Diário', mapa: 'Mapa', anuncios: 'Anúncios', financeiro: 'Financeiro', dre: 'DRE', crm: 'CRM' }[aba] || '';
   fecharMenu();
   c.classList.toggle('quadro', aba === 'pessoas' || aba === 'mapa');
   c.classList.toggle('largo', aba === 'crm');
@@ -1557,12 +1741,13 @@ document.addEventListener('click', (e) => {
     render(); api('mural', corpo).catch((er) => toast(er.message)); return;
   }
   if (b.dataset.agvisao) { agVisao = b.dataset.agvisao; try { localStorage.setItem('gst_ag_visao', agVisao); } catch (er) {} render(); return; }
-  if (b.dataset.aba) { aba = b.dataset.aba; render(); if (aba === 'painel') carregarPainel(); if (aba === 'anuncios') carregarAnuncios(); if (aba === 'portal') carregarPortais(); if (aba === 'agentes') carregarAgentes(); if (aba === 'financeiro' && F) carregarFinanceiro(); if (aba === 'crm' && CRM) carregarCrm(); if ((aba === 'diario' || aba === 'mapa') && DI) carregarDiario(); }
+  if (b.dataset.aba) { aba = b.dataset.aba; render(); if (aba === 'painel') carregarPainel(); if (aba === 'anuncios') carregarAnuncios(); if (aba === 'portal') carregarPortais(); if (aba === 'agentes') carregarAgentes(); if (aba === 'financeiro' && F) carregarFinanceiro(); if (aba === 'dre' && DRE) carregarDre(); if (aba === 'crm' && CRM) carregarCrm(); if ((aba === 'diario' || aba === 'mapa') && DI) carregarDiario(); }
   else if (b.id === 'bFoto') $('#fotoArq').click();
   else if (b.dataset.pasta) abrirPasta(b.dataset.pasta);
   else if (b.id === 'pcFechar') $('#dCliente').close();
   else if (b.dataset.afil !== undefined) { anFiltro = b.dataset.afil; render(); }
   else if (b.dataset.dtipo !== undefined) { diaTipo = b.dataset.dtipo; render(); }
+  else if (b.dataset.drev) { dreVisao = b.dataset.drev; render(); }
   else if (b.dataset.vdia) { diaCli = b.dataset.vdia; diaTipo = ''; diaBusca = ''; aba = 'diario'; render(); }
   else if (b.dataset.hist) { const d = document.querySelector(`[data-det="${b.dataset.hist}"]`); if (d) d.classList.toggle('hidden'); }
   else if (b.dataset.kb) { const kb = $('#kanban'); if (kb) kb.scrollBy({ left: Number(b.dataset.kb) * 344, behavior: 'smooth' }); }
@@ -1701,8 +1886,8 @@ function aplicarPapel() {
   $('#atorBox').classList.toggle('hidden', !!D.eu);
   $('#euBox').classList.toggle('hidden', !D.eu);
   if (D.eu) { const me = D.equipe.find((e) => e.id === D.eu.id) || D.eu; $('#euBox').innerHTML = `<div class="eu-linha">${avatar(me)}<div>Conectado como <b style="color:#fff">${esc(D.eu.nome)}</b><br><button class="troca-foto" id="bFoto">Trocar minha foto</button></div></div>`; }
-  document.querySelectorAll('[data-aba="financeiro"], [data-aba="crm"], #grpCom, #bWa').forEach((el) => { el.hidden = !adm; el.style.display = adm ? '' : 'none'; });
-  if (!adm && (aba === 'financeiro' || aba === 'crm')) { aba = 'painel'; render(); }
+  document.querySelectorAll('[data-aba="financeiro"], [data-aba="dre"], [data-aba="crm"], #grpCom, #bWa').forEach((el) => { el.hidden = !adm; el.style.display = adm ? '' : 'none'; });
+  if (!adm && (aba === 'financeiro' || aba === 'dre' || aba === 'crm')) { aba = 'painel'; render(); }
 }
 async function entrar() {
   $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
@@ -1710,7 +1895,7 @@ async function entrar() {
   aplicarPapel();
   carregarPainel();
   if (ADMIN()) statusWhats();
-  clearInterval(entrar.i); entrar.i = setInterval(() => { if (!arraste && !document.hidden && !document.querySelector('dialog[open]') && !['financeiro', 'diario', 'mapa', 'crm'].includes(aba)) { carregar().catch(() => {}); if (aba === 'painel') carregarPainel(); } }, 60000);
+  clearInterval(entrar.i); entrar.i = setInterval(() => { if (!arraste && !document.hidden && !document.querySelector('dialog[open]') && !['financeiro', 'dre', 'diario', 'mapa', 'crm'].includes(aba)) { carregar().catch(() => {}); if (aba === 'painel') carregarPainel(); } }, 60000);
 }
 $('#fLogin').onsubmit = async (e) => {
   e.preventDefault(); $('#erroLogin').textContent = '';
@@ -1732,7 +1917,7 @@ $('#fLogin').onsubmit = async (e) => {
 api('dados').then((j) => { Object.assign(D, j); entrar(); }).catch((e) => { if (!/login/i.test(e.message)) { mostrarLogin(); $('#erroLogin').textContent = e.message; } });
 $('#fCrm').addEventListener('submit', salvarCrmForm);
 document.addEventListener('input', (e) => { if (e.target.id === 'buscaCrm') { crmBusca = e.target.value; const pos = e.target.selectionStart; render(); const el = $('#buscaCrm'); if (el) { el.focus(); el.setSelectionRange(pos, pos); } } });
-document.addEventListener('change', (e) => { if (e.target.id === 'crmInv') { crmInv = e.target.checked; render(); } if (e.target.id === 'anMes') { anMes = e.target.value; A = null; render(); carregarAnuncios(); } });
+document.addEventListener('change', (e) => { if (e.target.id === 'crmInv') { crmInv = e.target.checked; render(); } if (e.target.id === 'dreMes') { dreMes = e.target.value; render(); } if (e.target.id === 'anMes') { anMes = e.target.value; A = null; render(); carregarAnuncios(); } });
 </script>
 <script>window.GST_NOMES = function () { return (D.clientes || []).map(function (c) { return c.nome; }); };</script>
 <script src="/borrar.js" data-equipe></script>

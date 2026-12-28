@@ -56,7 +56,7 @@ function papelDaSenha(digitada) {
   if (igual(digitada, process.env.ESCRITORIO_SENHA_EQUIPE || '')) return 'equipe';
   return null;
 }
-const SO_ADMIN = new Set(['portal_criar', 'portal_excluir', 'financeiro', 'mensalidade', 'custo_pessoa', 'custo_fixo', 'whatsapp', 'whatsapp_ativar', 'crm', 'crm_salvar']);
+const SO_ADMIN = new Set(['portal_criar', 'portal_excluir', 'financeiro', 'mensalidade', 'custo_pessoa', 'custo_fixo', 'whatsapp', 'whatsapp_ativar', 'crm', 'crm_salvar', 'dre']);
 
 // ---------- Supabase (REST) ----------
 async function sb(caminho, { method = 'GET', body, prefer } = {}) {
@@ -267,6 +267,16 @@ async function salvarCrm(b) {
   if (!dados.nome) throw Object.assign(new Error('Informe o nome'), { status: 400 });
   const r = await sb('crm_contatos', { method: 'POST', body: { origem: 'manual', estagio: 'diagnostico', ...dados }, prefer: 'return=representation' });
   return { contato: r[0] };
+}
+
+async function carregarDre() {
+  const [soc, fech, desp, fixos] = await Promise.all([
+    sb('dre_sociedade?select=mes,programa,mentorado,empresa,receita,nf,design,lucro,importado_em&order=mes,programa,empresa&limit=3000'),
+    sb('fechamentos_mensais?select=mes,cliente_nome,socio,servico,receita,custo_design,custo_trafego,custo_social,lucro_oscar,projecao&order=mes,cliente_nome&limit=2000'),
+    sb('despesas_mensais?select=mes,descricao,tipo,valor&order=mes&limit=500'),
+    sb('custos_fixos?select=descricao,categoria,tipo,valor&ativo=eq.true'),
+  ]);
+  return { sociedade: soc, fechamentos: fech, despesas: desp, fixos };
 }
 
 async function carregarFinanceiro() {
@@ -618,6 +628,7 @@ module.exports = async (req, res) => {
     if (acao === 'diario' && req.method === 'GET') return res.json({ ok: true, ...(await carregarDiario(papel)) });
     if (acao === 'whatsapp' && req.method === 'GET') return res.json({ ok: true, ...(await whatsStatus()) });
     if (acao === 'financeiro' && req.method === 'GET') return res.json({ ok: true, ...(await carregarFinanceiro()) });
+    if (acao === 'dre' && req.method === 'GET') return res.json({ ok: true, ...(await carregarDre()) });
     if (acao === 'crm' && req.method === 'GET') return res.json({ ok: true, ...(await carregarCrm()) });
     if (acao === 'portais' && req.method === 'GET') return res.json({ ok: true, ...(await carregarPortais()) });
     if (acao === 'agentes' && req.method === 'GET') {
