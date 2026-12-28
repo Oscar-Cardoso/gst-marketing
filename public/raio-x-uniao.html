@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raio X União Supermercado</title>
+<meta name="robots" content="noindex,nofollow">
+<meta property="og:title" content="Raio X do União Supermercado">
+<meta property="og:description" content="Questionário para montar o diagnóstico das duas lojas.">
+<meta property="og:image" content="https://www.agenciagst.com.br/img/og-gst.jpg">
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--navy:#0d1b2a;--green:#00c46a;--bg:light-dark(#fff,#0a1520);--soft:light-dark(#f1f4f3,#132434);--ink:light-dark(#0d1b2a,#e9eef3);--mute:light-dark(#4a5a6a,#a8b6c4);--line:light-dark(#8494a3,#5b7085);--on:light-dark(#d8f6e7,#0f3a27)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Poppins,system-ui,sans-serif;line-height:1.15;margin:0}
+p{margin:0}
+.in{max-width:820px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px))}
+header,footer{background:var(--navy);color:#fff}
+header{padding-block:24px 36px}
+.logo{font:700 20px Poppins,sans-serif}.logo b{color:var(--green)}
+h1{font-size:clamp(32px,7vw,48px);margin:28px 0 14px}
+header p{color:#d4dde6;font-size:17px;max-width:60ch}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--soft);padding-block:10px;font-size:14px;font-weight:500}
+.bar i{display:block;height:8px;border-radius:4px;background:var(--soft);margin-top:6px;overflow:hidden}
+.bar i b{display:block;height:100%;width:0;background:var(--green)}
+section{padding-block:36px}
+section:nth-of-type(even){background:var(--soft)}
+h2{font-size:clamp(24px,5vw,30px)}
+.sub{color:var(--mute);margin-top:6px}
+.q{margin-top:24px;border:0;padding:0;margin-inline:0}
+.q>label,.q>legend{display:block;font-weight:600;padding:0;margin-bottom:8px}
+.q small{display:block;color:var(--mute);font-size:14px;font-weight:400}
+input[type=text],textarea{width:100%;min-height:48px;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,sans-serif}
+textarea{min-height:92px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative;display:flex;align-items:center;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:22px;background:var(--bg);cursor:pointer;font-size:15px}
+.chips input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.chips label:has(:checked){background:var(--on);border-color:var(--green);font-weight:600;box-shadow:inset 0 0 0 1px var(--green)}
+input:focus-visible,textarea:focus-visible,.chips label:has(:focus-visible),a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+h3{font-size:20px;margin-top:32px}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));column-gap:20px}
+footer{padding-block:44px}
+footer p{color:#d4dde6;margin-top:10px}
+.send{display:flex;justify-content:center;align-items:center;min-height:56px;margin-top:22px;padding:14px 20px;border-radius:12px;background:var(--green);color:var(--navy);font:700 17px/1.2 Poppins,sans-serif;text-decoration:none;text-align:center}
+button{min-height:44px;margin-top:12px;padding:10px 18px;border:1px solid #8fa3b6;border-radius:12px;background:none;color:#fff;font:500 15px Inter,sans-serif;cursor:pointer}
+summary{min-height:44px;padding-block:10px;margin-top:10px;cursor:pointer}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#16293d;border-radius:12px;padding:16px;margin:0;font:14px/1.55 Inter,sans-serif}
+</style>
+</head>
+<body>
+<header><div class="in">
+<div class="logo">GST<b>.</b></div>
+<h1>Raio X do União Supermercado</h1>
+<p>Hugo, a parte pública (Instagram, Google e anúncios) a gente levanta por aqui. Neste questionário entra o que só você sabe. Com os dois lados, o Oscar monta o diagnóstico e apresenta em uma conversa de 30 minutos.</p>
+</div></header>
+<div class="bar"><div class="in"><span id="count" aria-live="polite">Pode responder por aproximação</span><i><b id="fill"></b></i></div></div>
+<main id="form"></main>
+<footer><div class="in">
+<h2>Pronto? Envie para o Oscar</h2>
+<p id="left"></p>
+<a class="send" id="send" href="https://wa.me/5511983912170" target="_blank" rel="noopener">Abrir o WhatsApp com as respostas</a>
+<p>O WhatsApp abre com a mensagem escrita. Falta só tocar em enviar.</p>
+<button type="button" id="copy">Copiar as respostas</button>
+<details><summary>Ver a mensagem antes de enviar</summary><pre id="msg"></pre></details>
+<p>Suas respostas ficam só neste aparelho até você enviar.</p>
+</div></footer>
+<script>
+{
+const FAIXA=['Até 300 m²','300 a 600 m²','600 a 1.000 m²','Mais de 1.000 m²','Não sei'];
+// t: texto | l: texto longo | r: escolha única | c: várias
+const loja=(k,nome,end)=>[
+ {h:nome},
+ {id:k+'_end',q:'Endereço da loja',s:'Encontramos este no Google. Corrija se mudou.',t:'t',v:end},
+ {id:k+'_area',q:'Tamanho da área de venda',t:'r',o:FAIXA},
+ {id:k+'_caixas',q:'Quantos caixas?',t:'t',d:1,p:'Ex.: 5'},
+ {id:k+'_func',q:'Quantos funcionários?',t:'t',d:1,p:'Ex.: 30'},
+ {id:k+'_cupons',q:'Cupons por mês',s:'Quantas compras passam no caixa.',t:'t',d:1,p:'Ex.: 9.000'},
+ {id:k+'_ticket',q:'Ticket médio',s:'Valor médio de cada compra.',t:'t',d:1,p:'Ex.: R$ 60'}
+];
+const SEC=[
+['As duas lojas','Se não tiver o número exato, coloque o mais próximo.',[
+ ...loja('res','Loja de Resende','R. Hostílio de Souza, 175, Itapuca'),
+ ...loja('bm','Loja de Barra Mansa','R. São Pedro, 1470, Vista Alegre'),
+ {h:'Sobre as duas'},
+ {id:'fat',q:'Faturamento médio por mês',s:'Opcional. Pode ser uma faixa.',t:'t',opt:1},
+ {id:'tempo',q:'Há quanto tempo você está com cada loja?',t:'t'},
+ {id:'fortes',q:'Quais setores mais trazem cliente?',s:'Marque quantos quiser.',t:'c',o:['Açougue','Hortifrúti','Padaria','Frios','Mercearia','Bebidas','Limpeza']},
+ {id:'fracos',q:'Quais dias o movimento é mais fraco?',t:'c',o:['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo']}]],
+['O marketing hoje','',[
+ {id:'quem',q:'Quem cuida do marketing hoje?',t:'c',o:['Agência','Alguém da loja','Eu mesmo','Freelancer','Ninguém fixo']},
+ {id:'faz',q:'O que vocês já fazem?',t:'c',o:['Posts no Instagram','Vídeos','Anúncios pagos','Encarte digital','Encarte impresso','Carro de som','Rádio','Grupo ou lista no WhatsApp']},
+ {id:'inv_ag',q:'Quanto investe por mês em agência ou equipe?',t:'t',d:1,p:'R$'},
+ {id:'inv_ads',q:'E em anúncios no Instagram e Facebook?',t:'t',d:1,p:'R$'},
+ {id:'inv_imp',q:'E em impresso, som e rádio?',t:'t',d:1,p:'R$'},
+ {id:'funciona',q:'O que funciona e traz cliente?',t:'l'},
+ {id:'naofunciona',q:'O que já tentou e não funcionou?',t:'l'}]],
+['Ofertas e WhatsApp','',[
+ {id:'dias',q:'Tem dia fixo de oferta?',s:'Ex.: terça da carne, quarta do hortifrúti.',t:'t'},
+ {id:'mesma',q:'As ofertas são iguais nas duas lojas?',t:'r',o:['Iguais','Diferentes','Depende da semana']},
+ {id:'quemof',q:'Quem escolhe as ofertas, e com quantos dias de antecedência?',t:'t'},
+ {id:'zap',q:'Como usam o WhatsApp?',t:'c',o:['Grupo ou comunidade de ofertas','Lista de transmissão','Recebe pedidos','Só tira dúvidas','Não usa']},
+ {id:'entrega',q:'Faz entrega?',t:'r',o:['Nas duas lojas','Só em Resende','Só em Barra Mansa','Não faz']},
+ {id:'video',q:'Alguém da equipe toparia aparecer em vídeo?',t:'r',o:['Sim','Talvez','Não']}]],
+['Concorrência e metas','',[
+ {id:'conc_res',q:'Principal concorrente em Resende',t:'t',d:1},
+ {id:'conc_bm',q:'Principal concorrente em Barra Mansa',t:'t',d:1},
+ {id:'melhor',q:'No que o União é melhor que eles?',t:'l'},
+ {id:'desafio',q:'Qual é o maior desafio hoje?',t:'l'},
+ {id:'prio',q:'O que é mais urgente?',s:'Marque até duas.',t:'c',max:2,o:['Mais clientes na loja','Aumentar o ticket médio','Encher os dias fracos','Melhorar o Instagram','Vender pelo WhatsApp','Organizar o marketing']},
+ {id:'meta',q:'O que faria você dizer, daqui a 6 meses, que valeu a pena?',t:'l'},
+ {id:'agenda',q:'Melhor dia e horário para a conversa de 30 minutos',t:'t'}]]
+];
+const $=i=>document.getElementById(i),KEY='raiox-uniao-v1',ALL=SEC.flatMap(s=>s[2]).filter(f=>f.id),NEED=ALL.filter(f=>!f.opt&&!f.v);
+let S={};
+const field=f=>{
+ const s=f.s?`<small>${f.s}</small>`:'';
+ if(f.t=='r'||f.t=='c')return `<fieldset class="q"><legend>${f.q}${s}</legend><div class="chips">${f.o.map((o,i)=>`<label><input type="${f.t=='r'?'radio':'checkbox'}" name="${f.id}" id="${f.id}-${i}" value="${o}">${o}</label>`).join('')}</div></fieldset>`;
+ return `<div class="q"><label for="${f.id}">${f.q}${s}</label>${f.t=='l'?`<textarea id="${f.id}"></textarea>`:`<input type="text" id="${f.id}" placeholder="${f.p||''}" autocomplete="off">`}</div>`};
+const body=a=>{let h='',open=false;for(const f of a){if(!!f.d!==open){h+=open?'</div>':'<div class="duo">';open=!open}h+=f.h?`<h3>${f.h}</h3>`:field(f)}return h+(open?'</div>':'')};
+$('form').innerHTML=SEC.map(([t,s,f])=>`<section><div class="in"><h2>${t}</h2>${s?`<p class="sub">${s}</p>`:''}${body(f)}</div></section>`).join('');
+const val=f=>Array.isArray(S[f.id])?S[f.id].join(', '):(S[f.id]||'').trim();
+const text=()=>'*RAIO X · UNIÃO SUPERMERCADO*\n'+SEC.map(([t,,fs])=>{let out='',head='';for(const f of fs){if(f.h){head=`\n_${f.h}_\n`;continue}const v=val(f);if(v){out+=head+`• ${f.q.replace(/[?:]$/,'')}: ${v}\n`;head=''}}return out?`\n*${t}*\n${out}`:''}).join('');
+const draw=()=>{
+ const n=NEED.filter(val).length,m=NEED.length-n,x=text();
+ $('fill').style.width=n/NEED.length*100+'%';
+ $('count').textContent=n?`${n} de ${NEED.length} respondidas`:'Pode responder por aproximação';
+ $('left').textContent=m?`Ainda ${m==1?'falta 1 resposta':`faltam ${m} respostas`}. Se não souber alguma, pode enviar assim mesmo.`:'Tudo respondido. Obrigado, Hugo!';
+ $('msg').textContent=x;$('send').href='https://wa.me/5511983912170?text='+encodeURIComponent(x)};
+const read=e=>{const f=ALL.find(f=>f.id==(e.name||e.id));if(!f)return;
+ if(f.t=='c'){const on=[...document.getElementsByName(f.id)].filter(i=>i.checked);if(f.max&&on.length>f.max){e.checked=false;return}S[f.id]=on.map(i=>i.value)}else S[f.id]=e.value;
+ try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}draw()};
+const start=d=>{
+ let old={};try{old=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+ S={...Object.fromEntries(ALL.filter(f=>f.v).map(f=>[f.id,f.v])),...old,...(d&&d.S||{})};
+ for(const f of ALL){if(f.o)for(const i of document.getElementsByName(f.id))i.checked=[].concat(S[f.id]||[]).includes(i.value);else $(f.id).value=S[f.id]||''}
+ draw()};
+$('form').addEventListener('input',e=>read(e.target));
+$('copy').addEventListener('click',async()=>{let ok=true;try{await navigator.clipboard.writeText(text())}catch{ok=false;document.querySelector('details').open=true}
+ $('copy').textContent=ok?'Respostas copiadas':'Selecione o texto abaixo e copie'});
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
