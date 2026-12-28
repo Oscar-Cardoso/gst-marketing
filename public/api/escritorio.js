@@ -13,7 +13,7 @@ const CHAVE = () => process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABAS
 const SEGREDO = () => process.env.ESCRITORIO_SEGREDO || (CHAVE() ? crypto.createHash('sha256').update('gst-escritorio:' + CHAVE()).digest('hex') : '');
 const DIAS_SESSAO = 30;
 const STATUS = ['triagem', 'a_fazer', 'em_andamento', 'aguardando_cliente', 'em_conferencia', 'concluida', 'cancelada'];
-const AREAS = ['design', 'social_media', 'trafego', 'automacao', 'video', 'gestao', 'comercial'];
+const AREAS = ['design', 'social_media', 'trafego', 'automacao', 'video', 'gestao', 'publicacao', 'comercial'];
 const PRIORIDADES = ['baixa', 'normal', 'alta', 'urgente'];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -274,9 +274,21 @@ async function carregarDre() {
     sb('dre_sociedade?select=mes,programa,mentorado,empresa,receita,nf,design,lucro,importado_em&order=mes,programa,empresa&limit=3000'),
     sb('fechamentos_mensais?select=mes,cliente_nome,socio,servico,receita,custo_design,custo_trafego,custo_social,lucro_oscar,projecao&order=mes,cliente_nome&limit=2000'),
     sb('despesas_mensais?select=mes,descricao,tipo,valor&order=mes&limit=500'),
-    sb('custos_fixos?select=descricao,categoria,tipo,valor&ativo=eq.true'),
+    sb('custos_fixos?select=id,descricao,categoria,tipo,valor&ativo=eq.true&order=descricao'),
   ]);
-  return { sociedade: soc, fechamentos: fech, despesas: desp, fixos };
+  const [equipe, resps, ativos] = await Promise.all([
+    sb('equipe?select=id,nome,funcao,custo_por_cliente,custo_fixo_mensal,custo_obs&ativo=eq.true&order=nome'),
+    sb('cliente_responsaveis?select=cliente_id,equipe_id,area'),
+    sb('clientes?select=id,socio&status=not.in.(pausado,encerrado,interno)'),
+  ]);
+  const ids = new Set(ativos.map((c) => c.id));
+  const time = equipe.map((p) => {
+    const cl = new Set(resps.filter((r) => r.equipe_id === p.id && ids.has(r.cliente_id)).map((r) => r.cliente_id));
+    const areas = [...new Set(resps.filter((r) => r.equipe_id === p.id).map((r) => r.area))];
+    const fixo = Number(p.custo_fixo_mensal) || 0, porCli = Number(p.custo_por_cliente) || 0;
+    return { nome: p.nome, funcao: p.funcao, regra: p.custo_obs, clientes: cl.size, areas, fixo, por_cliente: porCli, total: fixo || porCli * cl.size };
+  }).filter((p) => p.total > 0 || p.clientes);
+  return { sociedade: soc, fechamentos: fech, despesas: desp, fixos, time };
 }
 
 async function carregarFinanceiro() {
@@ -292,7 +304,8 @@ async function carregarFinanceiro() {
   ]);
   const pessoa = Object.fromEntries(equipe.map((p) => [p.id, p]));
   const clientesDe = {};
-  for (const r of responsaveis) (clientesDe[r.equipe_id] = clientesDe[r.equipe_id] || new Set()).add(r.cliente_id);
+  const ativosIds = new Set(clientes.map((c) => c.id));
+  for (const r of responsaveis) if (ativosIds.has(r.cliente_id)) (clientesDe[r.equipe_id] = clientesDe[r.equipe_id] || new Set()).add(r.cliente_id);
 
   const porArea = {}, porPessoa = {};
   for (const p of equipe) porPessoa[p.id] = { id: p.id, nome: p.nome, custo: 0, clientes: (clientesDe[p.id] || new Set()).size, areas: {}, regra: p.custo_obs || null, custo_por_cliente: p.custo_por_cliente, custo_fixo_mensal: p.custo_fixo_mensal, sem_valor: p.custo_por_cliente == null && p.custo_fixo_mensal == null };
@@ -320,7 +333,7 @@ async function carregarFinanceiro() {
     }
     for (const r of resps) {
       const p = pessoa[r.equipe_id];
-      if (real && AREAS_REAIS.hasOwnProperty(r.area)) continue;
+      if (real && AREAS_REAIS.hasOwnProperty(r.area) && AREAS_REAIS[r.area] != null) continue;
       if (!p || contados.has(p.id)) continue;
       contados.add(p.id);
       let v = 0;

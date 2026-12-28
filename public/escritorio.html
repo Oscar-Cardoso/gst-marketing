@@ -172,6 +172,7 @@ table.dre tr.tot td{font-weight:700;padding-left:10px;border-top:1px solid var(-
 table.dre tr.sub td{font-weight:600;background:var(--green-t)}table.dre tr.soc td{color:var(--navy)}
 table.dre tr.fim td{background:var(--navy);color:#fff;font-size:15px}table.dre tr.fim td.neg{color:#ffb4b4}
 tr.dre-sel td{background:var(--green-t)}
+.plat-add{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.plat-add input{flex:1 1 140px;min-width:0}
 .dre-graf{gap:8px}.dre-graf .hb{min-width:50px}.dre-graf .hb-col{width:32px;gap:3px}.hb.sel b{color:var(--green)}
 .aviso{background:var(--yellow-t);color:var(--amar);border-radius:12px;padding:11px 14px;font-size:13px;border-left:4px solid var(--yellow)}
 /* histórico */
@@ -408,7 +409,7 @@ label.chk{display:flex;flex-direction:row;gap:8px;align-items:center;margin:0;fo
     <label>Prazo<input type="datetime-local" id="nPrazo"></label>
   </div>
   <div class="linha">
-    <label>Área<select id="nArea"><option value="">—</option><option value="design">Design</option><option value="social_media">Social media</option><option value="trafego">Tráfego</option><option value="automacao">Automação</option><option value="video">Vídeo</option><option value="gestao">Gestão</option><option value="comercial">Comercial (Dimas)</option></select></label>
+    <label>Área<select id="nArea"><option value="">—</option><option value="design">Design</option><option value="social_media">Social media</option><option value="trafego">Tráfego</option><option value="automacao">Automação</option><option value="video">Vídeo</option><option value="gestao">Gestão</option><option value="publicacao">Publicação</option><option value="comercial">Comercial (Dimas)</option></select></label>
     <label>Prioridade<select id="nPrio"><option value="normal">Normal</option><option value="alta">Alta</option><option value="urgente">Urgente</option><option value="baixa">Baixa</option></select></label>
   </div>
   <p class="nota" style="margin:0;font-size:12px;color:var(--muted)">Sem responsável ou prazo, a tarefa fica em triagem.</p>
@@ -450,7 +451,7 @@ label.chk{display:flex;flex-direction:row;gap:8px;align-items:center;margin:0;fo
     <label>Tipo<select id="fTipo"><option value="valor">Valor por mês (R$)</option><option value="percentual_receita">% da receita bruta</option></select></label>
     <label>Valor<input type="number" step="0.01" min="0" id="fValor" required></label>
   </div>
-  <label>Categoria<select id="fCat"><option value="ferramentas">Ferramentas</option><option value="impostos">Impostos</option><option value="servicos">Serviços (contador etc.)</option><option value="pessoal">Pessoal</option><option value="geral">Geral</option></select></label>
+  <label>Categoria<select id="fCat"><option value="plataformas">Plataformas</option><option value="ferramentas">Ferramentas</option><option value="impostos">Impostos</option><option value="servicos">Serviços (contador etc.)</option><option value="pessoal">Pessoal</option><option value="geral">Geral</option></select></label>
   <div class="rodape"><button class="btn fant" value="cancel" formnovalidate>Cancelar</button><button class="btn pri">Salvar</button></div>
 </form></dialog>
 
@@ -471,7 +472,7 @@ const campoBusca = (n) => `<div class="t-busca"><input class="busca" id="buscaT"
 let P = null;
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const AREA = { design: 'Design', social_media: 'Social', trafego: 'Tráfego', automacao: 'Automação', video: 'Vídeo', gestao: 'Gestão', comercial: 'Comercial' };
+const AREA = { design: 'Design', social_media: 'Social', trafego: 'Tráfego', automacao: 'Automação', video: 'Vídeo', gestao: 'Gestão', publicacao: 'Publicação', comercial: 'Comercial' };
 const ST = { triagem: 'Triagem', a_fazer: 'A fazer', em_andamento: 'Em andamento', aguardando_cliente: 'Aguardando cliente', em_conferencia: 'Em conferência', concluida: 'Concluída', cancelada: 'Cancelada' };
 
 function lsGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
@@ -572,7 +573,7 @@ function renderPainel() {
   const k = (t, v, s, cls = '') => `<div class="kpi painel ${cls}"><span>${t}</span><b>${v ?? '—'}</b>${s ? `<small>${s}</small>` : ''}</div>`;
   const C = P.clientes, T = P.tarefas;
   const dm = (iso) => iso ? new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) : '';
-  const AREAN = { design: 'design', social_media: 'social', trafego: 'tráfego', video: 'vídeo', automacao: 'automação', gestao: 'gestão' };
+  const AREAN = { design: 'design', social_media: 'social', trafego: 'tráfego', video: 'vídeo', automacao: 'automação', gestao: 'gestão', publicacao: 'publicação' };
   const pessoas = P.pessoas.map((p) => `<tr><td>${avatar(D.equipe.find((e) => (p.id && e.id === p.id) || e.nome === p.nome) || p, 'mini')}<b>${esc(p.nome)}</b><div style="color:var(--muted);font-size:12px">${esc(Object.entries(p.areas || {}).map(([a, n]) => n + ' ' + (AREAN[a] || a)).join(' · ') || p.funcao || '')}</div></td>
     <td class="num">${p.carteira}</td><td class="num"><b>${p.concluidas_mes}</b></td><td class="num">${p.no_prazo_pct == null ? '—' : p.no_prazo_pct + '%'}</td>
     <td class="num">${p.abertas}</td><td class="num">${p.atrasadas ? `<span class="tag verm">${p.atrasadas}</span>` : '0'}</td></tr>`).join('');
@@ -1454,40 +1455,68 @@ function renderDre() {
         <div class="tab"><table><thead><tr><th>Cliente</th><th class="num">Receita</th><th class="num">Design</th><th class="num">Tráfego</th><th class="num">Social</th><th class="num">Lucro</th><th class="num">Margem</th></tr></thead><tbody>${lin}</tbody></table></div></section>`;
     }
   } else {
-    const ts = soc.t, tg = gst.t;
-    const fd = DRE.fechamentos.filter((r) => M.has(r.mes) && r.socio === 'dimas');
-    const traSoc = fd.reduce((a, r) => a + n2(r.custo_trafego) + n2(r.custo_social), 0);
-    const temSoc = soc.S.length > 0, temGst = gst.G.length > 0;
-    const metade = ts.luc / 2;
-    const operacional = metade - traSoc + tg.luc;
-    const desp = dreDespesas(M, ts.rec + tg.rec);
-    const final = operacional - desp.total;
-    const faltas = [!temSoc && 'a planilha do Dimas não tem esse período', !temGst && 'o escritório não tem fechamento desse período', temSoc && !fd.length && 'falta o fechamento do escritório para saber tráfego e social dos clientes da sociedade'].filter(Boolean);
-    const recTotal = ts.rec + tg.rec;
-    corpo = `${faltas.length ? `<div class="aviso"><b>Números parciais.</b> ${faltas.join('; ')}.</div>` : ''}
+    // a partir de dez/26 a equipe de gestão/publicação é custo fixo (Ester R$ 4.000, Gustavo R$ 1.000, Sara R$ 850)
+    const NOVA = '2026-12-01';
+    const fixosEquipe = DRE.time.filter((p) => p.fixo > 0 && p.areas.some((x) => ['social_media', 'gestao', 'publicacao'].includes(x)));
+    const plats = DRE.fixos.filter((f) => f.categoria === 'plataformas');
+    const platMes = plats.reduce((a, f) => a + n2(f.valor), 0);
+    const r = { rec: 0, aberto: 0, nf: 0, desSoc: 0, lucSoc: 0, recGst: 0, desGst: 0, tra: 0, ges: 0, plat: 0, outras: 0 };
+    const avisos = [], outrasDet = new Set(); let usouNova = false, semPlanilha = [];
+    for (const m of [...M].sort()) {
+      const S = DRE.sociedade.filter((x) => x.mes === m), F = DRE.fechamentos.filter((x) => x.mes === m);
+      if (!S.length && !F.length) continue;
+      if (S.length) { const t = dreSoc(new Set([m])).t; r.rec += t.rec; r.aberto += t.aberto; r.nf += t.nf; r.desSoc += t.des; r.lucSoc += t.luc; }
+      else { const fd = F.filter((x) => x.socio === 'dimas'); const rec = fd.reduce((a, x) => a + n2(x.receita), 0), des = fd.reduce((a, x) => a + n2(x.custo_design), 0); r.rec += rec; r.desSoc += des; r.lucSoc += rec - des; if (fd.length) semPlanilha.push(nomeMes(m)); }
+      const fg = F.filter((x) => x.socio !== 'dimas');
+      r.recGst += fg.reduce((a, x) => a + n2(x.receita), 0); r.desGst += fg.reduce((a, x) => a + n2(x.custo_design), 0);
+      r.tra += F.reduce((a, x) => a + n2(x.custo_trafego), 0);
+      if (m >= NOVA) { r.ges += fixosEquipe.reduce((a, p) => a + p.fixo, 0); usouNova = true; } else r.ges += F.reduce((a, x) => a + n2(x.custo_social), 0);
+      r.plat += platMes;
+      const d = DRE.despesas.filter((x) => x.mes === m);
+      if (d.length) d.forEach((x) => { r.outras += n2(x.valor); outrasDet.add(x.descricao); });
+      else DRE.fixos.filter((f) => f.categoria !== 'plataformas').forEach((f) => { r.outras += f.tipo === 'percentual_receita' ? 0 : n2(f.valor); outrasDet.add(f.descricao); });
+    }
+    if (semPlanilha.length) avisos.push(`${semPlanilha.join(', ')} ainda não está na planilha do Dimas; a parte da sociedade vem da projeção do escritório`);
+    if (!plats.length) avisos.push('nenhuma plataforma cadastrada ainda (cadastre abaixo)');
+    const recTotal = r.rec + r.recGst;
+    const dimas = r.lucSoc / 2;
+    const margem = recTotal - r.aberto - r.nf - r.desSoc - r.desGst - dimas;
+    const oper = margem - r.tra - r.ges;
+    const final = oper - r.plat - r.outras;
+    const time = DRE.time.slice().sort((a, b) => b.total - a.total).map((p) => `<tr><td><b>${esc(p.nome)}</b><div style="color:var(--muted);font-size:12px">${esc(p.funcao || '')}${p.regra ? ' · ' + esc(p.regra) : ''}</div></td><td class="num">${p.clientes || '—'}</td><td class="num"><b>${R$(p.total)}</b></td><td class="num">${p.clientes ? R$(p.total / p.clientes) : '—'}</td></tr>`).join('');
+    const totTime = DRE.time.reduce((a, p) => a + p.total, 0);
+    const platLin = plats.map((f) => `<tr><td>${esc(f.descricao)}</td><td class="num">${R$(f.valor)}</td><td style="width:1%"><button class="btn peq fant" data-plx="${f.id}">Remover</button></td></tr>`).join('');
+    corpo = `${avisos.length ? `<div class="aviso"><b>Atenção.</b> ${avisos.join('; ')}.</div>` : ''}
       <div class="kpis">
-        ${kpi('Receita total da operação', R$(recTotal), 'sociedade ' + R$(ts.rec) + ' · só GST ' + R$(tg.rec))}
-        ${kpi('Sua parte da sociedade', R$(metade - traSoc), '50% menos tráfego e social')}
-        ${kpi('Lucro só GST', R$(tg.luc))}
-        ${kpi('Despesas da empresa', R$(desp.total), desp.det.join(', ') || 'nenhuma lançada')}
+        ${kpi('Receita total', R$(recTotal), 'sociedade ' + R$(r.rec) + ' · só GST ' + R$(r.recGst))}
+        ${kpi('Parte do Dimas', R$(dimas), '50% do lucro da sociedade')}
+        ${kpi('Equipe (tráfego, gestão, publicação)', R$(r.tra + r.ges), usouNova ? 'estrutura atual' : 'como foi lançado no mês')}
+        ${kpi('Plataformas e despesas', R$(r.plat + r.outras), 'plataformas ' + R$(r.plat))}
         ${kpi('Resultado do Oscar', R$(final), 'margem ' + pctR(final, recTotal), 'lucro')}
       </div>
-      <section class="sec"><h2>DRE consolidada · ${rotPer}</h2><p class="nota">Junta as duas frentes: a sua metade da sociedade (planilha do Dimas) e os clientes só da GST (escritório).</p>
+      <section class="sec"><h2>DRE consolidada · ${rotPer}</h2><p class="nota">Sociedade pela planilha do Dimas (é ela que vale) + clientes só da GST pelo escritório. Percentuais sobre a receita total.</p>
         <div class="tab"><table class="dre"><tbody>
-        ${dreLinha('Receita da sociedade', ts.rec, recTotal, 'tot', 'planilha do Dimas')}
-        ${dreLinha('(−) Não recebido, NF e design', -(ts.rec - ts.luc), recTotal)}
-        ${dreLinha('= Lucro da sociedade', ts.luc, recTotal, 'sub')}
-        ${dreLinha('(−) Parte do Dimas (50%)', -metade, recTotal)}
-        ${dreLinha('(−) Tráfego e social dos clientes da sociedade', -traSoc, recTotal, '', 'pagos pela GST · escritório')}
-        ${dreLinha('= Resultado da sociedade para a GST', metade - traSoc, recTotal, 'sub')}
-        ${dreLinha('Receita só GST', tg.rec, recTotal, 'tot', 'escritório')}
-        ${dreLinha('(−) Equipe (design, tráfego, social)', -(tg.rec - tg.luc), recTotal)}
-        ${dreLinha('= Lucro só GST', tg.luc, recTotal, 'sub')}
-        ${dreLinha('= Resultado operacional', operacional, recTotal, 'tot')}
-        ${dreLinha('(−) Despesas da empresa', -desp.total, recTotal, '', desp.det.join(', '))}
+        ${dreLinha('Receita bruta', recTotal, recTotal, 'tot', 'sociedade ' + R$(r.rec) + ' + só GST ' + R$(r.recGst))}
+        ${r.aberto ? dreLinha('(−) Não recebido / ajustes', -r.aberto, recTotal, '', 'planilha do Dimas') : ''}
+        ${dreLinha('(−) Nota fiscal', -r.nf, recTotal, '', 'planilha do Dimas')}
+        ${dreLinha('(−) Design', -(r.desSoc + r.desGst), recTotal, '', 'sociedade ' + R$(r.desSoc) + ' · só GST ' + R$(r.desGst))}
+        ${dreLinha('(−) Parte do Dimas (50% da sociedade)', -dimas, recTotal)}
+        ${dreLinha('= Margem da GST', margem, recTotal, 'sub')}
+        ${dreLinha('(−) Tráfego', -r.tra, recTotal, '', 'Felipe e Daniel, por cliente')}
+        ${dreLinha('(−) Gestão de contas, social e publicação', -r.ges, recTotal, '', usouNova ? fixosEquipe.map((p) => p.nome + ' ' + R$(p.fixo)).join(' · ') : 'custo de social lançado por cliente')}
+        ${dreLinha('= Resultado operacional', oper, recTotal, 'tot')}
+        ${dreLinha('(−) Plataformas', -r.plat, recTotal, '', plats.map((f) => f.descricao).join(', ') || 'nenhuma cadastrada')}
+        ${dreLinha('(−) Outras despesas', -r.outras, recTotal, '', [...outrasDet].join(', '))}
         ${dreLinha('= Resultado do Oscar', final, recTotal, 'tot fim')}
-        </tbody></table></div>
-        <p class="nota" style="margin-top:8px">Percentuais sobre a receita total da operação (${R$(recTotal)}).</p></section>`;
+        </tbody></table></div></section>
+      <div class="duas">
+        <section class="sec"><h2>Custo da equipe hoje</h2><p class="nota">Quanto cada pessoa custa por mês na regra atual e quanto isso dá por cliente.</p>
+          <div class="tab"><table><thead><tr><th>Pessoa</th><th class="num">Clientes</th><th class="num">Por mês</th><th class="num">Por cliente</th></tr></thead><tbody>${time}
+          <tr class="dre-sel"><td><b>Total</b></td><td></td><td class="num"><b>${R$(totTime)}</b></td><td></td></tr></tbody></table></div></section>
+        <section class="sec"><h2>Plataformas <span class="n">${plats.length}</span></h2><p class="nota">Assinaturas e ferramentas que a GST paga todo mês.</p>
+          ${plats.length ? `<div class="tab"><table><tbody>${platLin}<tr class="dre-sel"><td><b>Total por mês</b></td><td class="num"><b>${R$(platMes)}</b></td><td></td></tr></tbody></table></div>` : '<p class="vazio">Nenhuma cadastrada ainda.</p>'}
+          <div class="plat-add"><input id="plNome" placeholder="Plataforma (ex.: BotConversa)" maxlength="120"><input id="plValor" type="number" min="0" step="0.01" placeholder="R$ por mês"><button class="btn" id="bPlat">Adicionar</button></div></section>
+      </div>`;
   }
   const imp = DRE.sociedade[0] && DRE.sociedade[0].importado_em ? new Date(DRE.sociedade[0].importado_em).toLocaleDateString('pt-BR') : '';
   return topo + corpo + `<p class="nota" style="margin:6px 2px 20px">Planilha do Dimas importada em ${imp}. Quando ele atualizar a planilha, é preciso importar de novo.</p>`;
@@ -1748,6 +1777,8 @@ document.addEventListener('click', (e) => {
   else if (b.dataset.afil !== undefined) { anFiltro = b.dataset.afil; render(); }
   else if (b.dataset.dtipo !== undefined) { diaTipo = b.dataset.dtipo; render(); }
   else if (b.dataset.drev) { dreVisao = b.dataset.drev; render(); }
+  else if (b.dataset.plx) { if (confirmarRemocao(b)) api('custo_fixo', { id: b.dataset.plx, remover: true }).then(() => { toast('Removido'); carregarDre(); }).catch((er) => toast(er.message)); }
+  else if (b.id === 'bPlat') { const nome = $('#plNome').value.trim(), v = $('#plValor').value; if (!nome || v === '') { toast('Informe a plataforma e o valor'); return; } b.disabled = true; api('custo_fixo', { descricao: nome, valor: v, tipo: 'valor', categoria: 'plataformas' }).then(() => { toast('Plataforma adicionada'); carregarDre(); }).catch((er) => { toast(er.message); b.disabled = false; }); }
   else if (b.dataset.vdia) { diaCli = b.dataset.vdia; diaTipo = ''; diaBusca = ''; aba = 'diario'; render(); }
   else if (b.dataset.hist) { const d = document.querySelector(`[data-det="${b.dataset.hist}"]`); if (d) d.classList.toggle('hidden'); }
   else if (b.dataset.kb) { const kb = $('#kanban'); if (kb) kb.scrollBy({ left: Number(b.dataset.kb) * 344, behavior: 'smooth' }); }
