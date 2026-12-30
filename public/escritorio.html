@@ -125,6 +125,12 @@ dialog.largo{width:min(980px,96vw);max-height:92vh}
 .md p,.md li{font-size:13.5px;line-height:1.55}.md ul{padding-left:20px;margin:6px 0}
 .md table{width:100%;border-collapse:collapse;margin:8px 0;font-size:13px}.md th{background:var(--bg);text-align:left}.md td,.md th{border:1px solid var(--line);padding:7px 9px}
 .cli-link{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--navy);cursor:pointer;text-align:left}.cli-link:hover{text-decoration:underline;color:var(--green-d)}
+#cmFrame{position:absolute;left:-3000px;top:0;width:1100px;height:800px;border:0;visibility:hidden}
+.cm-s{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
+.cm-l{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}.cm-l.tem{border-left:4px solid var(--green)}
+.cm-l p{margin:6px 0 0;font-size:13.5px;white-space:pre-line;overflow-wrap:anywhere}.cm-l small{color:var(--muted);font-size:12px}
+.cm-t{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.cm-t span{color:var(--muted);font-size:13px}.cm-a{display:flex;gap:6px;flex-wrap:wrap}
+.cm-h{margin-top:16px}.cm-h summary{cursor:pointer;font-weight:600;padding:6px 0}
 dialog::backdrop{background:rgba(13,27,42,.55);backdrop-filter:blur(2px)}
 dialog form{padding:20px;display:flex;flex-direction:column;gap:10px;border-top:5px solid var(--green)}
 dialog h3{margin:0 0 4px;font-size:18px;font-weight:700}
@@ -431,6 +437,20 @@ label.chk{display:flex;flex-direction:row;gap:8px;align-items:center;margin:0;fo
   </div>
   <label>Travada por (deixe vazio se não estiver travada)<input id="eBloq" maxlength="500"></label>
   <div class="rodape"><button class="btn fant" value="cancel" formnovalidate>Fechar</button><button class="btn pri">Salvar</button></div>
+</form></dialog>
+
+<dialog id="dComent" class="largo"><div class="pasta">
+  <div class="pasta-topo"><div><h3 id="cmNome"></h3><p class="sub">Escreva em cada número o que ele quer dizer e o que vamos fazer. O cliente vê no ícone do cartão.</p></div><button class="btn fant" onclick="document.getElementById('dComent').close()">Fechar</button></div>
+  <div id="cmCorpo"></div><iframe id="cmFrame" title="Leitura dos indicadores" aria-hidden="true" tabindex="-1"></iframe>
+</div></dialog>
+
+<dialog id="dComForm"><form onsubmit="salvarComentario(event)">
+  <h3 id="cfTit"></h3>
+  <div class="prev" id="cfInfo"></div>
+  <label>Comentário estratégico<textarea id="cfCom" rows="4" maxlength="1500" placeholder="O que este número mostra e por quê"></textarea></label>
+  <label>Plano de ação<textarea id="cfPlano" rows="4" maxlength="1500" placeholder="O que a GST e a loja vão fazer, um passo por linha"></textarea></label>
+  <p class="nota" style="margin:0;font-size:12px;color:var(--muted)">O cliente lê este texto assim que você salvar.</p>
+  <div class="rodape"><button type="button" class="btn fant" onclick="document.getElementById('dComForm').close()">Cancelar</button><button class="btn pri" id="cfOk">Salvar</button></div>
 </form></dialog>
 
 <dialog id="dPessoa"><form method="dialog" id="fPessoa">
@@ -772,6 +792,7 @@ function renderPortais() {
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn pri peq" onclick="verPortal('${esc(x.codigo)}','${esc(x.nome).replace(/'/g, '')}')">Ver portal</button>
+        <button class="btn fant peq" onclick="abrirComentarios('${x.cliente_id}','${esc(x.codigo)}','${esc(x.nome).replace(/'/g, '')}')">Comentários</button>
         <button class="btn fant peq" onclick="copiarPortal('${esc(x.codigo)}')">Copiar link para o cliente</button>
         <a class="btn fant peq" href="${esc(linkPortal(x.codigo))}&i=1" target="_blank" rel="noopener">Nova aba ↗</a>
         ${ADMIN() ? `<button class="btn fant peq" title="Excluir portal" aria-label="Excluir portal de ${esc(x.nome)}" style="margin-left:auto;color:var(--verm)" onclick="excluirPortal('${x.cliente_id}','${esc(x.nome).replace(/'/g, '')}')"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>` : ''}
@@ -784,6 +805,75 @@ function renderPortais() {
     <div style="margin-top:14px">${sem}</div>`;
 }
 let ptBusca = '';
+// ---------- comentários por indicador: o que a GST escreve em cada número do portal ----------
+// Os indicadores e períodos vêm do próprio portal do cliente (window.GSTC de portal.html), então indicador novo aparece aqui sozinho.
+let CM = null, cmEdit = null;
+const cmMes = (p) => /^\d{4}-/.test(p) ? MESES[+p.slice(5) - 1] + '/' + p.slice(0, 4) : 'Últimos ' + p.slice(8) + ' dias';
+const cmBR = (d) => d.split('-').reverse().slice(0, 2).join('/');
+async function abrirComentarios(id, cod, nome) {
+  CM = { id, nome, G: null, lista: [], painel: 'geral', per: 'mes_atual' }; const eu = CM;
+  $('#cmNome').textContent = 'Comentários · ' + nome;
+  $('#cmCorpo').innerHTML = '<p class="vazio">Carregando os indicadores do portal…</p>';
+  if (!$('#dComent').open) $('#dComent').showModal();
+  try {
+    const f = $('#cmFrame'); vez = 't=' + Date.now(); f.src = '/portal?c=' + encodeURIComponent(cod) + '&i=1&p=ads&' + vez;
+    const [r, G] = await Promise.all([api('portal_comentarios&id=' + encodeURIComponent(id)), new Promise((ok, nao) => {
+      const t0 = Date.now(), h = setInterval(() => {
+        let w = null; try { w = f.contentWindow; if (!w.location.search.includes(vez)) w = null; } catch {}
+        if (w && w.GSTC && w.GSTC.paineis.geral && !w.document.getElementById('app').hidden) { clearInterval(h); ok(w.GSTC); }
+        else if (Date.now() - t0 > 20000 || (w && w.document.getElementById('erro') && !w.document.getElementById('erro').hidden) || (w && w.document.getElementById('app') && !w.document.getElementById('app').hidden && w.document.getElementById('v-geral').hidden && !w.GSTC?.paineis.ads)) { clearInterval(h); nao(new Error('Este portal não tem indicadores com período para comentar.')); }
+      }, 150);
+    })]);
+    if (CM !== eu) return;
+    CM.lista = r.comentarios; CM.G = G; desenharComentarios();
+  } catch (e) { if (CM === eu) $('#cmCorpo').innerHTML = '<p class="vazio">' + esc(e.message) + '</p>'; }
+}
+const cmPer = () => CM.G.paineis[CM.painel].periodos().find((p) => p.id === CM.per);
+function desenharComentarios() {
+  const P = CM.G.paineis, pers = P[CM.painel].periodos();
+  if (!pers.some((p) => p.id === CM.per)) CM.per = pers[0].id;
+  P[CM.painel].escolher(CM.per);
+  const per = cmPer(), ref = CM.G.ref(per), movel = ref.startsWith('ultimos_');
+  const inds = CM.G.indicadores(P[CM.painel].raiz); CM.inds = inds;
+  const limite = new Date(Date.now() - 3 * 3600e3 - 8 * 864e5).toISOString().slice(0, 10); // mesma regra do portal para períodos móveis
+  const doPer = (k) => CM.lista.filter((c) => c.indicador === k && c.periodo === ref && (!movel || c.ref_fim >= limite)).sort((a, b) => a.ref_fim < b.ref_fim ? 1 : -1)[0];
+  const usados = new Set();
+  const txt = (c) => `${c.comentario ? `<p><b>Comentário:</b> ${esc(c.comentario)}</p>` : ''}${c.plano_acao ? `<p><b>Plano de ação:</b> ${esc(c.plano_acao)}</p>` : ''}<small>${c.atualizado_por ? esc(c.atualizado_por) + ' · ' : ''}${new Date(c.atualizado_em).toLocaleDateString('pt-BR')}${c.periodo.startsWith('ultimos_') ? ' · análise de ' + cmBR(c.ref_inicio) + ' a ' + cmBR(c.ref_fim) : ''}</small>`;
+  const acoes = (c) => `<button class="btn fant peq" onclick="editarComentario('${c.id}')">Editar</button><button class="btn fant peq" style="color:var(--verm)" onclick="apagarComentario(this,'${c.id}')">Excluir</button>`;
+  const linhas = inds.map((i, k) => {
+    const c = doPer(i.chave); if (c) usados.add(c.id);
+    const nova = !c || (movel && c.ref_fim !== per.fim);
+    return `<div class="cm-l ${c ? 'tem' : ''}"><div class="cm-t"><div><b>${esc(i.rotulo)}</b> <span>${esc(i.valor)}</span></div><div class="cm-a">${c ? acoes(c) : ''}${nova ? `<button class="btn ${c ? 'fant' : 'pri'} peq" onclick="editarComentario(null,${k})">${c ? 'Nova análise' : 'Comentar'}</button>` : ''}</div></div>${c ? txt(c) : ''}</div>`;
+  }).join('');
+  const ant = CM.lista.filter((c) => !usados.has(c.id));
+  const opP = Object.keys(P).map((k) => `<option value="${k}" ${k === CM.painel ? 'selected' : ''}>${esc(P[k].nome)}</option>`).join('');
+  $('#cmCorpo').innerHTML = `<div class="linha" style="margin:12px 0">${Object.keys(P).length > 1 ? `<label class="cm-s">Painel<select onchange="CM.painel=this.value;desenharComentarios()">${opP}</select></label>` : ''}
+      <label class="cm-s">Período<select id="cmPer" onchange="CM.per=this.value;desenharComentarios()">${pers.map((p) => `<option value="${p.id}" ${p.id === CM.per ? 'selected' : ''}>${esc(p.nome)}</option>`).join('')}</select></label></div>
+    ${movel ? '<p class="nota">Período móvel: o comentário aparece para o cliente por até 7 dias depois da data analisada. Para ficar fixo, escreva no mês.</p>' : ''}
+    ${linhas || '<p class="vazio">Nenhum indicador neste período.</p>'}
+    <details class="cm-h"><summary>Outros períodos e análises anteriores (${ant.length})</summary>${ant.map((c) => `<div class="cm-l"><div class="cm-t"><div><b>${esc(c.rotulo)}</b> <span>${cmMes(c.periodo)}${c.valor ? ' · ' + esc(c.valor) : ''}</span></div><div class="cm-a">${acoes(c)}</div></div>${txt(c)}</div>`).join('') || '<p class="vazio">Nada guardado ainda.</p>'}</details>`;
+}
+function editarComentario(id, k) {
+  const c = id ? CM.lista.find((x) => x.id === id) : null, i = c ? null : CM.inds[k], per = cmPer();
+  cmEdit = c ? { id: c.id } : { indicador: i.chave, rotulo: i.rotulo, valor: i.valor, periodo: CM.G.ref(per), inicio: per.inicio, fim: per.fim };
+  $('#cfTit').textContent = c ? c.rotulo : i.rotulo;
+  $('#cfInfo').textContent = CM.nome + ' · ' + cmMes(c ? c.periodo : cmEdit.periodo) + ((c ? c.valor : i.valor) ? ' · ' + (c ? c.valor : i.valor) : '');
+  $('#cfCom').value = c ? c.comentario || '' : ''; $('#cfPlano').value = c ? c.plano_acao || '' : '';
+  $('#dComForm').showModal();
+}
+async function salvarComentario(ev) {
+  ev.preventDefault(); const b = $('#cfOk'); b.disabled = true;
+  try {
+    const r = await api('portal_comentario', { ...cmEdit, cliente_id: CM.id, comentario: $('#cfCom').value, plano_acao: $('#cfPlano').value });
+    CM.lista = [r.comentario, ...CM.lista.filter((c) => c.id !== r.comentario.id)];
+    $('#dComForm').close(); toast('Publicado no portal'); desenharComentarios();
+  } catch (e) { toast(e.message); }
+  b.disabled = false;
+}
+async function apagarComentario(b, id) {
+  if (!b.dataset.certeza) { b.dataset.certeza = '1'; b.textContent = 'Confirmar?'; setTimeout(() => { delete b.dataset.certeza; b.textContent = 'Excluir'; }, 3000); return; }
+  try { await api('portal_comentario_excluir', { cliente_id: CM.id, id }); CM.lista = CM.lista.filter((c) => c.id !== id); toast('Excluído do portal'); desenharComentarios(); } catch (e) { toast(e.message); }
+}
 function notaPortal(c) {
   if (!c) return '';
   const nota = c.nota || 0, cor = nota >= 70 ? 'var(--verde)' : nota >= 45 ? 'var(--amar)' : 'var(--verm)';

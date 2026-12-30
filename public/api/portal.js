@@ -54,7 +54,10 @@ module.exports = async (req, res) => {
     if (mods && Array.isArray(mods.modulos) && mods.modulos.includes('artistas')) {
       return res.json({ ok: true, v: 'portal-2', cliente: dados.cliente, hoje: dados.hoje, modulos: mods.modulos, artistas: mods.artistas || [] });
     }
-    return res.json({ ok: true, v: 'portal-2', ...dados, ...(mods || {}) });
+    // Comentários da GST por indicador; se falhar, o portal abre sem eles
+    let comentarios = [];
+    try { comentarios = (await rpc('gst_portal_comentarios', { p_codigo: codigo })) || []; } catch (e) { comentarios = []; }
+    return res.json({ ok: true, v: 'portal-2', ...dados, ...(mods || {}), comentarios });
   } catch (e) {
     return res.status(500).json({ ok: false, erro: 'Não consegui carregar agora. Tente de novo em instantes.' });
   }

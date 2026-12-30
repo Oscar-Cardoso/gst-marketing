@@ -178,6 +178,50 @@ async function ocultarMarco(b) {
   return {};
 }
 
+// Comentário estratégico + plano de ação de cada indicador do portal (portal_comentarios)
+const COLS_COMENT = 'id,indicador,rotulo,periodo,ref_inicio,ref_fim,valor,comentario,plano_acao,atualizado_em,atualizado_por';
+const erro400 = (m) => Object.assign(new Error(m), { status: 400 });
+async function carregarComentarios(id) {
+  const cliente = idOuNulo(id);
+  if (!cliente) throw erro400('Cliente inválido');
+  return { comentarios: await sb(`portal_comentarios?select=${COLS_COMENT}&excluido_em=is.null&cliente_id=eq.${cliente}&order=ref_fim.desc,rotulo&limit=1000`) };
+}
+async function salvarComentario(b, quem) {
+  const cliente = idOuNulo(b.cliente_id);
+  if (!cliente) throw erro400('Cliente inválido');
+  const corpo = { comentario: texto(b.comentario, 1500) || null, plano_acao: texto(b.plano_acao, 1500) || null, atualizado_em: new Date().toISOString(), atualizado_por: quem };
+  if (!corpo.comentario && !corpo.plano_acao) throw erro400('Escreva o comentário ou o plano de ação');
+  if (b.id) {
+    const id = idOuNulo(b.id);
+    const r = id ? await sb(`portal_comentarios?id=eq.${id}&cliente_id=eq.${cliente}&excluido_em=is.null&select=${COLS_COMENT}`, { method: 'PATCH', body: corpo, prefer: 'return=representation' }) : [];
+    if (!r[0]) throw Object.assign(new Error('Comentário não encontrado'), { status: 404 });
+    return { comentario: r[0] };
+  }
+  const indicador = texto(b.indicador, 60), rotulo = texto(b.rotulo, 120), periodo = texto(b.periodo, 12);
+  if (!/^[a-z0-9_]{2,60}$/.test(indicador) || !rotulo) throw erro400('Indicador inválido');
+  let ini, fim;
+  if (/^\d{4}-(0[1-9]|1[0-2])$/.test(periodo)) { // mês: a referência é sempre o mês inteiro
+    ini = periodo + '-01';
+    fim = new Date(Date.UTC(+periodo.slice(0, 4), +periodo.slice(5), 0)).toISOString().slice(0, 10);
+  } else if (/^ultimos_\d{1,3}$/.test(periodo)) { // período móvel: guarda a janela que estava na tela
+    const dia = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v || '') && !isNaN(Date.parse(v)) ? v : null;
+    ini = dia(b.inicio); fim = dia(b.fim);
+    if (!ini || !fim || ini > fim) throw erro400('Período inválido');
+  } else throw erro400('Período inválido');
+  const ja = await sb(`portal_comentarios?select=id&excluido_em=is.null&cliente_id=eq.${cliente}&indicador=eq.${indicador}&periodo=eq.${periodo}&ref_fim=eq.${fim}`);
+  if (ja[0]) throw Object.assign(new Error('Este indicador já tem comentário neste período. Atualize a tela e edite o que existe.'), { status: 409 });
+  const r = await sb('portal_comentarios?select=' + COLS_COMENT, { method: 'POST', prefer: 'return=representation', body: { ...corpo, cliente_id: cliente, indicador, rotulo, periodo, ref_inicio: ini, ref_fim: fim, valor: texto(b.valor, 60) || null, criado_por: quem } });
+  return { comentario: r[0] };
+}
+async function excluirComentario(b, quem) {
+  const cliente = idOuNulo(b.cliente_id), id = idOuNulo(b.id);
+  if (!cliente || !id) throw erro400('Comentário inválido');
+  // some do portal na hora; o texto fica guardado no banco
+  const r = await sb(`portal_comentarios?id=eq.${id}&cliente_id=eq.${cliente}&excluido_em=is.null&select=id`, { method: 'PATCH', prefer: 'return=representation', body: { excluido_em: new Date().toISOString(), atualizado_por: quem } });
+  if (!r[0]) throw Object.assign(new Error('Comentário não encontrado'), { status: 404 });
+  return {};
+}
+
 async function carregarDiario(papel) {
   const desde = new Date(Date.now() - 180 * 864e5).toISOString().slice(0, 10);
   const diario = await sb('diario?select=id,dia,cliente_id,tipo,resumo,quem,fonte,referencia,created_at&dia=gte.' + desde + '&order=dia.desc,created_at.desc&limit=1500');
@@ -644,6 +688,7 @@ module.exports = async (req, res) => {
     if (acao === 'dre' && req.method === 'GET') return res.json({ ok: true, ...(await carregarDre()) });
     if (acao === 'crm' && req.method === 'GET') return res.json({ ok: true, ...(await carregarCrm()) });
     if (acao === 'portais' && req.method === 'GET') return res.json({ ok: true, ...(await carregarPortais()) });
+    if (acao === 'portal_comentarios' && req.method === 'GET') return res.json({ ok: true, ...(await carregarComentarios(req.query.id)) });
     if (acao === 'agentes' && req.method === 'GET') {
       const desde = new Date(Date.now() - 7 * 864e5).toISOString();
       const [st, mural] = await Promise.all([
@@ -671,6 +716,8 @@ module.exports = async (req, res) => {
     if (acao === 'portal_excluir') return res.json({ ok: true, ...(await excluirPortal(b)) });
     if (acao === 'portal_marco') return res.json({ ok: true, ...(await registrarMarco(b)) });
     if (acao === 'portal_marco_ocultar') return res.json({ ok: true, ...(await ocultarMarco(b)) });
+    if (acao === 'portal_comentario') return res.json({ ok: true, ...(await salvarComentario(b, eu ? eu.nome : papel)) });
+    if (acao === 'portal_comentario_excluir') return res.json({ ok: true, ...(await excluirComentario(b, eu ? eu.nome : papel)) });
     if (acao === 'tarefa') return res.json({ ok: true, ...(await atualizarTarefa(b)) });
     if (acao === 'nova') return res.json({ ok: true, ...(await criarTarefa(b)) });
     if (acao === 'mensalidade') return res.json({ ok: true, ...(await salvarMensalidade(b)) });
