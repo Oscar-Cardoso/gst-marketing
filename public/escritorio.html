@@ -130,6 +130,7 @@ dialog.largo{width:min(980px,96vw);max-height:92vh}
 .cm-l{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}.cm-l.tem{border-left:4px solid var(--green)}
 .cm-l p{margin:6px 0 0;font-size:13.5px;white-space:pre-line;overflow-wrap:anywhere}.cm-l small{color:var(--muted);font-size:12px}
 .cm-t{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.cm-t span{color:var(--muted);font-size:13px}.cm-a{display:flex;gap:6px;flex-wrap:wrap}
+.cm-ia{background:var(--green-t);border-radius:12px;padding:12px}.cm-ia .nota{margin:8px 0 0}.cm-cfg{display:flex;flex-direction:row!important;flex-wrap:wrap;gap:12px;align-items:flex-end;padding:10px 0 0!important;border:0!important}.cm-ck{display:flex;flex-direction:row;align-items:center;gap:6px;font-size:13px;padding-bottom:9px}.cm-ck input{width:auto}
 .cm-h{margin-top:16px}.cm-h summary{cursor:pointer;font-weight:600;padding:6px 0}
 dialog::backdrop{background:rgba(13,27,42,.55);backdrop-filter:blur(2px)}
 dialog form{padding:20px;display:flex;flex-direction:column;gap:10px;border-top:5px solid var(--green)}
@@ -816,7 +817,7 @@ async function abrirComentarios(id, cod, nome) {
   $('#cmCorpo').innerHTML = '<p class="vazio">Carregando os indicadores do portal…</p>';
   if (!$('#dComent').open) $('#dComent').showModal();
   try {
-    const f = $('#cmFrame'); vez = 't=' + Date.now(); f.src = '/portal?c=' + encodeURIComponent(cod) + '&i=1&p=ads&' + vez;
+    const f = $('#cmFrame'), vez = 't=' + Date.now(); f.src = '/portal?c=' + encodeURIComponent(cod) + '&i=1&p=ads&' + vez;
     const [r, G] = await Promise.all([api('portal_comentarios&id=' + encodeURIComponent(id)), new Promise((ok, nao) => {
       const t0 = Date.now(), h = setInterval(() => {
         let w = null; try { w = f.contentWindow; if (!w.location.search.includes(vez)) w = null; } catch {}
@@ -825,7 +826,7 @@ async function abrirComentarios(id, cod, nome) {
       }, 150);
     })]);
     if (CM !== eu) return;
-    CM.lista = r.comentarios; CM.G = G; desenharComentarios();
+    CM.lista = r.comentarios; CM.ia = r.ia; CM.verba = r.verba_mensal; CM.G = G; desenharComentarios();
   } catch (e) { if (CM === eu) $('#cmCorpo').innerHTML = '<p class="vazio">' + esc(e.message) + '</p>'; }
 }
 const cmPer = () => CM.G.paineis[CM.painel].periodos().find((p) => p.id === CM.per);
@@ -838,7 +839,7 @@ function desenharComentarios() {
   const limite = new Date(Date.now() - 3 * 3600e3 - 8 * 864e5).toISOString().slice(0, 10); // mesma regra do portal para períodos móveis
   const doPer = (k) => CM.lista.filter((c) => c.indicador === k && c.periodo === ref && (!movel || c.ref_fim >= limite)).sort((a, b) => a.ref_fim < b.ref_fim ? 1 : -1)[0];
   const usados = new Set();
-  const txt = (c) => `${c.comentario ? `<p><b>Comentário:</b> ${esc(c.comentario)}</p>` : ''}${c.plano_acao ? `<p><b>Plano de ação:</b> ${esc(c.plano_acao)}</p>` : ''}<small>${c.atualizado_por ? esc(c.atualizado_por) + ' · ' : ''}${new Date(c.atualizado_em).toLocaleDateString('pt-BR')}${c.periodo.startsWith('ultimos_') ? ' · análise de ' + cmBR(c.ref_inicio) + ' a ' + cmBR(c.ref_fim) : ''}</small>`;
+  const txt = (c) => `${c.origem === 'ia' ? '<span class="tag" style="background:var(--verde-bg);color:var(--verde)">escrito pela IA</span>' : ''}${c.comentario ? `<p><b>Comentário:</b> ${esc(c.comentario)}</p>` : ''}${c.plano_acao ? `<p><b>Plano de ação:</b> ${esc(c.plano_acao)}</p>` : ''}<small>${c.atualizado_por ? esc(c.atualizado_por) + ' · ' : ''}${new Date(c.atualizado_em).toLocaleDateString('pt-BR')}${c.periodo.startsWith('ultimos_') ? ' · análise de ' + cmBR(c.ref_inicio) + ' a ' + cmBR(c.ref_fim) : ''}</small>`;
   const acoes = (c) => `<button class="btn fant peq" onclick="editarComentario('${c.id}')">Editar</button><button class="btn fant peq" style="color:var(--verm)" onclick="apagarComentario(this,'${c.id}')">Excluir</button>`;
   const linhas = inds.map((i, k) => {
     const c = doPer(i.chave); if (c) usados.add(c.id);
@@ -850,8 +851,23 @@ function desenharComentarios() {
   $('#cmCorpo').innerHTML = `<div class="linha" style="margin:12px 0">${Object.keys(P).length > 1 ? `<label class="cm-s">Painel<select onchange="CM.painel=this.value;desenharComentarios()">${opP}</select></label>` : ''}
       <label class="cm-s">Período<select id="cmPer" onchange="CM.per=this.value;desenharComentarios()">${pers.map((p) => `<option value="${p.id}" ${p.id === CM.per ? 'selected' : ''}>${esc(p.nome)}</option>`).join('')}</select></label></div>
     ${movel ? '<p class="nota">Período móvel: o comentário aparece para o cliente por até 7 dias depois da data analisada. Para ficar fixo, escreva no mês.</p>' : ''}
+    ${CM.painel === 'geral' ? `<div class="cm-ia"><div class="cm-t"><div><b>IA nos comentários</b><br><span>Lê os números e as campanhas deste cliente e escreve em cada indicador. Não mexe no que a equipe escreveu.</span></div><button class="btn pri peq" id="cmIa" onclick="comentarComIA(this)">Escrever com IA agora</button></div>
+      ${ADMIN() ? `<form class="cm-cfg" onsubmit="salvarCfgIA(event)"><label class="cm-s">Verba de anúncios por mês (R$)<input id="cmVerba" type="number" min="0" step="0.01" placeholder="Ex.: 2000" value="${CM.verba ?? ''}"></label><label class="cm-ck"><input type="checkbox" id="cmLig" ${CM.ia ? 'checked' : ''}> Atualizar sozinha todo dia, às 8h35</label><button class="btn fant peq">Salvar</button></form>` : `<p class="nota">${CM.ia ? 'Atualiza sozinha todo dia, às 8h35.' : 'Atualização diária desligada neste portal.'}</p>`}</div>` : ''}
     ${linhas || '<p class="vazio">Nenhum indicador neste período.</p>'}
     <details class="cm-h"><summary>Outros períodos e análises anteriores (${ant.length})</summary>${ant.map((c) => `<div class="cm-l"><div class="cm-t"><div><b>${esc(c.rotulo)}</b> <span>${cmMes(c.periodo)}${c.valor ? ' · ' + esc(c.valor) : ''}</span></div><div class="cm-a">${acoes(c)}</div></div>${txt(c)}</div>`).join('') || '<p class="vazio">Nada guardado ainda.</p>'}</details>`;
+}
+async function comentarComIA(b) {
+  const eu = CM; b.disabled = true; b.textContent = 'Escrevendo… leva até 1 minuto';
+  try {
+    const r = await api('portal_comentarios_ia', { cliente_id: eu.id, periodo: eu.G.ref(cmPer()) });
+    if (CM !== eu) return;
+    eu.lista = r.comentarios; desenharComentarios();
+    toast(r.escritos ? r.escritos + ' comentários publicados no portal' : 'Nada para escrever neste período');
+  } catch (e) { toast(e.message); b.disabled = false; b.textContent = 'Escrever com IA agora'; }
+}
+async function salvarCfgIA(ev) {
+  ev.preventDefault(); const ia = $('#cmLig').checked, v = $('#cmVerba').value;
+  try { await api('portal_comentarios_config', { cliente_id: CM.id, ia, verba_mensal: v }); CM.ia = ia; CM.verba = v; toast('Salvo'); } catch (e) { toast(e.message); }
 }
 function editarComentario(id, k) {
   const c = id ? CM.lista.find((x) => x.id === id) : null, i = c ? null : CM.inds[k], per = cmPer();

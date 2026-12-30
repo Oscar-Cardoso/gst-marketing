@@ -6,6 +6,7 @@
 //   ESCRITORIO_SENHA_EQUIPE    -> senha da equipe (opcional; sem financeiro, sócio e cobrança)
 // Opcionais: SUPABASE_URL (padrão abaixo) e ESCRITORIO_SEGREDO (padrão: derivado da chave secreta)
 const crypto = require('crypto');
+const { gerar: gerarComentarios } = require('./_comentarios.js');
 
 const COOKIE = 'gst_escritorio';
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://rybbojxebmmtfhbmnopm.supabase.co';
@@ -56,7 +57,7 @@ function papelDaSenha(digitada) {
   if (igual(digitada, process.env.ESCRITORIO_SENHA_EQUIPE || '')) return 'equipe';
   return null;
 }
-const SO_ADMIN = new Set(['portal_criar', 'portal_excluir', 'financeiro', 'mensalidade', 'custo_pessoa', 'custo_fixo', 'whatsapp', 'whatsapp_ativar', 'crm', 'crm_salvar', 'dre']);
+const SO_ADMIN = new Set(['portal_comentarios_config', 'portal_criar', 'portal_excluir', 'financeiro', 'mensalidade', 'custo_pessoa', 'custo_fixo', 'whatsapp', 'whatsapp_ativar', 'crm', 'crm_salvar', 'dre']);
 
 // ---------- Supabase (REST) ----------
 async function sb(caminho, { method = 'GET', body, prefer } = {}) {
@@ -179,17 +180,36 @@ async function ocultarMarco(b) {
 }
 
 // Comentário estratégico + plano de ação de cada indicador do portal (portal_comentarios)
-const COLS_COMENT = 'id,indicador,rotulo,periodo,ref_inicio,ref_fim,valor,comentario,plano_acao,atualizado_em,atualizado_por';
+const COLS_COMENT = 'id,indicador,rotulo,periodo,ref_inicio,ref_fim,valor,comentario,plano_acao,origem,atualizado_em,atualizado_por';
 const erro400 = (m) => Object.assign(new Error(m), { status: 400 });
 async function carregarComentarios(id) {
   const cliente = idOuNulo(id);
   if (!cliente) throw erro400('Cliente inválido');
-  return { comentarios: await sb(`portal_comentarios?select=${COLS_COMENT}&excluido_em=is.null&cliente_id=eq.${cliente}&order=ref_fim.desc,rotulo&limit=1000`) };
+  const [comentarios, [ac], [cli]] = await Promise.all([
+    sb(`portal_comentarios?select=${COLS_COMENT}&excluido_em=is.null&cliente_id=eq.${cliente}&order=ref_fim.desc,rotulo&limit=1000`),
+    sb(`portal_acessos?select=comentarios_ia&ativo=is.true&cliente_id=eq.${cliente}&limit=1`), sb(`clientes?select=verba_mensal&id=eq.${cliente}`)]);
+  return { comentarios, ia: !!(ac && ac.comentarios_ia), verba_mensal: cli ? cli.verba_mensal : null };
+}
+// a IA escreve o período que está na tela (não mexe no que a equipe escreveu)
+async function comentariosIA(b) {
+  const cliente = idOuNulo(b.cliente_id), periodo = texto(b.periodo, 12);
+  if (!cliente || !/^(\d{4}-\d{2}|ultimos_\d{1,3})$/.test(periodo)) throw erro400('Período inválido');
+  const r = (await gerarComentarios({ cliente, periodos: [periodo], forcar: true })).periodos[0];
+  if (!r) throw erro400('Este período ainda não tem os números dos anúncios.');
+  if (r.erro) { console.error('comentários IA:', r.erro); throw Object.assign(new Error('A IA não conseguiu escrever agora: ' + r.erro), { status: 502 }); }
+  return { ...r, ...(await carregarComentarios(cliente)) };
+}
+async function configurarComentarios(b) {
+  const cliente = idOuNulo(b.cliente_id), v = b.verba_mensal === '' || b.verba_mensal == null ? null : Number(b.verba_mensal);
+  if (!cliente || (v !== null && !(v >= 0 && v < 1e6))) throw erro400('Verba inválida');
+  await sb(`clientes?id=eq.${cliente}`, { method: 'PATCH', body: { verba_mensal: v } });
+  await sb(`portal_acessos?cliente_id=eq.${cliente}`, { method: 'PATCH', body: { comentarios_ia: !!b.ia } });
+  return {};
 }
 async function salvarComentario(b, quem) {
   const cliente = idOuNulo(b.cliente_id);
   if (!cliente) throw erro400('Cliente inválido');
-  const corpo = { comentario: texto(b.comentario, 1500) || null, plano_acao: texto(b.plano_acao, 1500) || null, atualizado_em: new Date().toISOString(), atualizado_por: quem };
+  const corpo = { comentario: texto(b.comentario, 1500) || null, plano_acao: texto(b.plano_acao, 1500) || null, origem: 'equipe', atualizado_em: new Date().toISOString(), atualizado_por: quem };
   if (!corpo.comentario && !corpo.plano_acao) throw erro400('Escreva o comentário ou o plano de ação');
   if (b.id) {
     const id = idOuNulo(b.id);
@@ -716,6 +736,8 @@ module.exports = async (req, res) => {
     if (acao === 'portal_excluir') return res.json({ ok: true, ...(await excluirPortal(b)) });
     if (acao === 'portal_marco') return res.json({ ok: true, ...(await registrarMarco(b)) });
     if (acao === 'portal_marco_ocultar') return res.json({ ok: true, ...(await ocultarMarco(b)) });
+    if (acao === 'portal_comentarios_ia') return res.json({ ok: true, ...(await comentariosIA(b)) });
+    if (acao === 'portal_comentarios_config') return res.json({ ok: true, ...(await configurarComentarios(b)) });
     if (acao === 'portal_comentario') return res.json({ ok: true, ...(await salvarComentario(b, eu ? eu.nome : papel)) });
     if (acao === 'portal_comentario_excluir') return res.json({ ok: true, ...(await excluirComentario(b, eu ? eu.nome : papel)) });
     if (acao === 'tarefa') return res.json({ ok: true, ...(await atualizarTarefa(b)) });
@@ -729,3 +751,4 @@ module.exports = async (req, res) => {
     return res.status(e.status || 500).json({ ok: false, erro: e.message || 'Erro' });
   }
 };
+module.exports.config = { maxDuration: 300 };
