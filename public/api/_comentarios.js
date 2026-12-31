@@ -108,7 +108,7 @@ function dadosDoPeriodo(d, a, verba, meses, media) {
     historico_mensal: mensal ? meses.filter((m) => m.id < per.inicio.slice(0, 7)).slice(0, 3).map((m) => ({ mes: m.periodo.rotulo, campanhas: (m.campanhas || []).filter((c) => num(c.investido) >= 1).length, investido: rs(m.kpis.investido), pessoas_alcancadas: int(m.kpis.alcance), vezes_que_apareceram: int(m.kpis.impressoes), cliques: int(m.kpis.cliques), taxa_de_clique: dec(ctr(m.kpis), 2) + '%', conversas: int(m.kpis.conversas) })) : [],
   };
   explicar(ind, k, ka, { per, comp, camp, ref, u, plat, verba: mensal ? verba : null, media, porConv, porCtr });
-  return { ind, contexto };
+  return { ind, contexto, media };
 }
 
 // Os motivos de cada número, já prontos e conferidos: o modelo escreve a partir daqui, não deduz sozinho.
@@ -176,10 +176,11 @@ const INTERNO = /limite de gasto|limite da conta|saldo|boleto|\bpix\b|inadimpl|p
 const NUMEROS = /R\$\s?\d[\d.,]*|\d[\d.,]*\s?(?:%|mil\b|x\b)|\d{1,3}(?:\.\d{3})+|\d+,\d+|\b\d{1,2}\/\d{1,2}\b|\b\d{2,}\b/g;
 // guarda a unidade junto: 87% não vale só porque existe "87 conversas" nos dados
 const limpo = (s) => { const n = s.replace(/\s|R\$/g, '').replace(/[.,]+$/, ''), u = /R\$/.test(s) ? 'R$' : (n.match(/%|x|mil$/) || [''])[0]; return u + n.replace(/%|x|mil$/, '').replace(/,00$/, ''); };
-function problema(t, permitidos) {
+function problema(t, permitidos, media) {
   const tudo = (t.comentario || '') + '\n' + (t.plano || '');
   if (!String(t.comentario || '').trim() || !String(t.plano || '').trim()) return 'faltou o comentário ou o plano';
   if (t.comentario.length > 480 || t.plano.length > 480) return 'texto longo demais (máximo 330 caracteres em cada)';
+  if (media && /combinad|acordad/i.test(tudo)) return 'o valor por mês é só uma média do que já foi investido, não um combinado';
   const i = tudo.match(INTERNO); if (i) return `não use "${i[0]}"`;
   const arte = String(t.comentario).match(/\bartes?\b|\bprodutos?\b|\bbot(ão|ões)\b|\bvídeos?\b|mensagem pronta|chamadas? (clara|curta)/i); if (arte) return `o comentário fala de "${arte[0]}", mas não há dado sobre isso; use só os pontos`;
   const fora = (tudo.match(NUMEROS) || []).filter((n) => !permitidos.has(limpo(n)));
@@ -189,16 +190,21 @@ function lerJson(r) {
   const t = (r.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('');
   try { return JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)); } catch { return {}; }
 }
+// cliente que não é mercado (dentista, médica): mesma análise, outro vocabulário
+const CLINICA = /^Dra?\.?\s/i;
+const SAUDE = `
+
+ATENÇÃO: este cliente é um consultório odontológico, não um mercado. Quem lê é a dentista. Fale em pacientes, consultas, avaliação e dúvidas. Nunca use mercado, loja, bairro, oferta, encarte, grupo de ofertas, sorteio, preço ou desconto, e não prometa resultado de tratamento. Nos planos, troque oferta por tema: dúvida comum, explicação de um tratamento, apresentação da dentista e do consultório, convite para agendar pelo WhatsApp.`;
 async function escrever(nome, dados, chaves) {
   const pedido = JSON.stringify({ loja: nome, contexto: dados.contexto, indicadores: dados.ind });
   const permitidos = new Set((pedido.match(NUMEROS) || []).map(limpo));
   const msgs = [{ role: 'user', content: `Dados:\n${pedido}\n\nEscreva para estas chaves: ${chaves.join(', ')}` }], bons = {};
   let faltam = chaves, provedor;
   for (let v = 0; v < 3 && faltam.length; v++) {
-    const r = await chamarModelo({ model: MODELO(), max_tokens: 5000, system: SISTEMA, messages: msgs });
+    const r = await chamarModelo({ model: MODELO(), max_tokens: 5000, system: CLINICA.test(nome) ? SISTEMA + SAUDE : SISTEMA, messages: msgs });
     provedor = r.provedor || 'anthropic';
     const j = lerJson(r), erros = {};
-    for (const k of faltam) { const t = j[k] || {}, p = problema({ comentario: String(t.comentario || ''), plano: String(t.plano || '') }, permitidos); if (p) erros[k] = p; else bons[k] = { comentario: t.comentario.trim(), plano: t.plano.trim().replace(/\s+(?=[2-4]\. )/g, '\n') }; }
+    for (const k of faltam) { const t = j[k] || {}, p = problema({ comentario: String(t.comentario || ''), plano: String(t.plano || '') }, permitidos, dados.media); if (p) erros[k] = p; else bons[k] = { comentario: t.comentario.trim(), plano: t.plano.trim().replace(/\s+(?=[2-4]\. )/g, '\n') }; }
     faltam = Object.keys(erros);
     msgs.push({ role: 'assistant', content: JSON.stringify(j) }, { role: 'user', content: 'Reescreva só estas chaves, corrigindo: ' + JSON.stringify(erros) });
   }
