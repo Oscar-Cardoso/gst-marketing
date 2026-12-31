@@ -115,12 +115,12 @@ async function lerCupom(dataUrl) {
 }
 
 // Avisa o Oscar pelo Fiscal quando a recusa é falha do sistema (leitura fora do ar, ano lido errado), no máximo 1 aviso a cada 30 min por tipo
-async function alertarFalha(motivo, ia) {
+async function alertarFalha(motivo, ia, guardado) {
   let tipo = null, texto = null;
   if (/^leitura falhou/.test(motivo)) {
     tipo = 'leitura';
     const saldo = /429|credit|quota|balance/i.test(motivo);
-    texto = `⚠️ *Natal Premiado G2*: os cadastros estão falhando agora porque a leitura da foto não está funcionando${saldo ? ' (OpenAI sem saldo)' : ''}. Os clientes estão vendo erro.\nDetalhe técnico: ${motivo.slice(15, 120)}\n_Fiscal · GST_`;
+    texto = `⚠️ *Natal Premiado G2*: a leitura da foto do cupom não está funcionando${saldo ? ' (OpenAI sem saldo)' : ''}. ${guardado ? 'Os cupons estão sendo guardados para conferir depois; o cliente não vê erro.' : 'Os clientes estão vendo erro.'}\nDetalhe técnico: ${motivo.slice(15, 120)}\n_Fiscal · GST_`;
   } else if (motivo === 'fora do período' && ia && ia.ia_data && ia.ia_data < '2026-01-01') {
     tipo = 'data';
     texto = `⚠️ *Natal Premiado G2*: um cupom foi recusado porque a data foi lida como ${ia.ia_data.split('-').reverse().join('/')}. Pode ser tinta fraca no cupom; vale conferir.\n_Fiscal · GST_`;
@@ -207,7 +207,21 @@ module.exports = async (req, res) => {
     };
     let lido = null;
     try { lido = await lerCupom(foto); } catch (e) {
-      return recusa('leitura falhou: ' + String(e.message || e).slice(0, 120), 'Não conseguimos conferir a foto agora. Tente de novo em instantes.');
+      const motivo = 'leitura falhou: ' + String(e.message || e).slice(0, 160);
+      // Leitura fora do ar: guarda a foto e os dados para conferir depois, em vez de travar o cliente
+      try {
+        const ext0 = m[1] === 'jpeg' ? 'jpg' : m[1];
+        const cam = `natal2026/pendentes/${Date.now()}-${crypto.randomBytes(6).toString('hex')}.${ext0}`;
+        const up0 = await fetch(`${SUPABASE_URL}/storage/v1/object/sorteio-g2/${cam}`, {
+          method: 'POST', headers: headers({ 'Content-Type': 'image/' + m[1], 'x-upsert': 'false' }), body: bin,
+        });
+        if (!up0.ok) throw new Error('upload ' + up0.status);
+        await sb('g2_sorteio_pendentes', { method: 'POST', body: { nome: d.nome, whatsapp: d.whatsapp, cpf: d.cpf, loja: d.loja, aceite_ofertas: b.aceite_ofertas === true, teste, origem_ip, foto_path: cam, motivo } });
+        if (!teste) await alertarFalha(motivo, ia, true).catch(() => {});
+        return res.json({ ok: true, pendente: true, nome: primeiroNome(d.nome), loja: d.loja });
+      } catch (e2) {
+        return recusa(motivo + ' / pendente: ' + String(e2.message || e2).slice(0, 40), 'Não conseguimos conferir a foto agora. Tente de novo em instantes.');
+      }
     }
     {
       if (lido.e_cupom_fiscal === false) return recusa('não é cupom', 'A foto não parece um cupom fiscal. Fotografe o cupom inteiro, de perto e com boa luz.');

@@ -384,6 +384,12 @@
       btn.disabled=false;btn.textContent='CADASTRAR CUPOM';
       if(!j||!j.ok)return erro((j&&j.erro)||'Não conseguimos cadastrar agora. Tente de novo.');
       $('f').style.display='none';$('ok').style.display='block';
+      var mo=document.querySelector('#ok .moldura');if(mo)mo.style.display=j.pendente?'none':'';
+      if(j.pendente){
+        $('okNome').textContent='Recebemos o seu cupom, '+(j.nome||'')+'! 🎄';
+        $('okTodos').textContent='A conferência da foto está mais lenta agora. Assim que o cupom for conferido, o seu número da sorte chega no seu WhatsApp. Não precisa cadastrar de novo; só guarde o cupom.';
+        $('ok').classList.add('show');$('card').scrollIntoView({behavior:'smooth',block:'start'});return;
+      }
       $('okNome').textContent='Boa sorte, '+(j.nome||'')+'! Seu cupom da loja '+j.loja+(j.cupom?' (NFC-e '+j.cupom+', '+j.valor+')':'')+' já está concorrendo.';
       $('ok').classList.add('show');rolar($('okNum'),j.numero_sorte);confete();
       $('okTodos').textContent=j.numeros&&j.numeros.length>1?'Seus números da sorte: '+j.numeros.join(', '):'Este é o seu número da sorte.';
