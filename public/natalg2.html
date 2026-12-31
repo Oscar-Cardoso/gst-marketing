@@ -385,6 +385,7 @@
       if(!j||!j.ok)return erro((j&&j.erro)||'Não conseguimos cadastrar agora. Tente de novo.');
       $('f').style.display='none';$('ok').style.display='block';
       var mo=document.querySelector('#ok .moldura');if(mo)mo.style.display=j.pendente?'none':'';
+      var tt=document.querySelector('#ok h2');if(tt)tt.textContent=j.pendente?'Cupom recebido!':'Cupom cadastrado!';
       if(j.pendente){
         $('okNome').textContent='Recebemos o seu cupom, '+(j.nome||'')+'! 🎄';
         $('okTodos').textContent='A conferência da foto está mais lenta agora. Assim que o cupom for conferido, o seu número da sorte chega no seu WhatsApp. Não precisa cadastrar de novo; só guarde o cupom.';
