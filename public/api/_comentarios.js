@@ -4,7 +4,7 @@
 const crypto = require('crypto');
 const { chamarModelo, temModelo } = require('./_llm.js');
 
-const VERSAO = 'v2'; // mude ao alterar o prompt ou os dados: faz a IA escrever tudo de novo
+const VERSAO = 'v3'; // mude ao alterar o prompt ou os dados: faz a IA escrever tudo de novo
 const URL_SB = process.env.SUPABASE_URL || 'https://rybbojxebmmtfhbmnopm.supabase.co';
 const CHAVE = () => process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || '';
 const MODELO = () => process.env.COMENTARIOS_MODELO || process.env.AGENTE_MODELO || 'claude-sonnet-5-5';
@@ -60,13 +60,13 @@ function ultimoDia(lista, ini) {
 }
 
 // Monta os dados de um período. As chaves de `ind` são as mesmas de data-ind em portal.html.
-function dadosDoPeriodo(d, a, verba, meses) {
+function dadosDoPeriodo(d, a, verba, meses, media) {
   const k = a.kpis || {}, ka = a.kpis_ant || {}, per = a.periodo, comp = a.comparacao || {}, ind = {};
   const mensal = a.id === 'mes_atual' || /^\d{4}-/.test(a.id);
   const ctr = (x) => div(num(x.cliques) * 100, x.impressoes), cpc = (x) => div(x.investido, x.cliques);
   const add = (chave, rotulo, v, ant, f, extra) => { if (v != null) ind[chave] = { rotulo, valor: f(v), antes: ant != null && num(ant) ? f(ant) : null, variacao: variacao(v, ant), ...extra }; };
   if (num(k.investido) >= 1) {
-    add('anuncios_investido', 'Investido em anúncios', k.investido, ka.investido, rs, verba && mensal ? { verba_combinada_por_mes: rs(verba), usado_da_verba: Math.round(k.investido / verba * 100) + '%', falta_usar: k.investido < verba ? rs(verba - k.investido) : null } : {});
+    add('anuncios_investido', 'Investido em anúncios', k.investido, ka.investido, rs, verba && mensal && media ? { media_investida_por_mes: rs(verba), quanto_da_media: Math.round(k.investido / verba * 100) + '%' } : verba && mensal ? { verba_combinada_por_mes: rs(verba), usado_da_verba: Math.round(k.investido / verba * 100) + '%', falta_usar: k.investido < verba ? rs(verba - k.investido) : null } : {});
     add('anuncios_alcance', 'Pessoas alcançadas', k.alcance, ka.alcance, int);
     add('anuncios_impressoes', 'Vezes que apareceram', k.impressoes, ka.impressoes, int);
     add('anuncios_cliques', 'Cliques no link', k.cliques, ka.cliques, int);
@@ -107,7 +107,7 @@ function dadosDoPeriodo(d, a, verba, meses) {
     mais_conversas: porConv.slice(0, 3).map(linhaCamp), plataformas: plat,
     historico_mensal: mensal ? meses.filter((m) => m.id < per.inicio.slice(0, 7)).slice(0, 3).map((m) => ({ mes: m.periodo.rotulo, campanhas: (m.campanhas || []).filter((c) => num(c.investido) >= 1).length, investido: rs(m.kpis.investido), pessoas_alcancadas: int(m.kpis.alcance), vezes_que_apareceram: int(m.kpis.impressoes), cliques: int(m.kpis.cliques), taxa_de_clique: dec(ctr(m.kpis), 2) + '%', conversas: int(m.kpis.conversas) })) : [],
   };
-  explicar(ind, k, ka, { per, comp, camp, ref, u, plat, verba: mensal ? verba : null, porConv, porCtr });
+  explicar(ind, k, ka, { per, comp, camp, ref, u, plat, verba: mensal ? verba : null, media, porConv, porCtr });
   return { ind, contexto };
 }
 
@@ -125,7 +125,7 @@ function explicar(ind, k, ka, x) {
   const dinheiro = inv == null || inv === 0 ? null : `O investimento ${vt(inv)}.`;
   const T = t.trafego, A = t.alcance, Tr = r && r.trafego, Ar = r && r.alcance;
   const taxa = (g) => dec(g.cli / g.imp * 100, 2) + '%', mil = (g) => rs(g.inv / g.imp * 1000);
-  p('anuncios_investido', x.verba ? `Foram usados ${Math.round(k.investido / x.verba * 100)}% da verba combinada de ${rs(x.verba)}.` : null, pausa, volume,
+  p('anuncios_investido', x.verba && x.media ? `O valor equivale a ${Math.round(k.investido / x.verba * 100)}% da média de ${rs(x.verba)} por mês investida nos últimos meses.` : x.verba ? `Foram usados ${Math.round(k.investido / x.verba * 100)}% da verba combinada de ${rs(x.verba)}.` : null, pausa, volume,
     T && A ? `Foram ${rs(T.inv)} em campanhas de tráfego (clique e conversa) e ${rs(A.inv)} em campanhas de alcance (aparecer para mais gente).` : null);
   p('anuncios_alcance', pausa, volume, inv < 0 && alc != null && alc > inv ? `O investimento ${vt(inv)} e o alcance ${alc < 0 ? 'caiu menos, ' + Math.abs(alc) + '%' : vt(alc)}: cada real chegou a mais gente.` : inv > 0 && alc != null && alc < inv ? `O investimento ${vt(inv)}, mas o alcance ${alc ? vt(alc) : 'ficou igual'}: ficou mais caro chegar a cada pessoa.` : dinheiro,
     A ? `${plural(A.n, 'campanha de alcance', 'campanhas de alcance')}${Ar ? `, contra ${Ar.n} em ${mes}` : ''}; aparecer mil vezes nelas custou ${mil(A)}${T ? `, e nas de tráfego ${mil(T)}` : ''}.` : 'Não houve campanha de alcance no período.');
@@ -156,7 +156,7 @@ Como melhorar cada um:
 - Taxa de clique: depende da arte e da oferta. Produto de desejo e preço grande no começo, poucos itens por arte, chamada clara ("toque e veja as ofertas"), vídeo curto, comparar duas artes.
 - Custo por clique e custo por mil pessoas: menor é melhor. Diga o que segurou ou encareceu e como manter.
 - Conversas iniciadas: botão que abre o WhatsApp com mensagem pronta, oferta que pede resposta (encomenda, reserva, lista de ofertas), resposta rápida da loja.
-- Investido: a verba é decisão do dono. Explique o que esse valor comprou e, se houver verba combinada, quanto dela foi usado. Nunca pressione a investir mais; diga como a verba disponível será distribuída.
+- Investido: a verba é decisão do dono. Explique o que esse valor comprou e, se houver verba combinada, quanto dela foi usado. Se o dado for média investida por mês, compare com ela e nunca chame de verba combinada. Nunca pressione a investir mais; diga como a verba disponível será distribuída.
 - Grupo de Ofertas: constância nas publicações, QR Code no caixa, convite da equipe, sorteio.
 - WhatsApp: resposta rápida, passar ofertas, tirar dúvidas.
 
@@ -208,7 +208,7 @@ async function escrever(nome, dados, chaves) {
 // ---------- gravação ----------
 async function gerar({ cliente, periodos, forcar, previa }) {
   if (!temModelo()) throw Object.assign(new Error('A chave da IA não está configurada na Vercel.'), { status: 503 });
-  const [[ac], [cli]] = await Promise.all([sb(`portal_acessos?select=codigo&ativo=is.true&cliente_id=eq.${cliente}&limit=1`), sb(`clientes?select=nome,verba_mensal&id=eq.${cliente}`)]);
+  const [[ac], [cli]] = await Promise.all([sb(`portal_acessos?select=codigo&ativo=is.true&cliente_id=eq.${cliente}&limit=1`), sb(`clientes?select=nome,verba_mensal,verba_tipo&id=eq.${cliente}`)]);
   if (!ac || !cli) throw Object.assign(new Error('Este cliente não tem portal ativo.'), { status: 404 });
   const d = await sb('rpc/gst_portal_cliente', { method: 'POST', body: { p_codigo: ac.codigo, p_contar: false } });
   const todos = ((d.anuncios_detalhe || {}).periodos || []).filter((p) => p.periodo && p.kpis);
@@ -224,7 +224,7 @@ async function gerar({ cliente, periodos, forcar, previa }) {
   return { cliente: cli.nome, periodos: saida };
 }
 async function gerarPeriodo(cliente, cli, d, p, periodo, meses, forcar, previa) {
-  const dados = dadosDoPeriodo(d, p, num(cli.verba_mensal) || null, meses), movel = periodo.startsWith('ultimos_');
+  const dados = dadosDoPeriodo(d, p, num(cli.verba_mensal) || null, meses, cli.verba_tipo === 'media'), movel = periodo.startsWith('ultimos_');
   const hash = crypto.createHash('sha256').update(VERSAO + JSON.stringify(dados)).digest('hex').slice(0, 24);
   const linhas = await sb(`portal_comentarios?select=id,indicador,origem,ref_fim,ia_hash,excluido_em,atualizado_por&cliente_id=eq.${cliente}&periodo=eq.${periodo}`);
   const vale = (l) => !movel || l.ref_fim >= soma(p.periodo.fim, -7);
@@ -254,4 +254,4 @@ async function chaveCerta(chave) {
   const h = (v) => crypto.createHash('sha256').update(String(v || '')).digest();
   return !!(c && c.valor && chave) && crypto.timingSafeEqual(h(chave), h(c.valor));
 }
-module.exports = { gerar, chaveCerta, dadosDoPeriodo, problema };
+module.exports = { gerar, chaveCerta, dadosDoPeriodo, problema, sb, lerJson, MODELO, NUMEROS, INTERNO, limpo };

@@ -235,6 +235,13 @@ main.largo{max-width:none}
 .kb-mais{font-size:12px;color:var(--muted);text-align:center;padding:4px;cursor:pointer;border:0;background:none;font:inherit}
 label.chk{display:flex;flex-direction:row;gap:8px;align-items:center;margin:0;font-weight:500}label.chk input{width:auto;margin:0}
 .crm-t td{vertical-align:top}.crm-t .sub2{color:var(--muted);font-size:12px}.crm-t .acao{font-size:13px}.crm-t tr.inv td:first-child{box-shadow:inset 3px 0 0 #f59e0b}
+.rx-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:12px 0}.rx-f label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:3px}.rx-f select{font:inherit;font-size:13.5px;padding:8px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--fg);width:100%}
+.rx-a{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:8px;background:#fff;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}.rx-a>div:first-child{flex:1 1 300px;min-width:0}.rx-a p{margin:4px 0 0;font-size:13px;color:#334155;overflow-wrap:anywhere}.rx-a small{color:var(--muted);font-size:12px}.rx-a .tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.rx-b{display:flex;gap:6px;flex-wrap:wrap}.rx-dec{display:flex;flex-direction:column;gap:6px;font-size:13.5px}.rx-dec label{display:flex!important;flex-direction:row!important;gap:8px;align-items:center;font-weight:500}.rx-dec input{width:auto}
+.rx-fato{font-size:13px;margin:0;padding:8px 10px;border-radius:9px;background:var(--bg);margin-top:6px;overflow-wrap:anywhere}.rx-fato b{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);display:block}
+.rx-dl dt{font-size:12px;color:var(--muted);margin-top:8px}.rx-dl dd{margin:0;font-size:14px;white-space:pre-line;overflow-wrap:anywhere}
+.rx-t{width:100%;border-collapse:collapse;font-size:13.5px}.rx-t th{text-align:left;font-size:12px;color:var(--muted);font-weight:500;padding:6px 8px}.rx-t td{border-top:1px solid var(--line);padding:9px 8px;vertical-align:top}
+@media(max-width:640px){.rx-t thead{display:none}.rx-t tr{display:block;border-top:1px solid var(--line);padding:8px 0}.rx-t td{display:block;border:0;padding:2px 0}.rx-t td[data-r]::before{content:attr(data-r) ': ';color:var(--muted);font-size:12px}}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px}
 .chip{border:1px solid var(--line);background:#fff;border-radius:20px;padding:4px 11px;font-size:12.5px;font-weight:500;color:#334155;cursor:pointer}
 .chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
@@ -348,6 +355,7 @@ label.chk{display:flex;flex-direction:row;gap:8px;align-items:center;margin:0;fo
       <button data-aba="clientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9h18"/><path d="M9 20v-6h6v6"/></svg>Clientes</button>
       <button data-aba="mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="7" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8.2 7.2l7.4-.2M7.3 8.2l3.6 7.6M16.8 9.2l-3.7 6.7"/></svg>Mapa</button>
       <button data-aba="portal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18"/><path d="M7 14l2.5-2.5 2 2L16 9"/><path d="M8 21h8"/></svg>Portal clientes</button>
+      <button data-aba="raiox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg>Raio-X</button>
       <button data-aba="anuncios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v3a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>Anúncios</button>
       <p class="grupo">Equipe de IA</p>
       <button data-aba="agentes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9.5 16.5h5"/><path d="M3 12v3M21 12v3"/></svg>Agentes</button>
@@ -453,6 +461,27 @@ label.chk{display:flex;flex-direction:row;gap:8px;align-items:center;margin:0;fo
   <p class="nota" style="margin:0;font-size:12px;color:var(--muted)">O cliente lê este texto assim que você salvar.</p>
   <div class="rodape"><button type="button" class="btn fant" onclick="document.getElementById('dComForm').close()">Cancelar</button><button class="btn pri" id="cfOk">Salvar</button></div>
 </form></dialog>
+
+<dialog id="dRx" class="largo"><form onsubmit="rxSalvar(event)">
+  <h3 id="rxTit"></h3>
+  <div id="rxFicha"></div>
+  <label id="rxCliL">Cliente<select id="rxCli"></select></label>
+  <div class="linha"><label>Assunto<select id="rxGat" onchange="rxVisivel()"></select></label><label>Quem vê<select id="rxVis" onchange="rxVisivel()"><option value="interna">Só a equipe</option><option value="cliente">Pode ir para o portal</option></select></label></div>
+  <label>Título<input id="rxTitulo" maxlength="160" required></label>
+  <label>Diagnóstico<textarea id="rxDiag" rows="3" maxlength="900"></textarea></label>
+  <label>Ação recomendada<textarea id="rxAcao" rows="5" maxlength="1200" required></textarea></label>
+  <div class="linha"><label>Meta sugerida<input id="rxMeta" maxlength="300"></label><label>Critério de sucesso<input id="rxCrit" maxlength="400"></label></div>
+  <div class="linha"><label>Responsável<select id="rxResp"></select></label><label>Prazo<input id="rxPrazo" type="date"></label></div>
+  <div class="linha"><label>Prioridade<select id="rxPrio"><option value="baixa">Baixa</option><option value="normal">Normal</option><option value="alta">Alta</option><option value="urgente">Urgente</option></select></label><label>Mês de referência<input id="rxPer" type="month" required></label></div>
+  <label id="rxIndL">Indicador do portal<select id="rxInd"></select></label>
+  <div id="rxDecisao" class="rx-dec"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end" id="rxBotoes"></div>
+</form></dialog>
+
+<dialog id="dRxCli" class="largo"><div class="pasta">
+  <div class="pasta-topo"><div><h3 id="rcNome"></h3><p class="sub" id="rcSub"></p></div><button class="btn fant" onclick="document.getElementById('dRxCli').close()">Fechar</button></div>
+  <div id="rcCorpo"></div>
+</div></dialog>
 
 <dialog id="dPessoa"><form method="dialog" id="fPessoa">
   <h3 id="pTit">Custo da pessoa</h3>
@@ -806,6 +835,114 @@ function renderPortais() {
     <div style="margin-top:14px">${sem}</div>`;
 }
 let ptBusca = '';
+// ---------- Raio-X: respostas dos clientes, propostas de ação e satisfação ----------
+let RX = null; const rxF = { cliente: '', resp: '', ref: '', prio: '', status: 'proposta' };
+const RX_EX = { nao_iniciada: 'Não iniciada', em_andamento: 'Em andamento', concluida: 'Concluída', cancelada: 'Cancelada' };
+const RX_AV = { evolucao: 'Evolução', estabilidade: 'Estabilidade', piora: 'Piora' };
+const RX_ST = { pendente: ['Pendente', ''], em_preenchimento: ['Em preenchimento', 'amar'], concluido: ['Concluído', 'verde'] };
+const RX_PG = { dor: 'Principais dificuldades', setores: 'Setores fortes e prioritários', concorrentes: 'Concorrentes', oferta_dias: 'Dias de oferta', oferta_envio: 'Prazo de envio das ofertas', oferta_aprova: 'Quem aprova', nota: 'Nota de 0 a 10', nota_motivo: 'Motivo da nota', melhorar: 'O que a GST pode melhorar' };
+const RX_IND = { loja_cupons: 'Cupons da loja', loja_ticket: 'Ticket médio da loja', loja_faturamento: 'Faturamento da loja', conversas_whatsapp: 'Conversas no WhatsApp', anuncios_alcance: 'Pessoas alcançadas pelos anúncios', anuncios_investido: 'Investido em anúncios', grupo_ofertas_publicadas: 'Ofertas publicadas no grupo', grupo_pessoas: 'Pessoas no Grupo de Ofertas' };
+const rxRef = (r) => r.includes('T') ? r.slice(6) + 'º tri/' + r.slice(0, 4) : cmMes(r);
+const rxDia = (d) => d ? String(d).slice(0, 10).split('-').reverse().slice(0, 2).join('/') : '';
+const rxCampo = (k) => RX_PG[k] || ({ cupons: 'Cupons', ticket: 'Ticket médio', faturamento: 'Faturamento' }[k.slice(0, -8)] || k) + ' · ' + cmMes(k.slice(-7).replace('_', '-'));
+const rxTag = (t, c) => `<span class="tag ${c || ''}">${esc(t)}</span>`;
+const rxCli = (id) => RX.clientes.find((c) => c.id === id) || {};
+async function carregarRaiox() {
+  try { RX = await api('raiox'); } catch (e) { toast(e.message); return; }
+  if (aba === 'raiox') render();
+  if ($('#dRxCli').open && $('#dRxCli').dataset.id) rxCliente($('#dRxCli').dataset.id);
+}
+const rxSit = (a) => a.aprovacao !== 'aprovada' ? a.aprovacao : a.atrasada ? 'atrasada' : a.execucao === 'concluida' ? 'concluida' : a.execucao === 'cancelada' ? 'cancelada' : 'andamento';
+const RX_SIT = { proposta: ['Aguardando aprovação', 'amar'], andamento: ['Em andamento', 'azul'], atrasada: ['Atrasada', 'verm'], concluida: ['Concluída', 'verde'], cancelada: ['Cancelada', ''], rejeitada: ['Rejeitada', ''] };
+function rxLinhaAcao(a) {
+  const s = RX_SIT[rxSit(a)];
+  return `<div class="rx-a"><div><small>${esc(rxCli(a.cliente_id).nome)} · ${esc(RX.gatilhos[a.gatilho] || '')} · ${rxRef(a.periodo)}</small><br><b>${esc(a.titulo)}</b>${a.diagnostico ? `<p>${esc(a.diagnostico)}</p>` : ''}
+    <div class="tags">${rxTag(...s)}${a.prioridade !== 'normal' ? rxTag('Prioridade ' + a.prioridade, ['alta', 'urgente'].includes(a.prioridade) ? 'verm' : '') : ''}${rxTag(a.comentario_id ? 'No portal do cliente' : a.visibilidade === 'cliente' ? 'Pode ir para o portal' : 'Só a equipe', a.comentario_id ? 'verde' : '')}${a.responsavel_id ? rxTag((RX.equipe.find((p) => p.id === a.responsavel_id) || {}).nome || '') : rxTag('Sem responsável', 'amar')}${a.prazo ? rxTag('Prazo ' + rxDia(a.prazo)) : ''}${a.resultado ? rxTag(RX_AV[a.resultado]) : ''}</div></div>
+    <div class="rx-b"><button class="btn ${a.aprovacao === 'proposta' ? 'pri' : 'fant'} peq" onclick="rxAbrir('${a.id}')">${a.aprovacao === 'proposta' ? 'Analisar' : 'Abrir'}</button></div></div>`;
+}
+function renderRaiox() {
+  if (!RX) return '<section class="sec"><p class="vazio">Carregando o Raio-X…</p></section>';
+  const cs = RX.clientes, sem = (t) => cs.filter((c) => (c[t] || {}).status !== 'concluido'), n = (s) => RX.acoes.filter((a) => rxSit(a) === s).length;
+  const at = cs.filter((c) => c.atencao.length), npsT = RX.nps.find((x) => x.respostas) || RX.nps[0] || { respostas: 0 };
+  const kpi = (r, v, o, al) => `<button class="kpi ${al && v ? 'alerta' : ''} ${v ? '' : 'zero'}" onclick="${o}"><span>${r}</span><b>${v}</b></button>`;
+  const fil = RX.acoes.filter((a) => (!rxF.cliente || a.cliente_id === rxF.cliente) && (!rxF.resp || a.responsavel_id === rxF.resp) && (!rxF.ref || a.periodo === rxF.ref) && (!rxF.prio || a.prioridade === rxF.prio) && (!rxF.status || rxSit(a) === rxF.status));
+  const op = (k, l, t) => `<label>${t}<select onchange="rxF.${k}=this.value;render()"><option value="">Todos</option>${l.map(([v, x]) => `<option value="${esc(v)}" ${rxF[k] === v ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></label>`;
+  const st = (c) => { const x = RX_ST[(c || {}).status || 'pendente']; return rxTag(...x); };
+  const cliV = cs.filter((c) => !rxF.cliente || c.id === rxF.cliente);
+  return `<section class="sec"><h2>Raio-X das lojas <span class="n">${cs.length}</span></h2><p class="nota">O cliente responde no portal. A IA lê as respostas e propõe ações. Nada vai para o cliente sem a aprovação da gestão.</p>
+    <div class="kpis" style="margin-top:12px">
+      ${kpi('Responderam o mês', cs.length - sem('mensal').length, "rxIr('rxClientes')")}${kpi('Mês pendente', sem('mensal').length, "rxIr('rxClientes')", 1)}${kpi('Satisfação pendente', sem('trimestral').length, "rxIr('rxClientes')", 1)}
+      ${kpi('Para aprovar', n('proposta'), "rxStatus('proposta')", 1)}${kpi('Em andamento', n('andamento'), "rxStatus('andamento')")}${kpi('Atrasadas', n('atrasada'), "rxStatus('atrasada')", 1)}${kpi('Concluídas', n('concluida'), "rxStatus('concluida')")}
+    </div></section>
+  <section class="sec" id="rxAcoes"><h2>Planos de ação <span class="n">${fil.length}</span></h2>
+    <div class="rx-f">${op('status', Object.entries(RX_SIT).map(([k, v]) => [k, v[0]]), 'Situação')}${op('cliente', cs.map((c) => [c.id, c.nome]).sort((a, b) => a[1].localeCompare(b[1])), 'Cliente')}${op('resp', RX.equipe.map((p) => [p.id, p.nome]), 'Responsável')}${op('ref', [...new Set(RX.acoes.map((a) => a.periodo))].sort().reverse().map((m) => [m, cmMes(m)]), 'Período')}${op('prio', [['urgente', 'Urgente'], ['alta', 'Alta'], ['normal', 'Normal'], ['baixa', 'Baixa']], 'Prioridade')}</div>
+    <button class="btn fant peq" onclick="rxAbrir(null)">+ Escrever uma ação</button>
+    ${fil.map(rxLinhaAcao).join('') || '<p class="vazio">Nenhuma ação com esses filtros.</p>'}</section>
+  <section class="sec"><h2>Precisam de atenção <span class="n">${at.length}</span></h2>${at.map((c) => `<div class="rx-a"><div><b>${esc(c.nome)}</b><div class="tags">${c.atencao.map((t) => rxTag(t, 'amar')).join('')}</div></div><button class="btn fant peq" onclick="rxCliente('${c.id}')">Ver cliente</button></div>`).join('') || '<p class="vazio">Nenhum cliente com alerta agora.</p>'}</section>
+  <section class="sec"><h2>Satisfação da carteira (NPS)</h2>
+    ${npsT.respostas ? `<div class="kpis"><div class="kpi fin"><span>NPS ${rxRef(npsT.ref)}</span><b>${npsT.nps}</b><small>${npsT.respostas} de ${cs.length} clientes responderam</small></div><div class="kpi fin"><span>Promotores</span><b>${npsT.promotores}</b><small>nota 9 ou 10</small></div><div class="kpi fin"><span>Neutros</span><b>${npsT.neutros}</b><small>nota 7 ou 8</small></div><div class="kpi fin"><span>Detratores</span><b>${npsT.detratores}</b><small>nota de 0 a 6</small></div></div>${npsT.respostas < 5 ? '<p class="nota">Poucas respostas: ainda não dá para tratar este número como a opinião da carteira.</p>' : ''}${RX.nps.length > 1 ? `<p class="nota">Histórico: ${RX.nps.map((x) => rxRef(x.ref) + ' ' + (x.respostas ? 'NPS ' + x.nps + ' (' + x.respostas + ')' : 'sem respostas')).join(' · ')}</p>` : ''}` : '<p class="vazio">Nenhum cliente deu nota ainda.</p>'}</section>
+  <section class="sec"><h2>Dificuldades mais citadas</h2>${RX.dificuldades.map((d) => `<div class="rx-a"><div><b>${esc(RX.gatilhos[d.gatilho] || d.gatilho)}</b> <small>${d.clientes.length} ${d.clientes.length === 1 ? 'cliente' : 'clientes'}</small><p>${d.clientes.map((i) => esc(rxCli(i).nome || '')).filter(Boolean).join(', ')}</p></div></div>`).join('') || '<p class="vazio">Aparece aqui conforme os clientes concluem o Raio-X.</p>'}</section>
+  <section class="sec" id="rxClientes"><h2>Clientes <span class="n">${cliV.length}</span></h2><table class="rx-t"><thead><tr><th>Cliente</th><th>${rxRef(RX.ref.mensal)}</th><th>${rxRef(RX.ref.trimestral)}</th><th>Nota</th><th>Último mês fechado</th><th></th></tr></thead>
+    ${cliV.map((c) => `<tr><td><b>${esc(c.nome)}</b></td><td data-r="Mês">${st(c.mensal)}</td><td data-r="Trimestre">${st(c.trimestral)}</td><td data-r="Nota">${c.notas[0] ? `${c.notas[0].nota} <small>(${c.notas[0].classe})</small>` : '–'}</td><td data-r="Último mês fechado"><small>${c.calculos.map(esc).join('<br>') || 'Sem números'}</small></td><td><button class="btn fant peq" onclick="rxCliente('${c.id}')">Abrir</button></td></tr>`).join('')}</table></section>`;
+}
+function rxIr(id) { const e = document.getElementById(id); if (e) e.scrollIntoView({ behavior: 'smooth' }); }
+function rxStatus(s) { rxF.status = s; render(); rxIr('rxAcoes'); }
+let rxA = null;
+function rxAbrir(id, cliente) {
+  const a = id ? RX.acoes.find((x) => x.id === id) : null; rxA = a;
+  const v = a || { gatilho: 'ticket_medio', visibilidade: 'interna', prioridade: 'normal', periodo: RX.ref.mensal, indicador: 'loja_ticket' };
+  $('#rxTit').textContent = a ? rxCli(a.cliente_id).nome + ' · ' + RX_SIT[rxSit(a)][0] : 'Nova ação';
+  const F = { cliente: 'O cliente informou', calculo: 'O sistema calculou' };
+  $('#rxFicha').innerHTML = !a ? '' : (a.fatos || []).map((f) => `<p class="rx-fato"><b>${F[f.tipo] || ''}</b>${esc(f.texto)}</p>`).join('') + `<p class="nota">Origem: ${esc(a.origem_info || 'equipe')}. ${a.origem === 'ia' ? 'Título, diagnóstico e ação abaixo são sugestão da IA: confira antes de aprovar.' : a.origem === 'regra' ? 'Ação padrão da nota de satisfação. Nunca vai para o portal.' : ''}</p>${a.motivo_rejeicao ? `<p class="aviso">Rejeitada: ${esc(a.motivo_rejeicao)}</p>` : ''}`;
+  $('#rxCliL').classList.toggle('hidden', !!a); $('#rxCli').innerHTML = RX.clientes.map((c) => `<option value="${c.id}" ${c.id === cliente ? 'selected' : ''}>${esc(c.nome)}</option>`).join('');
+  $('#rxGat').innerHTML = Object.entries(RX.gatilhos).map(([k, x]) => `<option value="${k}">${esc(x)}</option>`).join(''); $('#rxGat').value = v.gatilho; $('#rxGat').disabled = !!a;
+  $('#rxInd').innerHTML = '<option value="">Escolha onde aparece</option>' + Object.entries(RX_IND).map(([k, x]) => `<option value="${k}">${esc(x)}</option>`).join('') + (v.indicador && !RX_IND[v.indicador] ? `<option value="${esc(v.indicador)}">${esc(v.indicador)}</option>` : ''); $('#rxInd').value = v.indicador || '';
+  $('#rxResp').innerHTML = '<option value="">Escolher</option>' + RX.equipe.map((p) => `<option value="${p.id}">${esc(p.nome)}</option>`).join(''); $('#rxResp').value = v.responsavel_id || '';
+  $('#rxVis').value = v.visibilidade; $('#rxTitulo').value = v.titulo || ''; $('#rxDiag').value = v.diagnostico || ''; $('#rxAcao').value = v.acao || ''; $('#rxMeta').value = v.meta || ''; $('#rxCrit').value = v.criterio || ''; $('#rxPrazo').value = v.prazo || ''; $('#rxPrio').value = v.prioridade; $('#rxPer').value = v.periodo;
+  const p = a && a.aprovacao === 'proposta', ap = a && a.aprovacao === 'aprovada';
+  $('#rxDecisao').innerHTML = p && ADMIN() ? `<label><input type="checkbox" id="rxPub"> Publicar no portal do cliente, no indicador escolhido</label><label><input type="checkbox" id="rxTar" checked> Criar tarefa para o responsável</label>` :
+    ap ? `<div class="linha"><label>Andamento <select id="rxExec" onchange="rxExecucao({execucao:this.value})">${Object.entries(RX_EX).map(([k, x]) => `<option value="${k}" ${a.execucao === k ? 'selected' : ''}>${x}</option>`).join('')}</select></label><label>Depois da ação <select onchange="rxExecucao({resultado:this.value})"><option value="">Ainda não avaliado</option>${Object.entries(RX_AV).map(([k, x]) => `<option value="${k}" ${a.resultado === k ? 'selected' : ''}>${x}</option>`).join('')}</select></label></div>${a.tarefa_id ? '<small>Ligada a uma tarefa: o andamento acompanha a tarefa.</small>' : ''}` : p ? '<small>A aprovação é feita pela gestão.</small>' : '';
+  $('#rxBotoes').innerHTML = `<button type="button" class="btn fant" onclick="document.getElementById('dRx').close()">Fechar</button>${ADMIN() && p ? '<button type="button" class="btn fant" style="color:var(--verm)" onclick="rxDecidir(\'rejeitar\')">Rejeitar</button>' : ''}${ADMIN() && a && a.comentario_id ? '<button type="button" class="btn fant" onclick="rxDecidir(\'despublicar\')">Tirar do portal</button>' : ''}<button class="btn ${p && ADMIN() ? 'fant' : 'pri'}">Salvar</button>${ADMIN() && (p || (a && a.aprovacao === 'rejeitada') || (ap && !a.comentario_id && a.visibilidade === 'cliente')) ? `<button type="button" class="btn pri" onclick="rxDecidir('aprovar')">${ap ? 'Publicar no portal' : 'Aprovar'}</button>` : ''}`;
+  rxVisivel(true); if (!$('#dRx').open) $('#dRx').showModal(); $('#dRx').scrollTop = 0;
+}
+function rxVisivel(abrindo) {
+  const int = ['ofertas_processo', 'comunicacao', 'relacionamento', 'outro'].includes($('#rxGat').value), pub = $('#rxPub');
+  $('#rxVis').disabled = int; if (int) $('#rxVis').value = 'interna';
+  const c = $('#rxVis').value === 'cliente'; $('#rxIndL').classList.toggle('hidden', !c);
+  if (pub) { pub.disabled = !c; if (!c) pub.checked = false; else if (abrindo === true) pub.checked = !!$('#rxInd').value; }
+}
+const rxDados = () => ({ id: rxA ? rxA.id : null, cliente_id: $('#rxCli').value, gatilho: $('#rxGat').value, visibilidade: $('#rxVis').value, titulo: $('#rxTitulo').value, diagnostico: $('#rxDiag').value, acao: $('#rxAcao').value, meta: $('#rxMeta').value, criterio: $('#rxCrit').value, responsavel_id: $('#rxResp').value, prazo: $('#rxPrazo').value, prioridade: $('#rxPrio').value, periodo: $('#rxPer').value, indicador: $('#rxVis').value === 'cliente' ? $('#rxInd').value : '' });
+async function rxFazer(f, msg) { const bs = $('#rxBotoes').querySelectorAll('button'); bs.forEach((b) => { b.disabled = true; }); try { await f(); toast(msg); $('#dRx').close(); await carregarRaiox(); } catch (e) { toast(e.message); } bs.forEach((b) => { b.disabled = false; }); }
+function rxSalvar(ev) { ev.preventDefault(); rxFazer(() => api('raiox_acao', rxDados()), 'Salvo'); }
+function rxDecidir(d) {
+  const b = { id: rxA.id, decisao: d };
+  if (d === 'rejeitar') { const m = prompt('Por que esta ação não serve? (opcional)'); if (m === null) return; b.motivo = m; return rxFazer(() => api('raiox_decidir', b), 'Ação rejeitada'); }
+  if (d === 'despublicar') return rxFazer(() => api('raiox_decidir', b), 'Saiu do portal');
+  if (!$('#rxTitulo').reportValidity() || !$('#rxAcao').reportValidity()) return;
+  b.publicar = rxA.aprovacao === 'aprovada' ? true : !!($('#rxPub') && $('#rxPub').checked); b.criar_tarefa = !!($('#rxTar') && $('#rxTar').checked);
+  if (b.publicar && !$('#rxInd').value) return toast('Escolha em qual indicador o plano vai aparecer');
+  if (b.criar_tarefa && (!$('#rxResp').value || !$('#rxPrazo').value)) return toast('Escolha o responsável e o prazo da tarefa');
+  // salva o que foi ajustado na tela e só então aprova
+  rxFazer(async () => { await api('raiox_acao', rxDados()); await api('raiox_decidir', b); }, b.publicar ? 'Aprovado e publicado no portal' : 'Aprovado');
+}
+async function rxExecucao(o) { try { await api('raiox_execucao', { id: rxA.id, ...o }); toast('Atualizado'); await carregarRaiox(); rxA = RX.acoes.find((x) => x.id === rxA.id); } catch (e) { toast(e.message); } }
+function rxCliente(id) {
+  const c = rxCli(id), d = $('#dRxCli'); d.dataset.id = id;
+  $('#rcNome').textContent = c.nome; $('#rcSub').textContent = c.atencao.join(' · ') || 'Sem alertas.';
+  const meses = Object.keys(c.loja).sort().reverse(), f = (k, v) => !v ? '–' : (k === 'cupons' ? Math.round(v.v).toLocaleString('pt-BR') : Number(v.v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })) + (v.calculado ? ' *' : '');
+  const IA = { pendente: 'na fila', processando: 'processando', ok: 'processado', erro: 'com erro', nao: 'não processado' };
+  $('#rcCorpo').innerHTML = `<h4>Evolução da loja</h4>${meses.length ? `<table class="rx-t"><thead><tr><th>Mês</th><th>Cupons</th><th>Ticket médio</th><th>Faturamento</th></tr></thead>${meses.map((m) => { const x = c.loja[m]; return `<tr><td><b>${cmMes(m)}</b> ${Object.values(x).some((v) => v.fechado) ? '' : rxTag('parcial', 'amar')}</td><td data-r="Cupons">${f('cupons', x.cupons)}</td><td data-r="Ticket médio">${f('ticket', x.ticket)}</td><td data-r="Faturamento">${f('faturamento', x.faturamento)}</td></tr>`; }).join('')}</table><p class="nota">* calculado: cupons x ticket médio.</p>` : '<p class="vazio">Sem números ainda.</p>'}
+    <h4>Satisfação</h4><p style="font-size:14px">${c.notas.map((n) => `${rxRef(n.ref)}: nota ${n.nota} (${n.classe})`).join('<br>') || 'Sem nota ainda.'}</p>
+    <h4>Ações</h4><button class="btn fant peq" onclick="rxAbrir(null,'${id}')">+ Escrever uma ação</button>${RX.acoes.filter((a) => a.cliente_id === id).map(rxLinhaAcao).join('') || '<p class="vazio">Nenhuma ação.</p>'}
+    <h4>Respostas</h4>${c.ciclos.filter((x) => x.status !== 'pendente').map((x) => { const alt = RX.alteracoes.filter((y) => y.ciclo_id === x.id); return `<details class="cm-h"><summary>${x.tipo === 'mensal' ? 'Mensal' : 'Trimestral'} · ${rxRef(x.referencia)} · ${RX_ST[x.status][0]}${x.concluido_em ? ' em ' + new Date(x.concluido_em).toLocaleDateString('pt-BR') : ''}</summary>
+      <dl class="rx-dl">${Object.entries(x.respostas).filter(([, v]) => v).map(([k, v]) => `<dt>${esc(rxCampo(k))}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+      ${alt.length ? `<p class="nota"><b>Correções depois de concluído</b><br>${alt.map((y) => `${new Date(y.em).toLocaleDateString('pt-BR')} · ${esc(rxCampo(y.campo))}: ${esc(y.antes || 'vazio')} → ${esc(y.depois || 'vazio')}`).join('<br>')}</p>` : ''}
+      ${x.status === 'concluido' ? `<div class="rx-a"><div><b>Leitura da IA</b> <small>${IA[x.ia_status]}</small>${x.ia_erro ? `<p>${esc(x.ia_erro)}</p>` : ''}</div><button class="btn fant peq" onclick="rxReprocessar(this,'${x.id}')">${x.ia_status === 'nao' ? 'Processar com IA' : 'Processar de novo'}</button></div>` : ''}
+      ${x.tipo === 'mensal' && x.status === 'concluido' ? `<form class="rx-dec" style="margin-top:10px" onsubmit="rxAvaliar(event,'${x.id}')"><b>Leitura da GST sobre o mês</b><select name="a"><option value="">Escolher</option>${Object.entries(RX_AV).map(([k, t]) => `<option value="${k}" ${x.avaliacao === k ? 'selected' : ''}>${t}</option>`).join('')}</select><textarea name="n" rows="2" maxlength="800" placeholder="O que explica esse resultado? Entra no próximo plano.">${esc(x.avaliacao_nota || '')}</textarea><button class="btn fant peq" style="align-self:flex-start">Salvar leitura</button>${x.avaliado_por ? `<small>Por ${esc(x.avaliado_por)}</small>` : ''}</form>` : ''}</details>`; }).join('') || '<p class="vazio">Ainda não respondeu.</p>'}`;
+  if (!d.open) d.showModal();
+}
+async function rxReprocessar(b, id) { b.disabled = true; b.textContent = 'Processando… até 1 minuto'; try { const r = await api('raiox_processar', { ciclo_id: id }); toast(r.criadas ? r.criadas + (r.criadas === 1 ? ' ação proposta' : ' ações propostas') : 'Nenhuma ação nova: os assuntos já têm ação aberta ou já foram propostos'); } catch (e) { toast(e.message); } await carregarRaiox(); }
+async function rxAvaliar(ev, id) { ev.preventDefault(); const f = ev.target; try { await api('raiox_avaliar', { ciclo_id: id, avaliacao: f.a.value, nota: f.n.value }); toast('Leitura salva'); await carregarRaiox(); } catch (e) { toast(e.message); } }
 // ---------- comentários por indicador: o que a GST escreve em cada número do portal ----------
 // Os indicadores e períodos vêm do próprio portal do cliente (window.GSTC de portal.html), então indicador novo aparece aqui sozinho.
 let CM = null, cmEdit = null;
@@ -826,7 +963,7 @@ async function abrirComentarios(id, cod, nome) {
       }, 150);
     })]);
     if (CM !== eu) return;
-    CM.lista = r.comentarios; CM.ia = r.ia; CM.verba = r.verba_mensal; CM.G = G; desenharComentarios();
+    CM.lista = r.comentarios; CM.ia = r.ia; CM.verba = r.verba_mensal; CM.vtipo = r.verba_tipo; CM.G = G; desenharComentarios();
   } catch (e) { if (CM === eu) $('#cmCorpo').innerHTML = '<p class="vazio">' + esc(e.message) + '</p>'; }
 }
 const cmPer = () => CM.G.paineis[CM.painel].periodos().find((p) => p.id === CM.per);
@@ -852,7 +989,7 @@ function desenharComentarios() {
       <label class="cm-s">Período<select id="cmPer" onchange="CM.per=this.value;desenharComentarios()">${pers.map((p) => `<option value="${p.id}" ${p.id === CM.per ? 'selected' : ''}>${esc(p.nome)}</option>`).join('')}</select></label></div>
     ${movel ? '<p class="nota">Período móvel: o comentário aparece para o cliente por até 7 dias depois da data analisada. Para ficar fixo, escreva no mês.</p>' : ''}
     ${CM.painel === 'geral' ? `<div class="cm-ia"><div class="cm-t"><div><b>IA nos comentários</b><br><span>Lê os números e as campanhas deste cliente e escreve em cada indicador. Não mexe no que a equipe escreveu.</span></div><button class="btn pri peq" id="cmIa" onclick="comentarComIA(this)">Escrever com IA agora</button></div>
-      ${ADMIN() ? `<form class="cm-cfg" onsubmit="salvarCfgIA(event)"><label class="cm-s">Verba de anúncios por mês (R$)<input id="cmVerba" type="number" min="0" step="0.01" placeholder="Ex.: 2000" value="${CM.verba ?? ''}"></label><label class="cm-ck"><input type="checkbox" id="cmLig" ${CM.ia ? 'checked' : ''}> Atualizar sozinha todo dia, às 8h35</label><button class="btn fant peq">Salvar</button></form>` : `<p class="nota">${CM.ia ? 'Atualiza sozinha todo dia, às 8h35.' : 'Atualização diária desligada neste portal.'}</p>`}</div>` : ''}
+      ${ADMIN() ? `<form class="cm-cfg" onsubmit="salvarCfgIA(event)"><label class="cm-s">${CM.vtipo === 'media' && CM.verba ? 'Média investida por mês (R$)' : 'Verba combinada por mês (R$)'}<input id="cmVerba" type="number" min="0" step="0.01" placeholder="Ex.: 2000" value="${CM.verba ?? ''}"></label><label class="cm-ck"><input type="checkbox" id="cmLig" ${CM.ia ? 'checked' : ''}> Atualizar sozinha todo dia, às 8h35</label><button class="btn fant peq">Salvar</button></form>` : `<p class="nota">${CM.ia ? 'Atualiza sozinha todo dia, às 8h35.' : 'Atualização diária desligada neste portal.'}</p>`}</div>` : ''}
     ${linhas || '<p class="vazio">Nenhum indicador neste período.</p>'}
     <details class="cm-h"><summary>Outros períodos e análises anteriores (${ant.length})</summary>${ant.map((c) => `<div class="cm-l"><div class="cm-t"><div><b>${esc(c.rotulo)}</b> <span>${cmMes(c.periodo)}${c.valor ? ' · ' + esc(c.valor) : ''}</span></div><div class="cm-a">${acoes(c)}</div></div>${txt(c)}</div>`).join('') || '<p class="vazio">Nada guardado ainda.</p>'}</details>`;
 }
@@ -867,7 +1004,7 @@ async function comentarComIA(b) {
 }
 async function salvarCfgIA(ev) {
   ev.preventDefault(); const ia = $('#cmLig').checked, v = $('#cmVerba').value;
-  try { await api('portal_comentarios_config', { cliente_id: CM.id, ia, verba_mensal: v }); CM.ia = ia; CM.verba = v; toast('Salvo'); } catch (e) { toast(e.message); }
+  try { await api('portal_comentarios_config', { cliente_id: CM.id, ia, verba_mensal: v, verba_mudou: Number(v) !== Number(CM.verba) }); if (Number(v) !== Number(CM.verba)) CM.vtipo = 'combinada'; CM.ia = ia; CM.verba = v; desenharComentarios(); toast('Salvo'); } catch (e) { toast(e.message); }
 }
 function editarComentario(id, k) {
   const c = id ? CM.lista.find((x) => x.id === id) : null, i = c ? null : CM.inds[k], per = cmPer();
@@ -1803,14 +1940,14 @@ async function desenharMapa() {
 function render() {
   const c = $('#conteudo');
   if (simMapa && aba !== 'mapa') { simMapa.stop(); simMapa = null; }
-  c.innerHTML = aba === 'painel' ? renderPainel() : aba === 'hoje' ? renderHoje() : aba === 'pessoas' ? renderPessoas() : aba === 'financeiro' ? renderFinanceiro() : aba === 'dre' ? renderDre() : aba === 'crm' ? renderCrm() : aba === 'diario' ? renderDiario() : aba === 'mapa' ? renderMapa() : aba === 'anuncios' ? renderAnuncios() : aba === 'portal' ? renderPortais() : aba === 'agentes' ? renderAgentes() : renderClientes();
+  c.innerHTML = aba === 'painel' ? renderPainel() : aba === 'hoje' ? renderHoje() : aba === 'pessoas' ? renderPessoas() : aba === 'financeiro' ? renderFinanceiro() : aba === 'dre' ? renderDre() : aba === 'crm' ? renderCrm() : aba === 'diario' ? renderDiario() : aba === 'mapa' ? renderMapa() : aba === 'anuncios' ? renderAnuncios() : aba === 'portal' ? renderPortais() : aba === 'raiox' ? renderRaiox() : aba === 'agentes' ? renderAgentes() : renderClientes();
   if (aba === 'mapa') desenharMapa();
   const bd = $('#buscaDia');
   if (bd) { bd.oninput = (e) => { diaBusca = e.target.value; const pos = e.target.selectionStart; render(); const nb = $('#buscaDia'); nb.focus(); nb.setSelectionRange(pos, pos); }; }
   const cd = $('#cliDia'); if (cd) cd.onchange = (e) => { diaCli = e.target.value; render(); };
   document.querySelectorAll('[data-mens]').forEach((i) => { i.onchange = async () => { try { await api('mensalidade', { cliente_id: i.dataset.mens, mensalidade: i.value }); toast('Mensalidade salva'); carregarFinanceiro(); } catch (e) { toast(e.message); } }; });
   document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.aba === aba));
-  $('#tituloAba').textContent = { painel: 'Painel', hoje: 'Hoje', pessoas: 'Por pessoa', clientes: 'Clientes', diario: 'Diário', mapa: 'Mapa', anuncios: 'Anúncios', financeiro: 'Financeiro', dre: 'DRE', crm: 'CRM' }[aba] || '';
+  $('#tituloAba').textContent = { painel: 'Painel', hoje: 'Hoje', pessoas: 'Por pessoa', clientes: 'Clientes', diario: 'Diário', mapa: 'Mapa', anuncios: 'Anúncios', raiox: 'Raio-X', financeiro: 'Financeiro', dre: 'DRE', crm: 'CRM' }[aba] || '';
   fecharMenu();
   c.classList.toggle('quadro', aba === 'pessoas' || aba === 'mapa');
   c.classList.toggle('largo', aba === 'crm');
@@ -1876,7 +2013,7 @@ document.addEventListener('click', (e) => {
     render(); api('mural', corpo).catch((er) => toast(er.message)); return;
   }
   if (b.dataset.agvisao) { agVisao = b.dataset.agvisao; try { localStorage.setItem('gst_ag_visao', agVisao); } catch (er) {} render(); return; }
-  if (b.dataset.aba) { aba = b.dataset.aba; render(); if (aba === 'painel') carregarPainel(); if (aba === 'anuncios') carregarAnuncios(); if (aba === 'portal') carregarPortais(); if (aba === 'agentes') carregarAgentes(); if (aba === 'financeiro' && F) carregarFinanceiro(); if (aba === 'dre' && DRE) carregarDre(); if (aba === 'crm' && CRM) carregarCrm(); if ((aba === 'diario' || aba === 'mapa') && DI) carregarDiario(); }
+  if (b.dataset.aba) { aba = b.dataset.aba; render(); if (aba === 'painel') carregarPainel(); if (aba === 'anuncios') carregarAnuncios(); if (aba === 'portal') carregarPortais(); if (aba === 'raiox') carregarRaiox(); if (aba === 'agentes') carregarAgentes(); if (aba === 'financeiro' && F) carregarFinanceiro(); if (aba === 'dre' && DRE) carregarDre(); if (aba === 'crm' && CRM) carregarCrm(); if ((aba === 'diario' || aba === 'mapa') && DI) carregarDiario(); }
   else if (b.id === 'bFoto') $('#fotoArq').click();
   else if (b.dataset.pasta) abrirPasta(b.dataset.pasta);
   else if (b.id === 'pcFechar') $('#dCliente').close();

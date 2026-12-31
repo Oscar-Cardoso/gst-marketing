@@ -81,10 +81,19 @@ footer{max-width:960px;margin:0 auto 32px;padding:0 16px;color:var(--muted);font
 .rx-grupo{margin:18px 0 0}.rx-grupo h3{font-size:15px;margin:0 0 2px}.rx-grupo .nota{color:var(--muted);font-size:12px;margin:0 0 8px}
 .rx-q{margin:12px 0}.rx-q label{display:block;font-size:14px;font-weight:600;margin-bottom:5px}.rx-q small{display:block;color:var(--muted);font-weight:400;font-size:12px}
 .rx-q input,.rx-q textarea{width:100%;font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fbfcfd;color:var(--fg)}
-.rx-q textarea{min-height:70px;resize:vertical}.rx-trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.rx-duo{grid-template-columns:repeat(2,minmax(0,1fr))}.rx-trio span{font-size:11px;color:var(--muted)}
-.rx-rodape{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;position:sticky;bottom:0;background:var(--card);padding:10px 0}
+.rx-q textarea{min-height:70px;resize:vertical}.rx-trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end}.rx-duo{align-items:start;grid-template-columns:repeat(2,minmax(0,1fr))}.rx-trio span{font-size:11px;color:var(--muted)}
+.rx-rodape{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}
 .rx-ok{color:var(--green-d);font-size:13px;font-weight:600}.rx-err{color:var(--red);font-size:13px;font-weight:600}
 .rx-prog{height:8px;background:var(--bg);border-radius:99px;overflow:hidden;margin:6px 0 0}.rx-prog i{display:block;height:100%;background:var(--green)}
+.rx-ciclo{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+.rx-cab{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.rx-cab h3{font-size:16px;margin:0}.rx-cab p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.rx-st{flex:none;font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--yellow-t);color:#8a5a00}.rx-st.concluido{background:var(--green-t);color:#057a45}
+.rx-acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.rx-b2{border:1px solid var(--line);background:var(--card);color:var(--fg);font:600 14px Inter,sans-serif;padding:10px 14px;border-radius:11px;cursor:pointer}
+.rx-resp{margin:12px 0 0;font-size:14px}.rx-resp dt{color:var(--muted);font-size:12px;margin-top:8px}.rx-resp dd{margin:0;white-space:pre-line;overflow-wrap:anywhere}
+.rx-dica{display:block;font-size:12px;color:var(--muted);margin-top:4px}.rx-q .ruim{border-color:var(--red)}
+.rx-ant{margin-top:14px}.rx-ant summary{cursor:pointer;font-weight:600;font-size:14px;padding:6px 0}
+.loja .kpi{box-shadow:none;border:1px solid var(--line);position:relative}
+@media(max-width:520px){.loja.kpis{grid-template-columns:1fr}.rx-acoes>*,.rx-rodape .btn,.rx-rodape .rx-b2{flex:1;justify-content:center;text-align:center}}
 .h3{font-size:15px;margin:0 0 8px}
 .abas{display:inline-flex;background:var(--bg);border-radius:11px;padding:3px;gap:3px}
 .abas button{border:0;background:none;font:600 13px Inter,sans-serif;color:var(--muted);padding:7px 12px;border-radius:9px;cursor:pointer}
@@ -325,6 +334,11 @@ body.com-menu .at-nav{top:52px}.at-tl>li{grid-template-columns:62px 1fr;gap:0 12
 </header>
 <main>
   <section class="kpis" id="kpis"></section>
+  <section class="card" id="c-loja" hidden>
+    <h2>Números da sua loja</h2>
+    <p class="sub" id="loja-sub"></p>
+    <div class="kpis loja" id="loja-kpis"></div>
+  </section>
 
   <div class="grade dois" id="g-topo" style="align-items:start">
     <section class="card" id="c-com">
@@ -405,10 +419,10 @@ body.com-menu .at-nav{top:52px}.at-tl>li{grid-template-columns:62px 1fr;gap:0 12
 
   <section class="card" id="c-rx">
     <h2>Raio-X da sua loja</h2>
-    <p class="sub" id="rx-sub">São só 10 perguntas, uns 3 minutos. Pode responder aos poucos: tudo fica salvo. Com isso a GST mede o resultado da sua loja mês a mês.</p>
-    <div class="rx-prog"><i id="rx-barra" style="width:0"></i></div>
-    <form id="rx-form" novalidate></form>
-    <div class="rx-rodape"><button class="btn" id="rx-salvar" type="button" style="border:0;cursor:pointer">Salvar respostas</button><span id="rx-msg"></span></div>
+    <p class="sub">Leva uns 3 minutos e pode ser respondido aos poucos. Com as suas respostas, a GST acompanha a loja mês a mês e monta os próximos passos.</p>
+    <div id="rx-mensal" class="rx-ciclo"></div>
+    <div id="rx-trimestral" class="rx-ciclo"></div>
+    <details id="rx-ant" class="rx-ant" hidden><summary>Respostas anteriores</summary><div id="rx-ant-c"></div></details>
   </section>
 
   <section class="card" id="c-and">
@@ -690,12 +704,13 @@ window.GSTC = (function(){
     if(!ad.periodos){if(ad.mes_atual)adsPorId.mes_atual=ad.mes_atual; if(ad.mes_anterior){var mm=String(ad.mes_anterior.periodo.inicio).slice(0,7);adsPorId[mm]=ad.mes_anterior}}
     var hoje = d.hoje, ontem = somaDias(hoje,-1);
     GSTC.iniciar(d.comentarios, hoje);
+    window.__hoje = hoje; window.__loja = (d.raiox && d.raiox.loja) || {};
     var PER = [
       {id:'ultimos_7', nome:'Últimos 7 dias', titulo:'Últimos 7 dias da sua loja', inicio:somaDias(hoje,-7), fim:ontem},
       {id:'ultimos_30', nome:'Últimos 30 dias', titulo:'Últimos 30 dias da sua loja', inicio:somaDias(hoje,-30), fim:ontem},
       {id:'mes_atual', nome:'Este mês', titulo:cap(nomeMes(hoje))+' na sua loja', inicio:hoje.slice(0,8)+'01', fim:hoje}];
     // meses fechados: os que têm anúncios e os que têm comentário da GST guardado
-    Object.keys(adsPorId).concat(GSTC.meses()).filter(function(k,i,l){return /^\d{4}-\d{2}$/.test(k)&&l.indexOf(k)===i&&(adsPorId[k]||k<hoje.slice(0,7))}).sort().reverse().forEach(function(k){
+    Object.keys(adsPorId).concat(GSTC.meses(), Object.keys(window.__loja)).filter(function(k,i,l){return /^\d{4}-\d{2}$/.test(k)&&l.indexOf(k)===i&&(adsPorId[k]||k<hoje.slice(0,7))}).sort().reverse().forEach(function(k){
       var fimM = somaDias(proxMes(k+'-01'),-1);
       PER.push({id:k, nome:cap(nomeMes(k+'-01'))+' de '+k.slice(0,4), titulo:cap(nomeMes(k+'-01'))+' na sua loja', inicio:k+'-01', fim:fimM});
     });
@@ -746,10 +761,9 @@ window.GSTC = (function(){
     }
 
     // raio-x da loja
-    window.__hoje = d.hoje; window.__rx = (d.raio_x && d.raio_x.respostas) || {};
-    try{montarPlano(d.plano_acao)}catch(e){$('c-plano').hidden=true}
-    if (d.raio_x_oculto) $('c-rx').hidden = true;
-    else montarRaioX(window.__rx, d.raio_x && d.raio_x.atualizado_em);
+        try{montarPlano(d.plano_acao)}catch(e){$('c-plano').hidden=true}
+    if (d.raio_x_oculto || !d.raiox) $('c-rx').hidden = true;
+    else montarRaioX(d.raiox);
 
     // em andamento
     var and = (d.entregas||[]).filter(function(t){return t.status!=='concluida'});
@@ -762,25 +776,36 @@ window.GSTC = (function(){
     $('carregando').hidden=true; $('app').hidden=false;
     desenhar(); var tm; window.addEventListener('resize',function(){clearTimeout(tm);tm=setTimeout(desenhar,150)});
   }
-  // Raio-X enxuto (80/20). Os números ficam guardados por mês (ex.: cupons_2026_11), então o histórico cresce sozinho.
-  function mesesRx(){var h=new Date((window.__hoje||new Date().toISOString().slice(0,10))+'T12:00:00'),r=[];[1,0].forEach(function(i){var x=new Date(h.getFullYear(),h.getMonth()-i,1);r.push({k:x.getFullYear()+'_'+String(x.getMonth()+1).padStart(2,'0'),nome:cap(x.toLocaleDateString('pt-BR',{month:'long'}))+(i===0?' (até agora)':'')})});return r}
-  var RX = [
-    {t:'Números da loja', n:'Mês passado e este mês, até agora. Pode ser aproximado: todo mês a gente atualiza e monta o seu histórico.', q:[
-      {id:'cupons', l:'Quantidade de cupons (vendas)', duo:true},
+  // Raio-X em ciclos: mensal (números e dificuldade) e trimestral (loja, ofertas e opinião).
+  // Os números ficam guardados por mês (ex.: cupons_2026_11): no ciclo de um mês entram o fechamento do mês anterior e o parcial dele.
+  var RX = {
+    mensal:{t:'Raio-X do mês', q:[
+      {id:'cupons', l:'Quantidade de cupons (vendas)', s:'O parcial deste mês é opcional', duo:true},
       {id:'ticket', l:'Ticket médio (R$)', duo:true},
-      {id:'faturamento', l:'Faturamento (R$)', s:'Opcional', duo:true}]},
-    {t:'Sobre a loja', q:[
-      {id:'setores', l:'Quais setores puxam o movimento?', s:'Açougue, padaria, hortifrúti, bebidas…'},
+      {id:'faturamento', l:'Faturamento (R$)', s:'Opcional. Sem ele, a conta é cupons x ticket', duo:true, opc:true},
+      {id:'dor', l:'Quais são as principais dificuldades da loja hoje?', s:'Ex.: trazer mais clientes, vender mais por compra, concorrente, falta de equipe', area:true}]},
+    trimestral:{t:'Raio-X do trimestre', q:[
+      {id:'setores', l:'Quais setores são fortes e quais a loja quer priorizar?', s:'Açougue, padaria, hortifrúti, bebidas…'},
       {id:'concorrentes', l:'Quais são os concorrentes que mais incomodam?', s:'A GST acompanha os anúncios e as ofertas deles para você'},
-      {id:'dor', l:'Qual é a maior dificuldade da loja hoje?', area:true}]},
-    {t:'Ofertas', q:[
       {id:'oferta_dias', l:'Em quais dias a loja faz oferta?'},
       {id:'oferta_envio', l:'Até quando vocês mandam a lista de ofertas para a GST?', s:'Ex.: no dia anterior, até 14h'},
-      {id:'oferta_aprova', l:'Quem aprova as ofertas e as artes?'}]},
-    {t:'Sua opinião', q:[
-      {id:'nota', l:'De 0 a 10, quanto você recomendaria a GST?', tipo:'number'}]}
-  ];
-  function rxCampos(){var r=[],M=mesesRx();RX.forEach(function(g){g.q.forEach(function(q){if(q.duo)M.forEach(function(m){r.push(q.id+'_'+m.k)});else r.push(q.id)})});return r}
+      {id:'oferta_aprova', l:'Quem aprova as ofertas e as artes?'},
+      {id:'nota', l:'De 0 a 10, quanto você recomendaria a GST?', tipo:'number'},
+      {id:'nota_motivo', l:'Por que essa nota?', s:'Opcional', area:true, opc:true},
+      {id:'melhorar', l:'O que a GST pode melhorar?', s:'Opcional', area:true, opc:true}]}
+  };
+  var RXE = null, rxAberto = {};
+  function rxMesAnt(ref){var x=new Date(ref+'-01T12:00:00');x.setMonth(x.getMonth()-1);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')}
+  function rxNome(c){return c.tipo==='mensal'? cap(nomeMes(c.ref+'-01'))+' de '+c.ref.slice(0,4) : c.ref.slice(6)+'º trimestre de '+c.ref.slice(0,4)}
+  function rxCampos(c){
+    var r=[]; RX[c.tipo].q.forEach(function(q){
+      if(!q.duo){r.push({k:q.id,l:q.l,s:q.s,area:q.area,tipo:q.tipo,opc:q.opc});return}
+      var a=rxMesAnt(c.ref);
+      r.push({k:q.id+'_'+a.replace('-','_'),l:q.l,s:q.s,ind:q.id,mes:a,sub:cap(nomeMes(a+'-01'))+' fechado',opc:q.opc});
+      r.push({k:q.id+'_'+c.ref.replace('-','_'),ind:q.id,mes:c.ref,sub:cap(nomeMes(c.ref+'-01'))+(c.ref===RXE.atual.mensal?', até agora':', parcial'),opc:true,par:true});
+    }); return r}
+  function rxCiclo(tipo,ref){return RXE.ciclos.filter(function(c){return c.tipo===tipo&&c.ref===ref})[0]}
+  function rxValor(ind,v){return v==null?'–':ind==='cupons'?n(v):brl.format(v)}
   function montarPlano(p){
     var box=$('c-plano'); var d=p&&(p.dados||p); if(!d||!d.etapas||!d.etapas.length){box.hidden=true;return}
     box.hidden=false;
@@ -805,35 +830,78 @@ window.GSTC = (function(){
     $('pl-ress').textContent=d.ressalva?'Observação: '+d.ressalva:'';
   }
 
-  function montarRaioX(v,quando){
-    var h='';
-    RX.forEach(function(g){
-      h+='<div class="rx-grupo"><h3>'+esc(g.t)+'</h3>'+(g.n?'<p class="nota">'+esc(g.n)+'</p>':'');
-      g.q.forEach(function(q){
-        h+='<div class="rx-q"><label>'+esc(q.l)+(q.s?'<small>'+esc(q.s)+'</small>':'')+'</label>';
-        if(q.duo){h+='<div class="rx-trio rx-duo">'+mesesRx().map(function(m){var k=q.id+'_'+m.k;return '<div><span>'+esc(m.nome)+'</span><input name="'+k+'" inputmode="decimal" value="'+esc(v[k]||'')+'"></div>'}).join('')+'</div>';}
-        else if(q.area){h+='<textarea name="'+q.id+'">'+esc(v[q.id]||'')+'</textarea>';}
-        else{h+='<input name="'+q.id+'"'+(q.tipo==='number'?' inputmode="numeric"':'')+' value="'+esc(v[q.id]||'')+'">';}
-        h+='</div>';
+  function montarRaioX(e){
+    RXE = e;
+    ['mensal','trimestral'].forEach(function(t){rxDesenhar(t,e.atual[t],$('rx-'+t))});
+    rxAnteriores();
+  }
+  function rxAnteriores(){
+    var l=RXE.ciclos.filter(function(c){return c.ref!==RXE.atual[c.tipo]}); $('rx-ant').hidden=!l.length;
+    $('rx-ant-c').innerHTML=l.map(function(c){return '<div class="rx-ciclo" id="rx-'+c.tipo+'-'+c.ref+'"></div>'}).join('');
+    l.forEach(function(c){rxDesenhar(c.tipo,c.ref,$('rx-'+c.tipo+'-'+c.ref))});
+  }
+  function rxDesenhar(tipo,ref,box){
+    var c=rxCiclo(tipo,ref); if(!c){box.hidden=true;return}
+    var id=tipo+'|'+ref, atual=ref===RXE.atual[tipo], feito=c.status==='concluido', modo=rxAberto[id]||(feito||!atual?'':'form');
+    var st={pendente:'Pendente',em_preenchimento:'Em preenchimento',concluido:'Concluído'}[c.status];
+    var h='<div class="rx-cab"><div><h3>'+RX[tipo].t+'</h3><p>'+esc(rxNome(c))+'</p></div><span class="rx-st '+c.status+'">'+(feito?'✓ ':'')+st+'</span></div>';
+    if(modo!=='form'){
+      h+='<p class="sub" style="margin:10px 0 0">'+(c.atualizado_em?'Última atualização em '+dataLocal(c.atualizado_em)+'.':'Sem respostas.')+(atual?' Próximo preenchimento a partir de <b>'+dataBR(RXE.proximo[tipo])+'</b>.':'')+'</p>';
+      if(modo==='ver'){h+='<dl class="rx-resp">'+rxCampos(c).filter(function(q){return c.respostas[q.k]}).map(function(q){return '<dt>'+esc(q.ind?({cupons:'Cupons',ticket:'Ticket médio',faturamento:'Faturamento'}[q.ind]+' · '+q.sub):q.l)+'</dt><dd>'+esc(c.respostas[q.k])+'</dd>'}).join('')+'</dl>'}
+      h+='<div class="rx-acoes"><button type="button" class="rx-b2" data-rx="'+(modo==='ver'?'fechar':'ver')+'">'+(modo==='ver'?'Esconder respostas':'Ver respostas')+'</button><button type="button" class="rx-b2" data-rx="form">'+(feito?'Corrigir ou atualizar':'Completar')+'</button></div>';
+    } else {
+      h+='<div class="rx-prog"><i></i></div><form novalidate>';
+      var cs=rxCampos(c);
+      cs.forEach(function(q,i){
+        var nome=id+'|'+q.k, val=esc(c.respostas[q.k]||'');
+        if(q.ind){
+          var lj=(RXE.loja[q.mes]||{})[q.ind], dica=!q.par&&!c.respostas[q.k]&&lj&&!lj.fechado&&!lj.calculado?'<small class="rx-dica">Parcial informado antes: '+rxValor(q.ind,lj.v)+'</small>':'';
+          if(!q.par) h+='<div class="rx-q"><label>'+esc(q.l)+(q.s?'<small>'+esc(q.s)+'</small>':'')+'</label><div class="rx-trio rx-duo">';
+          h+='<div><span>'+esc(q.sub)+'</span><input name="'+q.k+'" aria-label="'+esc((q.par?cs[i-1].l:q.l)+', '+q.sub)+'" inputmode="decimal" value="'+val+'">'+dica+'</div>';
+          if(q.par) h+='</div></div>';
+        } else h+='<div class="rx-q"><label for="'+esc(nome)+'">'+esc(q.l)+(q.s?'<small>'+esc(q.s)+'</small>':'')+'</label>'+(q.area?'<textarea id="'+esc(nome)+'" name="'+q.k+'" maxlength="2000">'+val+'</textarea>':'<input id="'+esc(nome)+'" name="'+q.k+'"'+(q.tipo?' inputmode="numeric" maxlength="2"':' maxlength="2000"')+' value="'+val+'">')+'</div>';
       });
-      h+='</div>';
-    });
-    $('rx-form').innerHTML=h;
-    rxProgresso();
-    if(quando)$('rx-msg').innerHTML='<span class="rx-ok">Última atualização em '+new Date(quando).toLocaleDateString('pt-BR')+'</span>';
-    $('rx-form').addEventListener('input',function(){rxProgresso();$('rx-msg').textContent='Alterações não salvas';$('rx-msg').className='rx-err'});
+      h+='</form><div class="rx-rodape">'+(feito?'<button class="btn" type="button" data-rx="salvar" style="border:0;cursor:pointer">Salvar correção</button><button type="button" class="rx-b2" data-rx="fechar">Cancelar</button>':'<button class="btn" type="button" data-rx="concluir" style="border:0;cursor:pointer">Concluir</button><button type="button" class="rx-b2" data-rx="salvar">Só salvar</button>')+'<span class="rx-msg" role="status"></span></div>';
+    }
+    box.innerHTML=h; box.hidden=false; box.__c=c; box.__id=id; rxProgresso(box);
   }
-  function rxProgresso(){var cs=rxCampos(),f=$('rx-form'),ok=0;cs.forEach(function(k){var el=f.elements[k];if(el&&el.value.trim())ok++});$('rx-barra').style.width=Math.round(ok/cs.length*100)+'%'}
-  function rxSalvar(){
-    var f=$('rx-form'),r={};rxCampos().forEach(function(k){var el=f.elements[k];if(el)r[k]=el.value.trim()});
-    var b=$('rx-salvar');b.disabled=true;b.textContent='Salvando…';
-    fetch('/api/portal?c='+encodeURIComponent(new URLSearchParams(location.search).get('c')||''),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({respostas:r})})
+  function dataLocal(iso){return new Date(iso).toLocaleDateString('pt-BR')}
+  function rxProgresso(box){var f=box.querySelector('form');if(!f)return;var cs=rxCampos(box.__c).filter(function(q){return !q.opc}),ok=cs.filter(function(q){return f.elements[q.k].value.trim()}).length;box.querySelector('.rx-prog i').style.width=Math.round(ok/cs.length*100)+'%'}
+  function rxMsg(box,t,ok){var m=box.querySelector('.rx-msg');if(m){m.textContent=t;m.className='rx-msg '+(ok?'rx-ok':'rx-err')}}
+  function rxEnviar(box,concluir){
+    var f=box.querySelector('form'),c=box.__c,r={},bs=box.querySelectorAll('[data-rx]'),era=c.status;
+    rxCampos(c).forEach(function(q){var v=f.elements[q.k].value.trim();f.elements[q.k].classList.remove('ruim');if(v!==(c.respostas[q.k]||''))r[q.k]=v});
+    bs.forEach(function(b){b.disabled=true}); rxMsg(box,'Salvando…',true);
+    var fim=function(t){bs.forEach(function(b){b.disabled=false});if(t)rxMsg(box,t)};
+    fetch('/api/portal?c='+encodeURIComponent(codigo),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ciclo:c.tipo,ref:c.ref,respostas:r,concluir:concluir})})
       .then(function(x){return x.json()}).then(function(j){
-        b.disabled=false;b.textContent='Salvar respostas';
-        if(j&&j.ok){$('rx-msg').className='rx-ok';$('rx-msg').textContent='Salvo! Obrigado.'}else{$('rx-msg').className='rx-err';$('rx-msg').textContent=(j&&j.erro)||'Não consegui salvar.'}
-      }).catch(function(){b.disabled=false;b.textContent='Salvar respostas';$('rx-msg').className='rx-err';$('rx-msg').textContent='Sem conexão. Tente de novo.'});
+        if(!j||!j.ok){fim((j&&j.erro)||'Não consegui salvar.');var el=j&&j.campo&&f.elements[j.campo];if(el){el.classList.add('ruim');el.focus()}return}
+        RXE=j.raiox; window.__loja=RXE.loja;
+        var novo=rxCiclo(c.tipo,c.ref), feito=novo.status==='concluido';
+        if(feito) delete rxAberto[box.__id];
+        if(feito||novo.status!==era){rxDesenhar(c.tipo,c.ref,box)} else {box.__c=novo;fim()}
+        if(feito) box.scrollIntoView({block:'nearest',behavior:'smooth'}); else rxMsg(box,'Salvo! Pode continuar quando quiser.',true);
+        var i=+$('per').value; mostrarLoja(window.__PER[i]); GSTC.marcar($('v-geral'),window.__PER[i]);
+      }).catch(function(){fim('Sem conexão. Tente de novo.')});
   }
-  document.addEventListener('click',function(e){if(e.target&&e.target.id==='rx-salvar')rxSalvar()});
+  $('c-rx').addEventListener('input',function(e){var b=e.target.closest('.rx-ciclo');if(b){rxProgresso(b);rxMsg(b,'Alterações não salvas')}});
+  $('c-rx').addEventListener('submit',function(e){e.preventDefault()});
+  $('c-rx').addEventListener('click',function(e){
+    var b=e.target.closest('[data-rx]'); if(!b) return; var box=b.closest('.rx-ciclo'), a=b.dataset.rx;
+    if(a==='salvar'||a==='concluir') return rxEnviar(box,a==='concluir');
+    rxAberto[box.__id]=a==='fechar'?'':a; rxDesenhar(box.__c.tipo,box.__c.ref,box);
+  });
+  function lojaVar(v,w,mes){var pc=Math.round((v-w)/w*1000)/10;return pc?'<span class="'+(pc>0?'sobe':'desce')+'">'+(pc>0?'+':'')+String(pc).replace('.',',')+'%</span> vs '+nomeMes(mes+'-01'):'igual a '+nomeMes(mes+'-01')}
+  // cupons, ticket e faturamento informados no Raio-X. Só compara mês fechado com mês fechado.
+  function mostrarLoja(p){
+    var mes=p.id==='mes_atual'?window.__hoje.slice(0,7):p.id, L=window.__loja||{}, m=L[mes]||{}, a=/^\d{4}-/.test(mes)?L[rxMesAnt(mes)]||{}:{}, algum=false;
+    if(!/^\d{4}-\d{2}$/.test(mes)){$('c-loja').hidden=true;return}
+    var h=[['cupons','Cupons'],['ticket','Ticket médio'],['faturamento','Faturamento']].map(function(x){
+      var v=m[x[0]], w=a[x[0]], ch='loja_'+x[0]; if(!v&&!GSTC.achar(ch,p)) return ''; algum=true;
+      var det=!v?'ainda não informado':!v.fechado?'parcial, informado em '+dataLocal(v.em).slice(0,5):w&&w.fechado?lojaVar(v.v,w.v,rxMesAnt(mes)):'mês fechado';
+      return kpi(x[1],v?rxValor(x[0],v.v):'–',det+(v&&v.calculado?'<br>cupons x ticket médio':''),ch)}).join('');
+    $('c-loja').hidden=!algum; $('loja-kpis').innerHTML=h; $('loja-sub').textContent='Informados por você no Raio-X.';
+  }
   function desenhar(){if(window.__dias&&!$('c-atend').hidden)$('graf-atend').innerHTML=barras(window.__dias);if(window.__postsDia)$('graf-com').innerHTML=barrasPosts(window.__postsDia);else if(window.__serie)$('graf-com').innerHTML=linha(window.__serie);else $('graf-com').innerHTML='';if(window.__adsHora&&!$('c-ads').hidden)$('ads-hora').innerHTML=horas(window.__adsHora)}
   function mostrarAds(p){
     var k=p.kpis||{}, a=p.kpis_ant||{};
@@ -986,6 +1054,7 @@ window.GSTC = (function(){
       if(temDetalhe){$('ads-vazio').hidden=false; $('ads-vazio').textContent='O detalhe dos anúncios deste período ainda está sendo preparado.'}
       else if(d.anuncios && mesAtual){$('c-anun').hidden=false}
     }
+    mostrarLoja(p);
     GSTC.marcar($('v-geral'), p);
     if(!primeira) desenhar();
   }

@@ -33,6 +33,14 @@ module.exports = async (req, res) => {
         return res.status(500).json({ ok: false, erro: 'Não consegui salvar agora. Tente de novo.' });
       }
     }
+    if (b && (b.ciclo === 'mensal' || b.ciclo === 'trimestral')) { // Raio-X em ciclos
+      if (!/^\d{4}-(\d{2}|T[1-4])$/.test(b.ref || '') || !b.respostas || typeof b.respostas !== 'object' || JSON.stringify(b.respostas).length > 40000) return res.status(400).json({ ok: false, erro: 'Respostas inválidas.' });
+      try {
+        const r = await rpc('gst_raiox_salvar', { p_codigo: codigo, p_tipo: b.ciclo, p_ref: b.ref, p_respostas: b.respostas, p_concluir: b.concluir === true });
+        if (!r) return res.status(404).json({ ok: false, erro: 'Link não encontrado ou desativado.' });
+        return r.erro ? res.status(400).json({ ok: false, ...r }) : res.json({ ok: true, raiox: r });
+      } catch (e) { return res.status(500).json({ ok: false, erro: 'Não consegui salvar agora. Tente de novo.' }); }
+    }
     const resp = b && typeof b.respostas === 'object' && !Array.isArray(b.respostas) ? b.respostas : null;
     if (!resp || JSON.stringify(resp).length > 40000) return res.status(400).json({ ok: false, erro: 'Respostas inválidas.' });
     try {
@@ -57,7 +65,9 @@ module.exports = async (req, res) => {
     // Comentários da GST por indicador; se falhar, o portal abre sem eles
     let comentarios = [];
     try { comentarios = (await rpc('gst_portal_comentarios', { p_codigo: codigo })) || []; } catch (e) { comentarios = []; }
-    return res.json({ ok: true, v: 'portal-2', ...dados, ...(mods || {}), comentarios });
+    let raiox = null;
+    if (!dados.raio_x_oculto) { try { raiox = await rpc('gst_raiox_estado', { p_codigo: codigo }); } catch (e) { raiox = null; } }
+    return res.json({ ok: true, v: 'portal-2', ...dados, ...(mods || {}), comentarios, raiox });
   } catch (e) {
     return res.status(500).json({ ok: false, erro: 'Não consegui carregar agora. Tente de novo em instantes.' });
   }

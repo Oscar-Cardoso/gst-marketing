@@ -7,6 +7,7 @@
 // Opcionais: SUPABASE_URL (padrão abaixo) e ESCRITORIO_SEGREDO (padrão: derivado da chave secreta)
 const crypto = require('crypto');
 const { gerar: gerarComentarios } = require('./_comentarios.js');
+const raiox = require('./_raiox.js');
 
 const COOKIE = 'gst_escritorio';
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://rybbojxebmmtfhbmnopm.supabase.co';
@@ -57,7 +58,7 @@ function papelDaSenha(digitada) {
   if (igual(digitada, process.env.ESCRITORIO_SENHA_EQUIPE || '')) return 'equipe';
   return null;
 }
-const SO_ADMIN = new Set(['portal_comentarios_config', 'portal_criar', 'portal_excluir', 'financeiro', 'mensalidade', 'custo_pessoa', 'custo_fixo', 'whatsapp', 'whatsapp_ativar', 'crm', 'crm_salvar', 'dre']);
+const SO_ADMIN = new Set(['raiox_decidir', 'portal_comentarios_config', 'portal_criar', 'portal_excluir', 'financeiro', 'mensalidade', 'custo_pessoa', 'custo_fixo', 'whatsapp', 'whatsapp_ativar', 'crm', 'crm_salvar', 'dre']);
 
 // ---------- Supabase (REST) ----------
 async function sb(caminho, { method = 'GET', body, prefer } = {}) {
@@ -187,8 +188,8 @@ async function carregarComentarios(id) {
   if (!cliente) throw erro400('Cliente inválido');
   const [comentarios, [ac], [cli]] = await Promise.all([
     sb(`portal_comentarios?select=${COLS_COMENT}&excluido_em=is.null&cliente_id=eq.${cliente}&order=ref_fim.desc,rotulo&limit=1000`),
-    sb(`portal_acessos?select=comentarios_ia&ativo=is.true&cliente_id=eq.${cliente}&limit=1`), sb(`clientes?select=verba_mensal&id=eq.${cliente}`)]);
-  return { comentarios, ia: !!(ac && ac.comentarios_ia), verba_mensal: cli ? cli.verba_mensal : null };
+    sb(`portal_acessos?select=comentarios_ia&ativo=is.true&cliente_id=eq.${cliente}&limit=1`), sb(`clientes?select=verba_mensal,verba_tipo&id=eq.${cliente}`)]);
+  return { comentarios, ia: !!(ac && ac.comentarios_ia), verba_mensal: cli ? cli.verba_mensal : null, verba_tipo: cli ? cli.verba_tipo : null };
 }
 // a IA escreve o período que está na tela (não mexe no que a equipe escreveu)
 async function comentariosIA(b) {
@@ -202,7 +203,7 @@ async function comentariosIA(b) {
 async function configurarComentarios(b) {
   const cliente = idOuNulo(b.cliente_id), v = b.verba_mensal === '' || b.verba_mensal == null ? null : Number(b.verba_mensal);
   if (!cliente || (v !== null && !(v >= 0 && v < 1e6))) throw erro400('Verba inválida');
-  await sb(`clientes?id=eq.${cliente}`, { method: 'PATCH', body: { verba_mensal: v } });
+  await sb(`clientes?id=eq.${cliente}`, { method: 'PATCH', body: { verba_mensal: v, ...(b.verba_mudou ? { verba_tipo: 'combinada' } : {}) } });
   await sb(`portal_acessos?cliente_id=eq.${cliente}`, { method: 'PATCH', body: { comentarios_ia: !!b.ia } });
   return {};
 }
@@ -709,6 +710,7 @@ module.exports = async (req, res) => {
     if (acao === 'crm' && req.method === 'GET') return res.json({ ok: true, ...(await carregarCrm()) });
     if (acao === 'portais' && req.method === 'GET') return res.json({ ok: true, ...(await carregarPortais()) });
     if (acao === 'portal_comentarios' && req.method === 'GET') return res.json({ ok: true, ...(await carregarComentarios(req.query.id)) });
+    if (acao === 'raiox' && req.method === 'GET') return res.json({ ok: true, ...(await raiox.painel()) });
     if (acao === 'agentes' && req.method === 'GET') {
       const desde = new Date(Date.now() - 7 * 864e5).toISOString();
       const [st, mural] = await Promise.all([
@@ -738,6 +740,10 @@ module.exports = async (req, res) => {
     if (acao === 'portal_marco_ocultar') return res.json({ ok: true, ...(await ocultarMarco(b)) });
     if (acao === 'portal_comentarios_ia') return res.json({ ok: true, ...(await comentariosIA(b)) });
     if (acao === 'portal_comentarios_config') return res.json({ ok: true, ...(await configurarComentarios(b)) });
+    if (acao.startsWith('raiox_')) {
+      const quem = eu ? eu.nome : papel, f = { raiox_acao: raiox.salvarAcao, raiox_decidir: raiox.decidir, raiox_execucao: raiox.execucao, raiox_avaliar: raiox.avaliar, raiox_processar: raiox.reprocessar }[acao];
+      if (f) return res.json({ ok: true, ...(await f(b, quem, papel === 'admin')) });
+    }
     if (acao === 'portal_comentario') return res.json({ ok: true, ...(await salvarComentario(b, eu ? eu.nome : papel)) });
     if (acao === 'portal_comentario_excluir') return res.json({ ok: true, ...(await excluirComentario(b, eu ? eu.nome : papel)) });
     if (acao === 'tarefa') return res.json({ ok: true, ...(await atualizarTarefa(b)) });
